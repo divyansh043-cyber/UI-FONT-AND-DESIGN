@@ -1,0 +1,28 @@
+/* CLAY: fat rounded lumps, lit from above, that give when you press them. Width and height trade places, so nothing ever
+   loses volume. Shadows are tinted with the thing's own colour, never grey. */
+:root {
+  --r: 22px; --font-head: 'Fredoka', system-ui; --font-body: 'Nunito', system-ui; --head-wt: 600;
+  --under: 0 10px 18px -8px color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.k-btn { --c: var(--primary); min-height: 54px; padding: 10px 28px 14px; border-radius: 26px; font-weight: 800; box-shadow: inset 0 -7px 0 color-mix(in oklab, var(--c) 78%, black), inset 0 4px 3px color-mix(in oklab, var(--c) 70%, white), var(--under); transition: transform .18s cubic-bezier(.3, 2.2, .5, 1), background-color .15s; }
+.k-btn:hover { transform: scale(1.03, .97); } .k-btn:active { transform: scale(1.08, .86); transition-duration: .06s; }
+.k-btn--quiet { --c: var(--surface); background: var(--surface); box-shadow: inset 0 -6px 0 color-mix(in oklab, var(--surface) 84%, var(--ink)), inset 0 4px 3px white, var(--under); } .k-btn--quiet:hover, .k-btn--quiet:active { background: color-mix(in oklab, var(--surface) 94%, var(--ink)); }
+.k-btn:disabled { box-shadow: inset 0 4px 6px color-mix(in srgb, var(--ink) 22%, transparent); transform: none; }
+.k-card { --c: var(--surface); border-radius: 34px; padding: 30px 30px 36px; box-shadow: inset 0 -9px 0 color-mix(in oklab, var(--surface) 86%, var(--ink)), inset 0 6px 4px white, var(--under); }
+
+/* Fields are thumb dents. A wrong one gets a second dent. */
+.k-field :is(input, select, textarea) { border: 2px solid color-mix(in oklab, var(--ink) 56%, var(--surface)); border-radius: 20px; padding-inline: 18px; box-shadow: inset 0 5px 6px color-mix(in srgb, var(--ink) 20%, transparent); min-height: 52px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-radius: 20px 20px 20px 46px / 20px 20px 20px 34px; }
+.k-check input { width: 34px; height: 34px; border-radius: 12px; border-color: color-mix(in oklab, var(--ink) 56%, var(--surface)); box-shadow: inset 0 4px 4px color-mix(in srgb, var(--ink) 22%, transparent); } .k-check input:checked { box-shadow: inset 0 -5px 0 color-mix(in oklab, var(--primary) 76%, black); border-color: transparent; }
+.k-badge { border: 0; border-radius: 999px; padding: 4px 14px 6px 8px; --c: var(--surface); background: var(--surface); box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--surface) 82%, var(--ink)); font-weight: 800; } .k-badge::before { width: 16px; height: 16px; border: 0; border-radius: 50%; box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--tone, var(--secondary)) 72%, var(--ink)); }
+
+.k-table { background: var(--surface); border-radius: 26px; border-collapse: separate; border-spacing: 0; box-shadow: inset 0 -8px 0 color-mix(in oklab, var(--surface) 86%, var(--ink)); } .k-table :is(th, td) { padding: 14px 20px; } .k-table tbody tr:nth-child(odd) { background: color-mix(in oklab, var(--secondary) 13%, var(--surface)); } .k-table tbody tr:last-child :is(th, td) { padding-bottom: 22px; } .k-table thead :is(th, td):first-child { border-top-left-radius: 26px; } .k-table thead :is(th, td):last-child { border-top-right-radius: 26px; } .k-table tbody tr:last-child :is(th, td):first-child { border-bottom-left-radius: 26px; } .k-table tbody tr:last-child :is(th, td):last-child { border-bottom-right-radius: 26px; }
+
+/* Amounts are sausages of clay, and the slider is a ball on one. */
+.k-range { --r: 999px; --rail: 20px; --rail-edge: 0 solid; --rail-fill: color-mix(in oklab, var(--ink) 16%, var(--surface)); --rail-shade: inset 0 4px 4px color-mix(in srgb, var(--ink) 22%, transparent); --lift: 0px; --knob: 42px; --knob-edge: 0 solid; --knob-fill: var(--accent); --knob-shade: inset 0 -8px 0 color-mix(in oklab, var(--accent) 74%, var(--ink)), inset 0 4px 3px color-mix(in oklab, var(--accent) 50%, white), 0 5px 8px -3px color-mix(in srgb, var(--ink) 45%, transparent); }
+.k-progress { height: 30px; border-radius: 999px; box-shadow: inset 0 5px 5px color-mix(in srgb, var(--ink) 24%, transparent); background: color-mix(in oklab, var(--ink) 12%, var(--surface)); } .k-progress::before { background: none; }
+.k-progress::after, .k-bars i { --c: var(--primary); border-radius: 999px; box-shadow: inset 0 -7px 0 color-mix(in oklab, var(--c) 74%, var(--ink)), inset 0 5px 4px color-mix(in oklab, var(--c) 55%, white); } .k-progress::after { min-width: 30px; }
+.k-bars i { height: 28px; min-width: 28px; }
+.k-empty::before { --c: var(--secondary); width: 130px; aspect-ratio: 1.15; border-radius: 54% 46% 48% 52% / 58% 56% 44% 42%; background: radial-gradient(circle at 36% 44%, var(--ink) 6px, transparent 7px), radial-gradient(circle at 62% 44%, var(--ink) 6px, transparent 7px), var(--secondary); box-shadow: inset 0 -14px 0 color-mix(in oklab, var(--secondary) 78%, var(--ink)), inset 0 8px 8px color-mix(in oklab, var(--secondary) 55%, white), var(--under); } /* a lump that looks back at you */
+.k-divider { height: 18px; border-radius: 999px; background: radial-gradient(circle at 12px 9px, color-mix(in oklab, var(--accent) 60%, white) 2px, var(--accent) 3px 8px, transparent 9px) 0 0 / 30px 18px round; }
+.k-band { border-radius: 30px; background: radial-gradient(circle at 34px 34px, color-mix(in oklab, var(--primary) 60%, white) 5px, var(--primary) 8px 22px, transparent 23px) 0 0 / 180px 80px, radial-gradient(circle at 94px 44px, color-mix(in oklab, var(--accent) 60%, white) 5px, var(--accent) 8px 26px, transparent 27px) 0 0 / 180px 80px, radial-gradient(circle at 152px 32px, color-mix(in oklab, var(--secondary) 60%, white) 5px, var(--secondary) 8px 20px, transparent 21px) 0 0 / 180px 80px, var(--surface); }

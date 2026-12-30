@@ -1,0 +1,51 @@
+/* KOLAM: one looping line and the dots it goes round. The line does the holding, so there are no boxes
+   and no shadows. For steps, use kolam-line.js: it draws the line as each step is finished. */
+:root {
+  --r: 24px; --font-head: 'Anek Latin', system-ui; --font-body: 'Anek Latin', system-ui; --head-wt: 700;
+  --chain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M0 12C6 0 18 0 24 12M0 12C6 24 18 24 24 12' fill='none' stroke='black' stroke-width='2.2'/></svg>");
+  --dots: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='2.6'/></svg>");
+  --loop: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M20 3C33 3 37 7 37 20S33 37 20 37 3 33 3 20 7 3 20 3Z' fill='none' stroke='black' stroke-width='3.4'/><circle cx='20' cy='20' r='4.5'/></svg>");
+  --flower: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><path d='M48 48C29 30 33 6 48 6S67 30 48 48C66 29 90 33 90 48S66 67 48 48C67 66 63 90 48 90S29 66 48 48C30 67 6 63 6 48S30 29 48 48Z' fill='none' stroke='black' stroke-width='2.8'/><circle cx='48' cy='22' r='3.6'/><circle cx='48' cy='74' r='3.6'/><circle cx='22' cy='48' r='3.6'/><circle cx='74' cy='48' r='3.6'/></svg>");
+}
+/* A dot at each end, already looped. The loops turn as you reach for the button. */
+.k-btn { border-radius: 99px; padding-inline: 46px; }
+.k-btn::before, .k-btn::after { content: ''; position: absolute; top: calc(50% - 11px); width: 22px; height: 22px; background: currentColor; mask: var(--loop) center / contain no-repeat; transition: transform .3s; }
+.k-btn::before { left: 13px; } .k-btn::after { right: 13px; }
+.k-btn:is(:hover, :focus-visible)::before { transform: rotate(-90deg) scale(1.18); } .k-btn:is(:hover, :focus-visible)::after { transform: rotate(90deg) scale(1.18); }
+.k-btn--quiet { box-shadow: inset 0 0 0 2px var(--ink); }
+.k-btn:disabled::before, .k-btn:disabled::after { mask: var(--dots) center no-repeat; }
+
+/* The card's line loops round a dot at every corner. */
+.k-card { margin: 10px; padding: calc(var(--u) * 4); border: 2px solid var(--ink); border-radius: 0; }
+.k-card::before { content: ''; position: absolute; inset: -15px; pointer-events: none; background: var(--ink);
+  mask: var(--loop) 0 0 / 28px 28px no-repeat, var(--loop) 100% 0 / 28px 28px no-repeat, var(--loop) 0 100% / 28px 28px no-repeat, var(--loop) 100% 100% / 28px 28px no-repeat; }
+
+/* Write on the line. */
+.k-field :is(input, select, textarea) { border-width: 0 0 2px; border-radius: 0; }
+.k-field :is(input, select, textarea):focus { border-bottom: 4px solid var(--primary); padding-bottom: 8px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-width: 0 0 4px; border-style: dashed; padding-bottom: 8px; }
+.k-check input { border-radius: 10px; }
+.k-check input:not(:checked) { border-style: dashed; }
+.k-check input:not(:checked)::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--ink); } /* a dot, waiting for its loop */
+.k-check:hover input:not(:checked) { border-style: solid; }
+.k-card h3, .k-table caption, .k-bars caption { font-stretch: 125%; }
+.k-badge { border-radius: 99px; } .k-badge::before { border-radius: 50%; }
+
+.k-table thead th { border-bottom: 2px solid var(--ink); }
+.k-table tbody tr { border-top: 0; }
+.k-table tbody :is(td, th) { background: radial-gradient(circle, var(--muted) 1.5px, transparent 2px) 0 100% / 12px 4px repeat-x; }
+
+.k-progress { --unit: 24px; }
+.k-progress::before { background: var(--muted); mask: var(--dots) 0 0 / 24px 24px repeat-x; }
+.k-progress::after { mask: var(--chain) 0 0 / 24px 24px repeat-x; }
+.k-bars i { --unit: 24px; height: 24px; min-width: 24px; mask: var(--chain) 0 0 / 24px 24px repeat-x, var(--dots) 0 0 / 24px 24px repeat-x; }
+.k-empty::before { background: var(--primary); mask: var(--flower) center / contain no-repeat; }
+.k-divider { height: 24px; mask: var(--chain) center / 24px 24px round, var(--dots) center / 24px 24px round; }
+.k-band { min-height: 96px; background: var(--secondary); mask: var(--flower) center / 96px 96px round; }
+
+/* kolam-line.js draws into this */
+.k-kolam { display: block; width: 100%; height: auto; overflow: visible; }
+.k-kolam .dot { fill: var(--ink); }
+.k-kolam .rest { fill: none; stroke: var(--line); stroke-width: 3; }
+.k-kolam .done { fill: none; stroke: var(--primary); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .k-kolam .done { transition: none; } }

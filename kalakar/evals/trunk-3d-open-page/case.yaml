@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trunk-3d-open-page
+expected_outcome: |
+  A single index.html whose main element is a modelled 3D trunk (three.js) that the visitor opens by dragging or tapping its lid, or with a button, and opening it shows something about the product. The HTML controls do everything the 3D does, the canvas is labelled for screen readers, the page still works when three.js does not load, and reduced motion and a pause button are handled.

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style kit preview</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="base.css">
+<!-- Copy this head for a real page: base.css, one style, its fonts, then the seven roles. -->
+<script>
+  const KITS = {
+    kolam: { fonts: 'Anek+Latin:wdth,wght@75..125,400..800', Light: ['Rice flour', '#F1F5F3 #FFFFFF #12302F #B23A2E #FFFFFF #1F7A6C #D98E04'], Dark: ['Threshold at dawn', '#17363B #1F474D #F6FBF7 #F4C430 #17363B #F08365 #9AD9C6'] },
+    madhubani: { fonts: 'Hind:wght@400;700&family=Rozha+One', Light: ['Mithila wall', '#FBEFC6 #FFF8E1 #1B1036 #B5174B #FFFFFF #0B6E4F #E07A00'], Dark: ['Night pond', '#0E2A47 #153A60 #FFF4D6 #FF8A4C #0E2A47 #59C28A #FFD23F'] },
+    warli: { fonts: 'Gotu&family=Mukta:wght@400;700', surface: true, Dark: ['Geru wall', '#6B2A1A #7A331F #FFF8EE #FFE9C2 #6B2A1A #F0AE4A #B4D3A2'], Light: ['Monsoon field', '#233B2A #2E4C37 #FBF6E9 #F3E3B3 #233B2A #E58F5F #8FC7E8'], bothDark: true },
+    gond: { fonts: 'Baloo+2:wght@500;700;800&family=Hind:wght@400;700', Light: ['Forest clearing', '#F1FAF4 #DFF2E8 #10241C #0A6B5E #FFFFFF #D9481C #8A4FD0'], Dark: ['Deer at night', '#101B2D #1A2A44 #F1F7FF #FF9F45 #101B2D #2FBF9B #F2719A'] },
+    'truck-art': { fonts: 'Baloo+2:wght@500;700;800&family=Modak', Light: ['Highway noon', '#FFE14D #FFF3B0 #1C0B3A #C40D45 #FFFFFF #00629B #0A7A42'], Dark: ['Night haul', '#0F1E5A #1B2D7A #FFFFFF #FFD400 #0F1E5A #FF6B9E #36D399'] },
+    neobrutal: { fonts: 'Dela+Gothic+One&family=Work+Sans:wght@400;700', Light: ['Loud lilac', '#C9B3FF #FFFFFF #120B24 #B6F23C #120B24 #FF7AB6 #2EC4FF'], Dark: ['Sticker sheet', '#C9F2FF #FFFFFF #0A0A0A #FF6B35 #0A0A0A #FFD93D #B388FF'], bothLight: true },
+    neumorphic: { fonts: 'Lexend:wght@300;400;600', Light: ['Warm plaster', '#E9DDD3 #F1E7DF #2F2430 #7A3B57 #FFFFFF #5E6E9E #B5651D'], Dark: ['Plum dusk', '#43365A #4E4069 #FFF1E0 #FFB787 #2A1F3D #B7A6E8 #F2D479'] },
+    glass: { fonts: 'Karla:wght@400;700&family=Unbounded:wght@400;600', Light: ['Clear noon', '#BFE3F7 #FFFFFF #0C2A3A #0B5C8A #FFFFFF #E9A23B #D6482F'], Dark: ['Night window', '#0E1E33 #1B3150 #EEF6FF #FFC65C #0E1E33 #6FC3F0 #F58A6B'] },
+    clay: { fonts: 'Fredoka:wght@500;600&family=Nunito:wght@500;800', Light: ['Sky toys', '#DFF3FF #FFFFFF #12304A #0B66AA #FFFFFF #F0627C #FFC857'], Dark: ['Berry dough', '#FFE6ED #FFFFFF #4A1330 #B81F55 #FFFFFF #1F8F78 #FFB347'], bothLight: true },
+    ajrakh: { fonts: 'Eczar:wght@500;700&family=Mukta:wght@400;700', Dark: ['Indigo vat', '#1B2A6B #24378A #FBF5EA #F2C166 #1B2A6B #EC7B66 #9CC3E8'], Light: ['Madder block', '#FAF3F1 #F3E0DB #1A1C3B #8E1F2F #FFFFFF #1F3A8A #B87A12'] },
+    kintsugi: { fonts: 'Zen+Old+Mincho:wght@700&family=Zen+Kaku+Gothic+Antique:wght@400;700', surface: 'Light', Light: ['Celadon and gold', '#E6EEE7 #F8FBF7 #1D231F #3A2A22 #FFFFFF #8F6A12 #A0442E'], Dark: ['Raku night', '#1D1B1A #2B2826 #F4EEE4 #D9B45A #1D1B1A #9DBBA9 #E58A6E'] },
+    'lai-rot-nam': { fonts: 'Trirong:wght@700&family=Noto+Sans+Thai+Looped:wght@400;700', surface: 'Light', Light: ['Gilded day', '#F4ECDD #FFF9EE #1A1411 #2A1F1A #E9C46A #9C2F22 #8C6614'], Dark: ['Lacquer cabinet', '#121010 #1F1B19 #F6EEDF #D8B15A #121010 #D96A4E #A9C4B8'] },
+    constructivism: { fonts: 'Oswald:wght@500;600&family=Archivo+Narrow:wght@400;700', Light: ['Red wedge', '#F1E9DA #FBF6EC #121212 #C8201E #FFFFFF #2A2A2A #7A1411'], Dark: ['Black poster', '#141414 #232120 #F3EBDD #FF4A3A #141414 #C9C0B0 #E88A80'] },
+    bento: { fonts: 'Schibsted+Grotesk:wght@400;600;800&family=Geist+Mono:wght@500;600', Light: ['Lunch tray', '#EFECE6 #FFFFFF #16181D #2B55D9 #FFFFFF #B98100 #C9452F'], Dark: ['Night console', '#101317 #1C2129 #EEF1F5 #8BD3FF #0E1A24 #F7C66B #FF8F7A'] },
+  };
+  const q = new URLSearchParams(location.search), style = KITS[q.get('style')] ? q.get('style') : 'kolam', kit = KITS[style], mode = q.get('mode') === 'Dark' ? 'Dark' : 'Light';
+  const link = (href) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+  link(style + '.css'); link(`https://fonts.googleapis.com/css2?family=${kit.fonts}&display=swap`);
+  const root = document.documentElement.style;
+  ['bg', 'surface', 'ink', 'primary', 'on-primary', 'secondary', 'accent'].forEach((r, i) => root.setProperty('--' + r, kit[mode][1].split(' ')[i]));
+  root.colorScheme = kit.bothDark || (mode === 'Dark' && !kit.bothLight) ? 'dark' : 'light';
+  if (kit.surface === true || kit.surface === mode) root.setProperty('--state', 'var(--surface)'); // true: both palettes need it
+</script>
+<style>
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font-body); }
+  main { max-width: 1160px; margin: auto; padding: 24px 20px 64px; display: grid; gap: 40px; }
+  h1 { font: var(--head-wt) clamp(2.2rem, 7vw, 4rem)/1.1 var(--font-head); margin: 0; } h2 { font: 700 1rem var(--font-body); margin: 0 0 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px 22px; align-items: center; }
+  .grid { display: grid; gap: 26px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; }
+  .fig { max-width: 230px; }
+  nav { font-size: .95rem; } nav a { color: inherit; display: inline-block; padding: 12px 10px 12px 0; }
+</style>
+</head>
+<body>
+<main>
+  <nav id="nav" aria-label="Styles"></nav>
+  <h1 class="k-sign" id="name"></h1>
+  <div class="k-band" aria-hidden="true"></div>
+
+  <section><h2>Buttons</h2><div class="row">
+    <button class="k-btn">Book this berth</button>
+    <button class="k-btn k-btn--quiet">See the map</button>
+    <button class="k-btn" aria-busy="true"><span class="k-spin" aria-hidden="true"></span>Saving</button>
+    <button class="k-btn" disabled>Sold out</button>
+  </div></section>
+
+  <section><h2>Cards and badges</h2><div class="grid">
+    <article class="k-card"><h3>Ready to send</h3><p>Every document is here. Check the names once more, then send it.</p><span class="k-badge">Complete</span></article>
+    <article class="k-card"><h3>Waiting for you</h3><p>One page has no signature. Sign it and this moves to ready.</p><span class="k-badge" style="--tone:var(--accent)">Needs a signature</span></article>
+    <article class="k-card"><h3>Sent back</h3><p>The address does not match the bill. Fix the address and send it again.</p><span class="k-badge" style="--tone:var(--primary)">Returned</span></article>
+  </div></section>
+
+  <section id="tiles" hidden><h2>Tiles: one big, one wide, one tall, the rest small</h2><div class="k-bento">
+    <article class="k-card k-card--big"><h3><a class="k-cover" href="#tiles">Parcels this week</a></h3><p class="k-num">1,284</p><p>Up 12% on last week. Most went to Surat.</p><span class="k-badge">Live</span></article>
+    <article class="k-card k-card--wide"><h3><a class="k-cover" href="#tiles">Next pickup</a></h3><p>Today, 4:30 pm at the Ring Road depot.</p><span class="k-badge" style="--tone:var(--accent)">In 2 hours</span></article>
+    <article class="k-card k-card--tall"><h3>Drivers</h3><p class="k-num">18</p><p>Two on leave.</p></article>
+    <article class="k-card"><h3>Returns</h3><p class="k-num">7</p></article>
+    <article class="k-card"><h3>Damaged</h3><p class="k-num">1</p></article>
+  </div></section>
+
+  <section><h2>Form</h2><div class="grid">
+    <label class="k-field">Full name <input autocomplete="off" placeholder="As on your ID"><small>We print this on the ticket.</small></label>
+    <label class="k-field">Pin code <input value="3000" aria-invalid="true" aria-describedby="e"><span class="k-error" id="e">A pin code has 6 digits. This has 4.</span></label>
+    <label class="k-field">Language <select><option>Hindi</option><option>Gujarati</option></select></label>
+    <label class="k-field">Closed for now <input disabled value="Not available"></label>
+    <label class="k-field" id="mended" hidden>Pin code, put right <input value="380001" data-mended><small>kintsugi: <code>data-mended</code> after a fix</small></label>
+    <div><label class="k-check"><input type="checkbox" checked> Send me the receipt</label><label class="k-check"><input type="checkbox"> Wake me before the stop</label></div>
+    <div><label class="k-check"><input type="radio" name="r" checked> Morning</label><label class="k-check"><input type="radio" name="r"> Evening</label></div>
+  </div></section>
+
+  <section class="grid"><div><h2>Progress: 3 of 5</h2><div class="k-progress" role="progressbar" aria-label="Documents added" aria-valuenow="3" aria-valuemin="0" aria-valuemax="5" style="--v:.6"></div></div>
+    <div><h2>Slider: 4 of 10</h2><input type="range" class="k-range" min="0" max="10" value="4" style="--v:.4" aria-label="Sample slider" oninput="this.style.setProperty('--v', this.value / 10)"></div>
+    <div id="steps" hidden><h2>kolam-line.js: steps and a full figure</h2><div id="line"></div><div class="fig" id="figure"></div></div></section>
+
+  <section class="grid">
+    <table class="k-bars"><caption>Visitors by day</caption>
+      <tr><th scope="row">Monday</th><td><i style="--v:.42"></i>42</td></tr><tr><th scope="row">Tuesday</th><td><i style="--v:.67"></i>67</td></tr>
+      <tr><th scope="row">Wednesday</th><td><i style="--v:1"></i>100</td></tr><tr><th scope="row">Thursday</th><td><i style="--v:.25"></i>25</td></tr></table>
+    <div class="k-scroll" tabindex="0" role="region" aria-label="Parcels table"><table class="k-table"><caption>Parcels</caption><thead><tr><th>Parcel</th><th>To</th><th class="num">Weight</th></tr></thead>
+      <tbody><tr><td>Books</td><td>Surat</td><td class="num">12.5 kg</td></tr><tr><td>Fan</td><td>Pune</td><td class="num">4.0 kg</td></tr><tr><td>Bicycle</td><td>Nashik</td><td class="num">16.2 kg</td></tr></tbody></table></div>
+  </section>
+
+  <hr class="k-divider">
+  <section class="k-empty"><p><b>No parcels yet.</b> Add the first one and it will show up here.</p><button class="k-btn">Add a parcel</button></section>
+</main>
+<script>
+  document.getElementById('name').textContent = { 'truck-art': 'Truck art', 'lai-rot-nam': 'Lai rot nam' }[style] ?? style[0].toUpperCase() + style.slice(1);
+  document.getElementById('tiles').hidden = style !== 'bento';
+  document.getElementById('mended').hidden = style !== 'kintsugi';
+  if (style === 'kintsugi') document.querySelectorAll('.k-card')[2]?.classList.add('k-card--mended');
+  document.getElementById('nav').innerHTML = Object.keys(KITS).flatMap((k) => ['Light', 'Dark'].map((m) => `<a href="?style=${k}&mode=${m}"${k === style && m === mode ? ' aria-current="page"' : ''}>${KITS[k][m][0]}</a>`)).join(' ');
+  if (style === 'kolam' && location.protocol !== 'file:') import('./kolam-line.js').then(({ kolamSteps, kolamFigure }) => { // needs a local server, not file://
+    document.getElementById('steps').hidden = false;
+    kolamSteps(document.getElementById('line'), { total: 5, done: 3, label: 'Application steps' });
+    kolamFigure(document.getElementById('figure'), { n: 2, seed: 41, done: 0.7 });
+  }).catch(() => {});
+</script>
+</body>
+</html>

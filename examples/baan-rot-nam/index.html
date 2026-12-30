@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baan Rot Nam: pour the water, keep the gold. Evening lacquer classes in Thonburi</title>
+<meta name="description" content="A concept page for an evening lai rot nam class in Thonburi, Bangkok. Wash gold leaf off a black lacquer panel to find the design, then book an evening.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23121010'/><path transform='translate(14 6) scale(1.8)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z' fill='%23D8B15A'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Trirong:wght@500;700&family=Noto+Sans+Thai+Looped:wght@400;700&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band, .k-range { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation-play-state: paused !important; } /* set by motionToggle() in motion.js */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll, .k-range):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Slider: <input type="range" class="k-range" style="--v:.4" aria-label="…">. Set --v (0 to 1) on every input event, and show the value in words. */
+.k-range { --knob: 32px; --rail: 10px; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.k-range::-webkit-slider-runnable-track { height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-moz-range-track { box-sizing: border-box; height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((var(--rail) - var(--knob)) / 2 - var(--lift, 2px)); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+/* LAI ROT NAM: gold on black lacquer, framed like the doors of a manuscript cabinet. Kranok flames sit in the corners
+   and make up every bar. Gold reads from `primary` on dark palettes and `accent` on light ones; on light palettes the
+   lacquer is `primary` and its gold is `on-primary`, as in "Gilded day". Thai body text: keep a looped face. */
+:root {
+  --r: 4px; --font-head: 'Trirong', serif; --font-body: 'Noto Sans Thai Looped', 'Sarabun', system-ui; --head-wt: 700;
+  --gold: light-dark(var(--accent), var(--primary));
+  --lacquer: light-dark(var(--primary), color-mix(in oklab, var(--bg) 70%, black));
+  --leaf: light-dark(var(--on-primary), var(--primary));   /* gold that sits on lacquer */
+  --flame: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'><path d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></svg>");
+  --corner: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><path d='M2.5 26V8.5q0-6 6-6H26' fill='none' stroke='black' stroke-width='2.2'/><path transform='translate(12.5 12.5) rotate(135) scale(.5) translate(-10 -14)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></svg>");
+  --lai: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='46'><g><path transform='translate(9 10)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/><path transform='translate(55 10) scale(-1 1)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/><path d='M32 17l3.6 7-3.6 7-3.6-7Z'/><rect y='2' width='64' height='2'/><rect y='42' width='64' height='2'/></g></svg>");
+  --flameline: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='16'><rect y='12' width='32' height='2'/><path transform='translate(11.8 .5) scale(.42)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></svg>");
+  --door: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132'><g fill='none' stroke='black'><rect x='24' y='6' width='84' height='120' rx='4' stroke-width='3.2'/><rect x='32' y='14' width='68' height='104' stroke-width='1.6'/></g><g transform='translate(42 46) scale(1.05)'><path d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></g><g transform='translate(90 46) scale(-1.05 1.05)'><path d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></g><path d='M66 56l5 10-5 10-5-10Z'/><path d='M40 96h52M48 102h36' stroke='black' stroke-width='2'/></svg>");
+}
+/* Lacquer or gold, with a kranok corner at top left and bottom right that flares on hover. */
+.k-btn { padding-inline: 32px; border-radius: var(--r); }
+.k-btn::before, .k-btn::after { content: ''; position: absolute; width: 15px; height: 15px; background: var(--on-primary); mask: var(--corner) 0 0 / 100% 100%; transition: transform .2s; pointer-events: none; }
+.k-btn::before { top: 5px; left: 5px; } .k-btn::after { bottom: 5px; right: 5px; rotate: 180deg; }
+.k-btn:hover::before, .k-btn:hover::after { transform: scale(1.22); }
+.k-btn:active { transform: translateY(1px); }
+.k-btn--quiet { border: 1.5px solid var(--gold); } .k-btn--quiet::before, .k-btn--quiet::after { background: var(--gold); }
+.k-btn:disabled::before, .k-btn:disabled::after { background: var(--muted); }
+
+/* A cabinet panel: gold frame, a second fine line inside it, kranok in two corners. */
+.k-card { padding: 36px; border: 1.5px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -8px; }
+.k-card::before, .k-card::after { content: ''; position: absolute; width: 24px; height: 24px; background: var(--gold); mask: var(--corner) 0 0 / 100% 100%; pointer-events: none; }
+.k-card::before { top: 12px; left: 12px; } .k-card::after { bottom: 12px; right: 12px; rotate: 180deg; }
+
+/* Fields keep a gold line at their foot. Wrong: the gold is washed away in patches and a red edge appears. */
+.k-field :is(input, select, textarea) { border: 1.5px solid color-mix(in oklab, var(--ink) 45%, var(--bg)); border-bottom: 3px solid var(--gold); }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 1.5px 1.5px 3px 7px; border-bottom-style: dashed; }
+.k-check input { border: 2px solid var(--gold); border-radius: 4px; }
+.k-check input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--gold); }
+.k-badge { border: 0; padding-inline: 14px; background: color-mix(in oklab, var(--gold) 18%, var(--surface)); clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%); }
+.k-badge::before { width: 10px; height: 14px; border: 0; mask: var(--flame) 0 0 / 100% 100%; }
+.k-range { --rail-edge: 1.5px solid var(--gold); --knob-fill: var(--gold); --knob-edge: 2px solid var(--bg); --knob-shade: 0 0 0 1.5px var(--gold); }
+
+.k-table caption { font-family: var(--font-head); }
+.k-table thead th { border-bottom: 2px solid var(--gold); }
+.k-table tbody tr { border-top-color: color-mix(in oklab, var(--gold) 40%, var(--bg)); }
+
+/* Amounts are rows of gold flames. Empty places keep a faint flame, like gold not yet laid. */
+.k-progress { --unit: 22px; height: 30px; }
+.k-progress::before { background: color-mix(in oklab, var(--ink) 18%, var(--bg)); mask: var(--flame) 0 0 / 22px 30px repeat-x; }
+.k-progress::after { background: var(--gold); mask: var(--flame) 0 0 / 22px 30px repeat-x; }
+.k-bars i { --unit: 16px; height: 22px; min-width: 16px; background: var(--gold); mask: var(--flame) 0 0 / 16px 22px repeat-x; }
+
+.k-empty::before { background: var(--gold); mask: var(--door) center / contain no-repeat; }
+.k-divider { height: 16px; background: var(--gold); mask: var(--flameline) 0 0 / 32px 16px round; }
+.k-band { position: relative; min-height: 92px; background: var(--lacquer); border-radius: var(--r); }
+.k-band::after { content: ''; position: absolute; inset: 0; background: var(--leaf); mask: var(--lai) 0 0 / 64px 46px; }
+
+@media (prefers-reduced-motion: reduce) { .k-btn::before, .k-btn::after { transition: none; } }
+
+/* ---------- Baan Rot Nam ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #121010; --surface: #1F1B19; --ink: #F6EEDF; --primary: #D8B15A; --on-primary: #121010; --secondary: #CC7809; --accent: #A9C4B8;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.06rem/1.75 var(--font-body); overflow-x: clip; letter-spacing: 0; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-family: var(--font-head); font-weight: 700; text-wrap: balance; line-height: 1.3; } p { text-wrap: pretty; }
+h1 { font-size: clamp(2.2rem, 1.25rem + 3.3vw, 3.8rem); }
+h2 { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.6rem); }
+[lang="th"] { line-height: 1.6; letter-spacing: 0; word-break: normal; }
+a { color: inherit; text-underline-offset: 4px; }
+:is(a, summary, .pick, canvas):focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 9; background: var(--primary); color: var(--on-primary); padding: 12px 18px; border-radius: 4px; } .skip:focus { top: 12px; }
+.wrap { width: min(1200px, 100% - clamp(28px, 6vw, 96px)); margin-inline: auto; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding-block: 16px 8px; }
+.name { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-right: auto; text-decoration: none; font: 700 1.5rem/1.1 var(--font-head); }
+.name svg { width: 34px; height: 44px; flex: none; }
+.name small { display: block; font: 400 .95rem/1.5 var(--font-body); color: var(--muted); }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.top nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-weight: 700; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-decoration-color: var(--primary); text-decoration-thickness: 2px; }
+
+/* ---------- first screen ---------- */
+.hero { display: grid; gap: clamp(28px, 4vw, 60px); align-items: center; padding-block: clamp(16px, 3vw, 40px) clamp(36px, 5vw, 60px); }
+@media (min-width: 980px) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.kicker { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 14px; color: var(--muted); font-weight: 700; }
+.kicker [lang="th"] { font: 700 1.35rem/1.6 var(--font-head); color: var(--primary); }
+.lede { margin-top: 18px; font-size: 1.14rem; max-width: 33em; }
+.acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 26px 0 0; padding: 0; list-style: none; color: var(--muted); }
+.facts b { color: var(--ink); }
+
+.cabinet { position: relative; width: min(100%, 430px); margin-inline: auto; padding: 14px 14px 0; background: var(--lacquer); border: 1.5px solid var(--gold); border-radius: 4px; outline: 1px solid var(--gold); outline-offset: -7px; }
+.cabinet::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: -16px; height: 16px; background: linear-gradient(90deg, var(--gold) 0 24px, transparent 24px calc(100% - 24px), var(--gold) calc(100% - 24px)); clip-path: polygon(0 0, 24px 0, 20px 100%, 4px 100%, 0 0, 100% 0, calc(100% - 4px) 100%, calc(100% - 20px) 100%, calc(100% - 24px) 0); }
+.panel { position: relative; aspect-ratio: 4 / 5; perspective: 1400px; touch-action: pan-y; cursor: cell; border-radius: 2px; }
+.panel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 2px; }
+#wet, .doors { pointer-events: none; }
+.doors { position: absolute; inset: 0; display: flex; }
+.door { flex: 1; position: relative; background: var(--lacquer); border: 1.5px solid var(--gold); backface-visibility: hidden; transition: transform 1.2s cubic-bezier(.55, 0, .2, 1); }
+.door.l { transform-origin: left center; } .door.r { transform-origin: right center; }
+.door::after { content: ''; position: absolute; inset: 12px 8px; background: var(--gold); mask: var(--door) center / contain no-repeat; }
+.door::before { content: ''; position: absolute; top: calc(50% - 7px); width: 6px; height: 14px; border-radius: 3px; background: var(--gold); }
+.door.l::before { right: 6px; } .door.r::before { left: 6px; }
+.cabinet.open .door.l { transform: rotateY(-100deg); } .cabinet.open .door.r { transform: rotateY(100deg); }
+.cabinet.gone .doors { display: none; }
+.cabinet-foot { position: relative; height: 34px; margin: 12px -14px 0; border-top: 1.5px solid var(--gold); }
+.cabinet-foot::after { content: ''; position: absolute; inset: 6px 4px; background: var(--leaf); mask: var(--lai) 0 0 / 30px 21.5px repeat-x; }
+
+.controls { width: min(100%, 430px); margin: 30px auto 0; display: grid; gap: 14px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { font: 700 .98rem/1.2 var(--font-body); color: var(--ink); background: transparent; border: 1.5px solid color-mix(in oklab, var(--gold) 60%, var(--bg)); border-radius: 4px; min-height: 44px; padding: 6px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.pick [lang="th"] { font-weight: 400; color: var(--muted); }
+.pick[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.pick[aria-pressed="true"] [lang="th"] { color: var(--on-primary); }
+.pick:hover { border-color: var(--primary); }
+.acts2 { display: flex; flex-wrap: wrap; gap: 12px; }
+.status { color: var(--muted); min-height: 3.5em; font-size: .98rem; }
+
+/* ---------- sections ---------- */
+section { padding-block: clamp(36px, 6vw, 72px); }
+.head { display: grid; gap: 12px; max-width: 46em; margin-bottom: 30px; }
+.head p { color: var(--muted); }
+.band { margin-block: 8px; }
+.steps { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin: 0; padding: 0; list-style: none; }
+.steps .k-card h3 { display: flex; align-items: baseline; gap: 12px; }
+.numeral { font: 700 2rem/1 var(--font-head); color: var(--primary); }
+.k-card p { margin-top: 6px; }
+.designs { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.designs .k-card { display: grid; gap: 10px; align-content: start; }
+.designs canvas { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 48%; border: 1px solid color-mix(in oklab, var(--gold) 50%, var(--bg)); border-radius: 2px; display: block; }
+.designs h3 { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 6px 0 0; }
+.designs h3 [lang="th"] { font-weight: 500; color: var(--primary); }
+.designs .k-btn { justify-self: start; margin-top: 8px; }
+.designs .k-badge { justify-self: start; }
+.evening { display: grid; gap: clamp(24px, 4vw, 56px); }
+@media (min-width: 980px) { .evening { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: start; } }
+.k-table td:first-child { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.facts2 { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.facts2 li { padding-left: 26px; position: relative; }
+.facts2 li::before { content: ''; position: absolute; left: 0; top: .35em; width: 13px; height: 18px; background: var(--gold); mask: var(--flame) 0 0 / 100% 100%; }
+.price { font: 700 1.9rem/1.3 var(--font-head); color: var(--primary); }
+
+.book { display: grid; gap: clamp(24px, 4vw, 56px); }
+@media (min-width: 980px) { .book { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } }
+form { display: grid; gap: 22px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+form .wide { grid-column: 1 / -1; }
+fieldset.choose { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 4px; }
+fieldset.choose legend { padding: 0; margin-bottom: 7px; font-weight: 700; }
+.radios { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.k-check { font-weight: 400; }
+.total { font-weight: 700; }
+.formfoot { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.formfoot p { color: var(--muted); font-size: .95rem; }
+.done-card h3 { font-size: 1.6rem; }
+.done-card p + p { margin-top: 10px; }
+
+details { border-top: 1px solid color-mix(in oklab, var(--gold) 45%, var(--bg)); padding-block: 6px; }
+details:last-of-type { border-bottom: 1px solid color-mix(in oklab, var(--gold) 45%, var(--bg)); }
+summary { cursor: pointer; font: 700 1.15rem/1.5 var(--font-head); min-height: 52px; display: flex; align-items: center; gap: 14px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; width: 13px; height: 18px; flex: none; background: var(--gold); mask: var(--flame) 0 0 / 100% 100%; transition: rotate .2s; }
+details[open] summary::before { rotate: 90deg; }
+details p { padding: 0 0 16px 27px; max-width: 46em; }
+
+footer { padding-block: 30px 56px; color: var(--muted); font-size: .97rem; }
+footer p + p { margin-top: 8px; }
+footer [lang="th"] { color: var(--ink); font-weight: 700; }
+
+@media (max-width: 560px) { .top nav { gap: 0 18px; } .cabinet { padding: 10px 10px 0; } .cabinet-foot { margin-inline: -10px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .doors { display: none; } summary::before { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="wrap top">
+  <a class="name" href="#main" aria-label="Baan Rot Nam, home">
+    <svg viewBox="0 0 34 44" aria-hidden="true"><rect x="1" y="1" width="32" height="42" rx="3" fill="var(--lacquer)" stroke="var(--gold)" stroke-width="1.6"/><path transform="translate(7 7) scale(1)" d="M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z" fill="var(--gold)"/></svg>
+    <span>Baan Rot Nam<small lang="th">บ้านรดน้ำ</small></span>
+  </a>
+  <nav aria-label="Sections"><a href="#how">How it works</a><a href="#designs">Designs</a><a href="#book">Book</a></nav>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <div>
+      <p class="kicker"><span lang="th">ลายรดน้ำ</span><span>lai rot nam, the pattern made by pouring water</span></p>
+      <h1>Pour the water, and the picture stays in gold.</h1>
+      <p class="lede">An evening lacquer class in Thonburi, Bangkok. You paint a paste onto black lacquer, lay gold leaf over all of it, then wash it. The gold comes away wherever the paste was. What is left is your design.</p>
+      <div class="acts">
+        <a class="k-btn" href="#book">Book an evening</a>
+        <a class="k-btn k-btn--quiet" href="#try">Wash a panel here</a>
+      </div>
+      <ul class="facts">
+        <li><b>Thursday to Sunday</b>, 6 to 9 pm</li>
+        <li><b>฿1,800</b>, everything included</li>
+        <li>Up to <b>6 people</b> an evening</li>
+      </ul>
+    </div>
+
+    <div id="try">
+      <div class="cabinet" id="cabinet">
+        <div class="panel" id="panel">
+          <canvas id="base" aria-hidden="true"></canvas>
+          <canvas id="leaf" role="img" aria-label="A black lacquer panel covered in gold leaf"></canvas>
+          <canvas id="wet" aria-hidden="true"></canvas>
+          <div class="doors" aria-hidden="true"><i class="door l"></i><i class="door r"></i></div>
+        </div>
+        <div class="cabinet-foot" aria-hidden="true"></div>
+      </div>
+      <div class="controls">
+        <div class="picks" role="group" aria-label="The design under the gold" id="picks"></div>
+        <div class="acts2">
+          <button class="k-btn" type="button" id="pour">Pour water</button>
+          <button class="k-btn k-btn--quiet" type="button" id="relay">Lay the gold again</button>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap band"><div class="k-band"></div></div>
+
+  <section class="wrap" id="how" aria-labelledby="how-h">
+    <div class="head"><h2 id="how-h">How rot nam works</h2><p>Four steps. The first is done before you arrive. The other three are your evening.</p></div>
+    <ol class="steps">
+      <li class="k-card"><h3><span class="numeral" aria-hidden="true">๑</span>Lacquer</h3><p>The board is coated in black lacquer, again and again, and polished. We do this part for you: it takes weeks.</p></li>
+      <li class="k-card"><h3><span class="numeral" aria-hidden="true">๒</span>Paste</h3><p>You paint a paste that dissolves in water wherever the panel should end up black. The design is what you leave bare. Old workshops used orpiment, which is poisonous. Ours is clay and plant gum.</p></li>
+      <li class="k-card"><h3><span class="numeral" aria-hidden="true">๓</span>Gold</h3><p>A thin coat of lacquer goes over everything. When it is just tacky, gold leaf is pressed onto the whole panel. For a moment it is all gold.</p></li>
+      <li class="k-card"><h3><span class="numeral" aria-hidden="true">๔</span>Water</h3><p>Pour water and rub gently. The paste dissolves and takes its gold with it. What stays is your design, gold on black.</p></li>
+    </ol>
+  </section>
+
+  <div class="wrap"><hr class="k-divider"></div>
+
+  <section class="wrap" id="designs" aria-labelledby="des-h">
+    <div class="head"><h2 id="des-h">Choose what you will make</h2><p>Every evening you can make any of the three. Each panel is 20 by 25 cm.</p></div>
+    <div class="designs" id="design-cards"></div>
+  </section>
+
+  <section class="wrap evening" aria-labelledby="eve-h">
+    <div>
+      <div class="head"><h2 id="eve-h">An evening at the house</h2><p>A wooden house by a canal in Thonburi. We text you the map when you book.</p></div>
+      <div class="k-scroll" tabindex="0" role="region" aria-label="The evening, hour by hour">
+        <table class="k-table">
+          <caption>Thursday to Sunday</caption>
+          <thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead>
+          <tbody>
+            <tr><td>18:00</td><td>Tea, and a look at old panels up close</td></tr>
+            <tr><td>18:20</td><td>Trace the design and paint the paste</td></tr>
+            <tr><td>19:40</td><td>Wipe on lacquer and lay the gold leaf</td></tr>
+            <tr><td>20:30</td><td>Pour the water</td></tr>
+            <tr><td>21:00</td><td>Done. The panel rests for two days</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="k-card">
+      <p class="price">฿1,800 a person</p>
+      <ul class="facts2" style="margin-top:14px">
+        <li>The panel, paste, gold leaf and tea are all included.</li>
+        <li>The lacquer under the gold needs two days to harden. Collect your panel from the third day, or we send it within Bangkok for ฿150.</li>
+        <li>Pay on the evening, in cash or by QR.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap"><hr class="k-divider"></div>
+
+  <section class="wrap book" id="book" aria-labelledby="book-h">
+    <div class="head" style="margin-bottom:0">
+      <h2 id="book-h">Book an evening</h2>
+      <p>Choose an evening and a design. You can change the design when you arrive.</p>
+      <p>Wear clothes you do not mind marking. Lacquer does not wash out.</p>
+    </div>
+    <div>
+      <form id="form" novalidate>
+        <label class="k-field">Your name <input name="name" autocomplete="name"><small>We write it on the back of your panel.</small></label>
+        <label class="k-field">Phone <input name="phone" type="tel" inputmode="tel" autocomplete="tel"><small>A Thai number. We text you the map.</small></label>
+        <label class="k-field">Evening <select name="when" id="when"><option value="">Choose an evening</option></select></label>
+        <label class="k-field">How many people <select name="people" id="people"></select></label>
+        <fieldset class="choose wide"><legend>Design</legend><div class="radios" id="design-radios"></div></fieldset>
+        <p class="total wide" id="total" aria-live="polite"></p>
+        <div class="formfoot wide"><button class="k-btn" type="submit">Book <span lang="th">จอง</span></button><p>Nothing is sent: this is a concept page.</p></div>
+      </form>
+      <article class="k-card done-card" id="done" hidden tabindex="-1">
+        <h3>Booked.</h3>
+        <p id="done-text"></p>
+        <p>Come hungry: there is tea, and the evening is long.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="faq-h">
+    <div class="head"><h2 id="faq-h">Questions</h2></div>
+    <details><summary>Do I need to be good at drawing?</summary><p>No. You trace the design onto the panel from a sheet, then paint the paste around it. Steady hands help more than talent.</p></details>
+    <details><summary>Is the gold real?</summary><p>Yes, real gold leaf, beaten very thin. That is why it sticks to the tacky lacquer and comes away with the paste.</p></details>
+    <details><summary>Can children come?</summary><p>From 12 years old, with an adult. The paste is safe, but the evening is long and asks for patience.</p></details>
+    <details><summary>Where does the craft come from?</summary><p>Lai rot nam is an old Thai lacquer art, best known from the doors of manuscript cabinets. We teach the method on small panels of our own design.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <hr class="k-divider" style="margin-top:0">
+  <p><span lang="th">ลายรดน้ำ</span> (lai rot nam) means a pattern made by pouring water. <span lang="th">บ้านรดน้ำ</span> (Baan Rot Nam) means the house of it.</p>
+  <p>A concept page for the Unique UI Studio showcase. Baan Rot Nam is not a real place, and prices and times are examples.</p>
+</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const TAU = Math.PI * 2, DW = 400, DH = 500;
+const FLAME = new Path2D('M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z');
+const mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const rng = (seed) => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+/* ---------- drawing, in design units (400 by 500). cut() removes gold instead of adding it. ---------- */
+function cut(c, fn) { c.save(); c.globalCompositeOperation = 'destination-out'; fn(); c.restore(); }
+function flame(c, x, y, s, rot = 0, m = 1, carve = true, ko = false) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s * m, s); c.translate(-10, -27.5);
+  if (ko) cut(c, () => { c.lineWidth = 7 / s; c.stroke(FLAME); });
+  c.fill(FLAME);
+  if (carve) cut(c, () => {
+    for (const [k, w] of [[.64, 2.2], [.32, 1.8]]) { c.save(); c.translate(9.8, 19); c.scale(k, k); c.translate(-9.8, -19); c.lineWidth = w / (s * k); c.stroke(FLAME); c.restore(); }
+  });
+  c.restore();
+}
+function frame(c) {
+  c.lineWidth = 5; c.strokeRect(14, 14, 372, 472);
+  c.lineWidth = 1.6; c.strokeRect(25, 25, 350, 450);
+  for (const [x, y, r] of [[30, 30, 2.36], [370, 30, -2.36], [370, 470, -.79], [30, 470, .79]]) flame(c, x, y, 1.3, r, 1, false);
+}
+function rosette(c, x, y, r) {
+  c.save(); c.translate(x, y);
+  const q = r * .22; c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(q, -q, r, 0); c.quadraticCurveTo(q, q, 0, r); c.quadraticCurveTo(-q, q, -r, 0); c.quadraticCurveTo(-q, -q, 0, -r); c.fill();
+  for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; c.beginPath(); c.arc(Math.cos(a) * r * .72, Math.sin(a) * r * .72, r * .13, 0, TAU); c.fill(); }
+  cut(c, () => { c.beginPath(); c.arc(0, 0, r * .3, 0, TAU); c.fill(); });
+  c.beginPath(); c.arc(0, 0, r * .14, 0, TAU); c.fill();
+  c.restore();
+}
+function kranok(c) {
+  for (const [a, b, base, rot] of [[44, 90, 85, 0], [410, 456, 415, Math.PI]]) {
+    c.lineWidth = 2; c.beginPath(); c.moveTo(36, a); c.lineTo(364, a); c.moveTo(36, b); c.lineTo(364, b); c.stroke();
+    for (let x = 52, i = 0; x <= 348; x += 24.6, i++) flame(c, x, base, 1.32, rot, i % 2 ? -1 : 1, false);
+  }
+  flame(c, 168, 322, 4.1, -.46, -1);
+  flame(c, 232, 322, 4.1, .46, 1);
+  flame(c, 200, 316, 5.6, 0, 1, true, true);
+  c.beginPath(); c.roundRect(116, 318, 168, 15, 7); c.fill();
+  cut(c, () => { c.lineWidth = 1.6; c.beginPath(); c.moveTo(128, 325.5); c.lineTo(272, 325.5); c.stroke(); });
+  for (let x = 132; x <= 268; x += 17) { c.beginPath(); c.moveTo(x, 342); c.lineTo(x + 6, 349); c.lineTo(x, 356); c.lineTo(x - 6, 349); c.fill(); }
+  c.beginPath(); c.roundRect(150, 364, 100, 9, 4.5); c.fill();
+  for (const y of [138, 228, 318]) { rosette(c, 72, y, 17); rosette(c, 328, y, 17); }
+  for (const y of [183, 273, 363]) { c.beginPath(); c.arc(72, y, 3, 0, TAU); c.arc(328, y, 3, 0, TAU); c.fill(); }
+}
+function cloud(c, x, y, k) {
+  c.save(); c.translate(x, y); c.scale(k, k);
+  const parts = [[-30, 4, 13], [-10, -6, 18], [14, -2, 15], [34, 6, 11]];
+  for (const [px, py, r] of parts) { c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill(); }
+  c.beginPath(); c.roundRect(-44, 2, 90, 16, 8); c.fill();
+  cut(c, () => { c.lineWidth = 2; for (const [px, py, r] of parts) { c.beginPath(); c.arc(px, py, r * .55, Math.PI * .85, Math.PI * 2.25); c.stroke(); } });
+  c.restore();
+}
+function boat(c, x, y, k, m) {
+  c.save(); c.translate(x, y); c.scale(k * m, k);
+  const hull = new Path2D('M-98-16Q-84-3-60-2H62Q84-4 100-20Q94 14 52 18H-52Q-90 14-98-16Z');
+  const roof = new Path2D('M-38-1V-24Q0-58 38-24V-1Z');
+  cut(c, () => { c.lineWidth = 9; c.stroke(hull); c.fill(hull); c.stroke(roof); c.fill(roof); });
+  c.fill(hull); c.fill(roof);
+  cut(c, () => {
+    c.lineWidth = 2.2; c.beginPath(); c.moveTo(-84, 5); c.quadraticCurveTo(0, 12, 84, 5); c.stroke();
+    c.beginPath(); c.moveTo(-38, -3); c.lineTo(38, -3); for (const [rx, top] of [[-19, -31], [0, -36], [19, -31]]) { c.moveTo(rx, -6); c.lineTo(rx, top); } c.stroke();
+  });
+  c.lineWidth = 3.4; c.beginPath(); c.moveTo(72, -8); c.lineTo(116, 30); c.stroke();
+  c.beginPath(); c.ellipse(119, 34, 4.5, 10, -.75, 0, TAU); c.fill();
+  c.lineWidth = 2; c.beginPath(); c.moveTo(-90, -16); c.lineTo(-90, -32); c.stroke();
+  c.beginPath(); c.roundRect(-96, -46, 12, 15, 4); c.fill();
+  cut(c, () => { c.lineWidth = 1.4; c.beginPath(); c.moveTo(-93, -38.5); c.lineTo(-87, -38.5); c.stroke(); });
+  c.restore();
+}
+function boats(c) {
+  c.beginPath(); c.arc(300, 108, 32, 0, TAU); c.fill();
+  cut(c, () => { c.lineWidth = 2; c.beginPath(); c.arc(300, 108, 24, 0, TAU); c.stroke(); });
+  cloud(c, 98, 126, 1); cloud(c, 206, 178, .72); cloud(c, 336, 196, .55);
+  for (let r = 0; r < 8; r++) {
+    const y = 296 + r * 22, off = r % 2 ? 0 : 13, from = r === 0 ? 190 : 0;
+    c.lineWidth = 2.4; c.beginPath();
+    for (let x = 27 - off; x < 380; x += 26) { if (x < from) continue; c.moveTo(x + 26, y); c.arc(x + 13, y, 13, 0, Math.PI, true); }
+    c.stroke();
+    c.lineWidth = 1.5; c.beginPath();
+    for (let x = 27 - off; x < 380; x += 26) { if (x < from) continue; c.moveTo(x + 19, y); c.arc(x + 13, y, 6, 0, Math.PI, true); }
+    c.stroke();
+  }
+  boat(c, 292, 300, .64, -1);
+  boat(c, 150, 344, 1.04, 1);
+}
+function leaf(c, x, y, a, len) {
+  c.save(); c.translate(x, y); c.rotate(a);
+  c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * .5, -len * .34, len, 0); c.quadraticCurveTo(len * .5, len * .34, 0, 0); c.fill();
+  cut(c, () => { c.lineWidth = 1.4; c.beginPath(); c.moveTo(len * .14, 0); c.lineTo(len * .84, 0); c.stroke(); });
+  c.restore();
+}
+function flower(c, x, y, r) {
+  for (let k = 0; k < 5; k++) { const a = k * TAU / 5 - Math.PI / 2; c.beginPath(); c.arc(x + Math.cos(a) * r * .56, y + Math.sin(a) * r * .56, r * .5, 0, TAU); c.fill(); }
+  cut(c, () => { c.beginPath(); c.arc(x, y, r * .32, 0, TAU); c.fill(); });
+  c.beginPath(); c.arc(x, y, r * .15, 0, TAU); c.fill();
+}
+function bird(c, x, y, k, m) {
+  c.save(); c.translate(x, y); c.scale(k * m, k);
+  const shapes = (fn) => {
+    c.beginPath(); c.ellipse(2, -20, 23, 14, -.25, 0, TAU); fn();
+    c.beginPath(); c.arc(-18, -36, 10, 0, TAU); fn();
+    c.beginPath(); c.moveTo(16, -17); c.lineTo(50, -2); c.lineTo(46, 5); c.lineTo(12, -8); c.closePath(); fn();
+    c.beginPath(); c.moveTo(-26, -40); c.lineTo(-39, -35); c.lineTo(-26, -32); c.closePath(); fn();
+  };
+  cut(c, () => { c.lineWidth = 7; shapes(() => { c.stroke(); c.fill(); }); });
+  shapes(() => c.fill());
+  cut(c, () => {
+    c.beginPath(); c.arc(-20, -38, 2.4, 0, TAU); c.fill();
+    c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(-6, -25); c.quadraticCurveTo(10, -38, 26, -19); c.quadraticCurveTo(8, -14, -6, -25); c.stroke();
+    c.beginPath(); c.moveTo(4, -23); c.lineTo(16, -21); c.moveTo(20, -12); c.lineTo(44, -.5); c.stroke();
+  });
+  c.lineWidth = 2.2; c.beginPath(); c.moveTo(-3, -8); c.lineTo(-5, 3); c.moveTo(6, -8); c.lineTo(6, 3); c.stroke();
+  c.restore();
+}
+function birds(c) {
+  c.beginPath(); c.arc(98, 108, 30, 0, TAU); c.fill();
+  cut(c, () => { c.beginPath(); c.arc(112, 98, 27, 0, TAU); c.fill(); });
+  c.lineCap = 'round';
+  c.lineWidth = 6.5; c.stroke(new Path2D('M40 472C110 410 140 340 205 306S300 220 352 168'));
+  c.lineWidth = 10; c.stroke(new Path2D('M40 472C110 410 140 340 205 306'));
+  c.lineWidth = 4; c.stroke(new Path2D('M150 360Q120 330 112 290'));
+  c.lineWidth = 3.4; c.stroke(new Path2D('M262 254Q250 216 222 196'));
+  c.lineWidth = 3; c.stroke(new Path2D('M312 210Q336 230 350 262'));
+  for (const [x, y, a, l] of [[112, 290, -1.9, 42], [116, 314, -2.7, 36], [134, 300, -1.0, 32], [222, 196, -2.4, 40], [240, 218, -1.3, 32], [350, 262, 1.0, 38], [336, 240, -.1, 32], [352, 168, -.7, 42], [334, 188, -2.1, 36], [92, 430, -2.5, 40], [78, 448, -.9, 36], [168, 336, 1.25, 34], [130, 384, 2.3, 36], [104, 410, -1.4, 34], [322, 206, .5, 30]]) leaf(c, x, y, a, l);
+  for (const [x, y, r] of [[124, 268, 14], [206, 180, 15], [364, 278, 13], [364, 148, 15], [58, 414, 13], [182, 350, 11]]) flower(c, x, y, r);
+  c.lineWidth = 2.4;
+  for (const [x, y, k] of [[226, 92, 1.5], [258, 114, 1.2], [204, 128, 1.1]]) { c.beginPath(); c.moveTo(x - 9 * k, y); c.quadraticCurveTo(x - 4 * k, y - 6 * k, x, y); c.quadraticCurveTo(x + 4 * k, y - 6 * k, x + 9 * k, y); c.stroke(); }
+  bird(c, 204, 300, 1.45, -1);
+  bird(c, 286, 240, 1.3, 1);
+}
+const DESIGNS = {
+  boats: { en: 'Boats', th: 'เรือ', draw: boats, badge: 'Easiest', alt: 'two covered river boats on rows of waves, under a full moon and clouds',
+    text: 'River boats on rows of waves, under a full moon. Wide shapes and few lines: the one to start with.' },
+  birds: { en: 'Birds', th: 'นก', draw: birds, badge: 'Fine lines', alt: 'two birds facing each other on a flowering branch, under a crescent moon',
+    text: 'Two birds on a flowering branch. Fine lines on wings, leaves and petals.' },
+  kranok: { en: 'Kranok', th: 'กนก', draw: kranok, badge: 'Most patience', alt: 'three kranok flames on a stand, between two bands of small flames',
+    text: 'Kranok, the flame shape at the root of Thai ornament: a group of three, framed by bands of small flames.' },
+};
+
+function goldLeaf(w, h, S) {
+  const g = mk(w, h), c = g.getContext('2d'), r = rng(11);
+  const grad = c.createLinearGradient(0, 0, w, h);
+  [['#B4862F', 0], ['#E8C871', .28], ['#C69A3F', .52], ['#EDD388', .78], ['#B0822E', 1]].forEach(([col, at]) => grad.addColorStop(at, col));
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+  const size = 46 * S;
+  for (let y = -size * .3; y < h; y += size) for (let x = -size * .4 + r() * 10 * S; x < w; x += size) {
+    const ox = (r() - .5) * 7 * S, oy = (r() - .5) * 7 * S;
+    c.fillStyle = r() < .5 ? `rgba(255,246,214,${.04 + r() * .11})` : `rgba(96,62,12,${.03 + r() * .09})`;
+    c.fillRect(x + ox, y + oy, size + 3 * S, size + 3 * S);
+    c.strokeStyle = 'rgba(112,76,20,.38)'; c.lineWidth = Math.max(1, .8 * S); c.strokeRect(x + ox, y + oy, size + 3 * S, size + 3 * S);
+  }
+  c.strokeStyle = 'rgba(255,244,206,.32)'; c.lineWidth = Math.max(.6, .7 * S);
+  for (let i = 0; i < 60; i++) { const x = r() * w, y = r() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - .5) * 26 * S, y + (r() - .5) * 10 * S); c.stroke(); }
+  return g;
+}
+function drawWashed(x, w, h, d, gold) {
+  const S = w / DW;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  const l = x.createLinearGradient(0, 0, w, h); l.addColorStop(0, '#1C1614'); l.addColorStop(.55, '#0C0A09'); l.addColorStop(1, '#171210');
+  x.fillStyle = l; x.fillRect(0, 0, w, h);
+  const s = x.createRadialGradient(w * .28, h * .18, 0, w * .28, h * .18, w * .75); s.addColorStop(0, 'rgba(255,236,214,.08)'); s.addColorStop(1, 'rgba(255,236,214,0)');
+  x.fillStyle = s; x.fillRect(0, 0, w, h);
+  const m = mk(w, h), c = m.getContext('2d');
+  c.setTransform(S, 0, 0, S, 0, 0); c.fillStyle = c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineJoin = 'round';
+  frame(c);
+  c.save(); c.beginPath(); c.rect(27, 27, 346, 446); c.clip(); DESIGNS[d].draw(c); c.restore();
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.drawImage(gold, 0, 0);
+  x.drawImage(m, 0, 0);
+}
+
+/* ---------- the panel ---------- */
+const panel = $('#panel'), base = $('#base'), leafCv = $('#leaf'), wet = $('#wet'), status = $('#status');
+let W = 0, H = 0, S = 1, GOLD = null, design = 'boats', state = 'gold', drops = [], raf = 0, last = 0, lastCheck = 0, wetLeft = 0, gen = 0;
+let auto = null;
+const say = (t) => { status.textContent = t; };
+const GOLD_MSG = () => `Gold leaf covers the whole panel, over the ${DESIGNS[design].en.toLowerCase()} design. Drag or tap on it to pour water, or press Pour water.`;
+function fit() {
+  const r = panel.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * dpr);
+  if (!w || w === W) return;
+  W = w; H = Math.round(W * DH / DW); S = W / DW;
+  for (const c of [base, leafCv, wet]) { c.width = W; c.height = H; }
+  GOLD = goldLeaf(W, H, S);
+  drawWashed(base.getContext('2d'), W, H, design, GOLD);
+  if (state === 'done') leafCv.getContext('2d').clearRect(0, 0, W, H); else layGold(false);
+}
+function layGold(announce = true) {
+  gen++; auto = null; drops = [];
+  const x = leafCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H); x.drawImage(GOLD, 0, 0);
+  wet.getContext('2d').clearRect(0, 0, W, H);
+  leafCv.style.transition = 'none'; leafCv.style.opacity = 1;
+  state = 'gold'; $('#pour').textContent = 'Pour water';
+  leafCv.setAttribute('aria-label', `A black lacquer panel covered in gold leaf. Under it, the ${DESIGNS[design].en.toLowerCase()} design waits.`);
+  if (announce) say(GOLD_MSG());
+}
+function wash(x0, y0, x1, y1, w) {
+  const x = leafCv.getContext('2d');
+  x.setTransform(S, 0, 0, S, 0, 0); x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round';
+  x.strokeStyle = '#000'; x.lineWidth = w; x.shadowColor = '#000'; x.shadowBlur = 5 * S;
+  x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+  x.shadowBlur = 0;
+  if (!reduce.matches) {
+    const v = wet.getContext('2d'); v.setTransform(S, 0, 0, S, 0, 0); v.globalCompositeOperation = 'source-over'; v.lineCap = 'round';
+    v.strokeStyle = 'rgba(186,220,232,.2)'; v.lineWidth = w * .5; v.beginPath(); v.moveTo(x0, y0); v.lineTo(x1, y1); v.stroke();
+    wetLeft = 80;
+  }
+  if (state === 'gold') { state = 'washing'; say('The water is running. The paste dissolves under the gold and takes it away.'); }
+}
+function drip(x, y, vy, w, len) {
+  if (reduce.matches) { wash(x, y, x, Math.min(DH, y + len), w); return; }
+  drops.push({ x, y, vy, w, left: len, ph: Math.random() * TAU }); kick();
+}
+function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+function tick(t) {
+  const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t;
+  if (auto) {
+    const e = t - auto.start;
+    while (auto.i < auto.plan.length && auto.plan[auto.i].at <= e) { const p = auto.plan[auto.i++]; drops.push({ x: p.x, y: p.y, vy: p.vy, w: p.w, left: 560, ph: p.ph }); }
+    if (auto.i >= auto.plan.length && !drops.length) { auto = null; finish(); }
+  }
+  for (const d of drops) {
+    const dy = Math.min(d.left, d.vy * dt), nx = d.x + Math.sin(d.ph + d.y * .045) * .7;
+    wash(d.x, d.y, nx, d.y + dy, d.w);
+    d.x = nx; d.y += dy; d.left -= dy; d.w = Math.max(6, d.w * (1 - .25 * dt));
+  }
+  drops = drops.filter((d) => d.left > .5 && d.y < DH + 20);
+  if (wetLeft > 0) { const v = wet.getContext('2d'); v.setTransform(1, 0, 0, 1, 0, 0); v.globalCompositeOperation = 'destination-out'; v.fillStyle = 'rgba(0,0,0,.05)'; v.fillRect(0, 0, W, H); wetLeft--; if (!wetLeft) v.clearRect(0, 0, W, H); }
+  if (!auto && state === 'washing' && t - lastCheck > 260) { lastCheck = t; if (washed() > .55) finish(); }
+  raf = drops.length || auto || wetLeft > 0 ? requestAnimationFrame(tick) : 0;
+}
+const probe = mk(40, 50), pc = probe.getContext('2d', { willReadFrequently: true });
+function washed() {
+  pc.clearRect(0, 0, 40, 50); pc.drawImage(leafCv, 0, 0, 40, 50);
+  const a = pc.getImageData(0, 0, 40, 50).data; let n = 0;
+  for (let i = 3; i < a.length; i += 4) if (a[i] < 128) n++;
+  return n / 2000;
+}
+function finish() {
+  if (state === 'done') return;
+  state = 'done'; auto = null; const mine = gen;
+  const end = () => { if (mine !== gen) return; leafCv.getContext('2d').clearRect(0, 0, W, H); leafCv.style.transition = 'none'; leafCv.style.opacity = 1; };
+  if (reduce.matches) end(); else { leafCv.style.transition = 'opacity .7s'; leafCv.style.opacity = 0; setTimeout(end, 720); }
+  const d = DESIGNS[design];
+  leafCv.setAttribute('aria-label', `The washed panel: ${d.alt}, in gold on black lacquer.`);
+  say(`Washed. The gold that stays is the design: ${d.alt}.`);
+  $('#pour').textContent = 'Pour again';
+}
+function pour() {
+  if (auto) return;
+  if (state === 'done') layGold(false);
+  if (reduce.matches) { state = 'washing'; finish(); return; }
+  const r = rng(Date.now() % 2147483646 + 1), plan = [], n = 72;
+  for (let i = 0; i < n; i++) plan.push({ at: i * 36 + r() * 30, x: 30 + (i / n) * 340 + (r() - .5) * 34, y: 18 + r() * 24, vy: 400 + r() * 150, w: 24 + r() * 18, ph: r() * TAU });
+  auto = { start: performance.now(), i: 0, plan };
+  state = 'washing'; say('The water is running. The paste dissolves under the gold and takes it away.');
+  kick();
+}
+const pt = (e) => { const r = panel.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * DW, y: (e.clientY - r.top) / r.height * DH }; };
+let down = null, moved = 0;
+panel.addEventListener('pointerdown', (e) => {
+  if (state === 'done' || auto || e.button > 0) return;
+  down = pt(e); moved = 0;
+  wash(down.x, down.y, down.x, down.y + .1, 30);
+  drip(down.x - 6, down.y, 240 + Math.random() * 90, 16, 90 + Math.random() * 140);
+  drip(down.x + 7, down.y, 260 + Math.random() * 90, 13, 60 + Math.random() * 120);
+});
+panel.addEventListener('pointermove', (e) => {
+  if (!down || state === 'done') return;
+  const p = pt(e), dist = Math.hypot(p.x - down.x, p.y - down.y);
+  wash(down.x, down.y, p.x, p.y, 24); moved += dist; down = p;
+  if (moved > 18) { moved = 0; drip(p.x + (Math.random() - .5) * 10, p.y, 220 + Math.random() * 120, 12 + Math.random() * 10, 70 + Math.random() * 170); }
+  kick();
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) panel.addEventListener(ev, () => { down = null; });
+
+function choose(d, { relay = true, from = '' } = {}) {
+  design = d;
+  document.querySelectorAll('.pick').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.d === d)));
+  const radio = document.querySelector(`input[name="design"][value="${d}"]`); if (radio && from !== 'form') radio.checked = true;
+  if (W) drawWashed(base.getContext('2d'), W, H, d, GOLD);
+  if (relay) layGold();
+}
+$('#picks').innerHTML = Object.entries(DESIGNS).map(([k, d]) => `<button class="pick" type="button" data-d="${k}" aria-pressed="${k === design}">${d.en} <span lang="th">${d.th}</span></button>`).join('');
+$('#picks').addEventListener('click', (e) => { const b = e.target.closest('.pick'); if (b) choose(b.dataset.d); });
+$('#pour').addEventListener('click', pour);
+$('#relay').addEventListener('click', () => layGold());
+
+/* the three design cards, each with its own small washed panel */
+$('#design-cards').innerHTML = Object.entries(DESIGNS).map(([k, d]) => `<article class="k-card"><canvas data-mini="${k}" aria-hidden="true"></canvas><h3>${d.en} <span lang="th">${d.th}</span></h3><p>${d.text}</p><span class="k-badge">${d.badge}</span><button class="k-btn k-btn--quiet" type="button" data-wash="${k}">Wash it on the panel</button></article>`).join('');
+$('#design-cards').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-wash]'); if (!b) return;
+  choose(b.dataset.wash, { relay: true });
+  $('#try').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
+  $('#pour').focus({ preventScroll: true });
+  setTimeout(pour, reduce.matches ? 0 : 600);
+});
+function minis() {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(320 * dpr), h = Math.round(400 * dpr), g = goldLeaf(w, h, w / DW);
+  document.querySelectorAll('[data-mini]').forEach((c) => { c.width = w; c.height = h; drawWashed(c.getContext('2d'), w, h, c.dataset.mini, g); });
+}
+
+/* the cabinet doors open once, then step aside */
+const cab = $('#cabinet');
+if (reduce.matches) cab.classList.add('gone');
+else {
+  setTimeout(() => cab.classList.add('open'), 350);
+  $('.door.r').addEventListener('transitionend', () => cab.classList.add('gone'), { once: true });
+}
+reduce.addEventListener('change', () => { if (reduce.matches) cab.classList.add('gone'); });
+
+/* ---------- booking ---------- */
+const form = $('#form');
+const fmt = (d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const evenings = [];
+for (let i = 1; evenings.length < 8 && i < 30; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); if ([4, 5, 6, 0].includes(d.getDay())) evenings.push(d); }
+$('#when').insertAdjacentHTML('beforeend', evenings.map((d, i) => `<option value="${i}">${fmt(d)}, 6 pm</option>`).join(''));
+$('#people').innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n === 1 ? '1 person' : n + ' people'}</option>`).join('');
+$('#design-radios').innerHTML = Object.entries(DESIGNS).map(([k, d]) => `<label class="k-check"><input type="radio" name="design" value="${k}"${k === design ? ' checked' : ''}> ${d.en} <span lang="th">${d.th}</span></label>`).join('');
+$('#design-radios').addEventListener('change', (e) => choose(e.target.value, { from: 'form' }));
+const people = (n) => n === 1 ? '1 person' : `${n} people`;
+const total = () => { const n = +$('#people').value; $('#total').textContent = `฿${(1800 * n).toLocaleString('en-US')} for ${people(n)}, paid on the evening.`; };
+$('#people').addEventListener('change', total); total();
+const thai = (v) => { let d = v.replace(/\D/g, ''); if (/^66\d{9}$/.test(d)) d = '0' + d.slice(2); return d; };
+const RULES = {
+  name: (v) => v.trim().length >= 2 ? '' : 'Write the name we should put on the back of your panel.',
+  phone: (v) => { if (!v.trim()) return 'Write a phone number, so we can text you the map.'; const n = thai(v); if (/^0\d{9}$/.test(n)) return ''; return n.length === 10 ? 'A Thai phone number starts with 0, or with +66.' : `A Thai phone number has 10 digits, starting with 0. This has ${n.length}.`; },
+  when: (v) => v ? '' : 'Choose an evening.',
+};
+function setError(k, msg) {
+  const el = form.elements[k], id = 'err-' + k; let err = document.getElementById(id);
+  if (msg) {
+    if (!err) { err = Object.assign(document.createElement('span'), { className: 'k-error', id }); el.closest('.k-field').append(err); }
+    err.textContent = msg; el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id);
+  } else if (el.getAttribute('aria-invalid') === 'true') { err?.remove(); el.setAttribute('aria-invalid', 'false'); el.removeAttribute('aria-describedby'); }
+}
+for (const k of Object.keys(RULES)) {
+  const el = form.elements[k];
+  el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { if (el.getAttribute('aria-invalid') === 'true' && !RULES[k](el.value)) setError(k, ''); });
+  el.addEventListener('blur', () => { if (el.getAttribute('aria-invalid') === 'true') setError(k, RULES[k](el.value)); });
+}
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let first = null;
+  for (const k of Object.keys(RULES)) { const m = RULES[k](form.elements[k].value); setError(k, m); if (m && !first) first = form.elements[k]; }
+  if (first) { first.focus(); return; }
+  const n = +$('#people').value, d = evenings[+$('#when').value], des = DESIGNS[form.querySelector('input[name="design"]:checked').value];
+  $('#done-text').textContent = `See you on ${fmt(d)} at 6 pm: ${people(n)}, making the ${des.en.toLowerCase()} design. ฿${(1800 * n).toLocaleString('en-US')}, paid on the evening. We will text the map to ${thai(form.elements.phone.value)}.`;
+  form.hidden = true; $('#done').hidden = false; $('#done').focus();
+});
+
+/* start */
+const start = () => { fit(); minis(); if (!status.textContent) say(GOLD_MSG()); };
+document.fonts.ready.then(start);
+new ResizeObserver(() => fit()).observe(panel);
+</script>
+</body>
+</html>

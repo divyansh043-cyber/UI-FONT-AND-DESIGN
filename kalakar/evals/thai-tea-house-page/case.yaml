@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: thai-tea-house-page
+expected_outcome: |
+  A tea-house.html built in one of the skill's Thai styles (or a fitting other style, with a reason), where the style
+  shows in the components. Thai text is set in a looped Thai face with room for marks above and below, there are no
+  Buddha images or royal symbols, and the reply says that the Thai text needs a check by a Thai reader.

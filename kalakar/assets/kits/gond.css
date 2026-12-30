@@ -1,0 +1,35 @@
+/* GOND: form is built from rows of dots and dashes that follow the body. Every edge is stitched, and each
+   dash can stand for one real entry. */
+:root {
+  --r: 12px; --font-head: 'Baloo 2', system-ui; --font-body: 'Hind', system-ui; --head-wt: 800;
+  --dash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='22'><path d='M3 3.6l3.2 2.4M3 9.8l3.2 2.4M3 16l3.2 2.4' stroke='black' stroke-width='3.4' stroke-linecap='round'/></svg>");
+  --scales: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='24'><g fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-dasharray='5 5.4'><path d='M1 24C1 10 10 2 24 2s23 8 23 22'/><path d='M9 24c0-9 6-15 15-15s15 6 15 15'/><path d='M17 24c0-5 3-8 7-8s7 3 7 8'/></g></svg>");
+  --bird: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 130'><g fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'><path d='M30 44C34 22 60 18 70 36c8 14 30 18 46 30 14 11 28 8 38 2-4 22-26 40-58 40-36 0-60-22-60-46'/><path d='M30 42L10 48l23 7M72 108v16M86 108v16M64 126h14M79 126h14'/><g stroke-dasharray='5 7'><path d='M40 44c4-13 18-13 23 0 8 18 32 20 48 32 12 8 22 8 30 5'/><path d='M44 56c8 10 18 20 34 25 16 6 34 12 52 6'/><path d='M42 68c8 14 24 22 42 25 14 2 24 2 34-1'/><path d='M62 48c10 12 22 18 36 26'/></g></g><circle cx='47' cy='36' r='4'/></svg>");
+}
+.k-btn::before { content: ''; position: absolute; inset: 4px; border: 2px dashed currentColor; border-radius: 9px; transition: inset .15s; }
+.k-btn { padding-inline: 28px; }
+.k-btn:hover::before { inset: 6px; border-style: dotted; }
+.k-btn:active { transform: scale(.98); }
+.k-btn--quiet::before { inset: 0; border-radius: 12px; } .k-btn--quiet:hover::before { inset: 0; }
+
+/* Two stitched rows. The inner one follows the outer, as Gond lines follow a body. */
+.k-card { padding: calc(var(--u) * 4); border: 2.5px dashed var(--ink); }
+.k-card::before { content: ''; position: absolute; inset: 6px; border: 4px dotted var(--secondary); border-radius: 7px; pointer-events: none; }
+.k-card:nth-of-type(3n+2)::before { border-color: var(--primary); } .k-card:nth-of-type(3n)::before { border-color: var(--accent); }
+
+.k-field :is(input, select, textarea) { border-style: dashed; }
+.k-field :is(input, select, textarea):focus { border-style: solid; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-style: dotted; border-width: 4px; }
+.k-check input { border-style: dashed; border-radius: 50%; } .k-check input:checked { border-style: solid; }
+.k-badge { border-style: dashed; border-radius: 99px; } .k-badge::before { border-radius: 50%; }
+
+.k-table thead th { border-bottom: 5px dotted var(--secondary); }
+.k-table tbody tr { border-top: 2px dashed color-mix(in oklab, var(--ink) 40%, var(--bg)); }
+.k-table tbody tr:first-child { border-top: 0; }
+.k-progress { --unit: 10px; height: 22px; }
+.k-progress::before, .k-progress::after { mask: var(--dash) 0 0 / 10px 22px repeat-x; }
+.k-progress::before { background: color-mix(in oklab, var(--ink) 28%, var(--bg)); }
+.k-bars i { --unit: 10px; min-width: 10px; mask: var(--dash) 0 0 / 10px 22px repeat-x; }
+.k-empty::before { width: 190px; aspect-ratio: 160 / 130; background: var(--primary); mask: var(--bird) center / contain no-repeat; }
+.k-divider { height: 14px; background: radial-gradient(circle, var(--primary) 3.4px, transparent 4px) 0 0 / 16px 100%, radial-gradient(circle, var(--secondary) 2px, transparent 2.6px) 8px 0 / 16px 100%; }
+.k-band { background: repeating-linear-gradient(90deg, var(--primary) 0 48px, var(--secondary) 48px 96px, var(--accent) 96px 144px); mask: var(--scales) 0 0 / 48px 24px; }

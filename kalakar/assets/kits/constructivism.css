@@ -1,0 +1,53 @@
+/* CONSTRUCTIVISM: red, black and cream. Buttons are wedges that drive forward, amounts are angled blocks, headings are
+   condensed capitals. A wrong value is struck through, as with an editor's red pen. No curves anywhere. */
+:root {
+  --r: 0px; --font-head: 'Oswald', 'Archivo Narrow', sans-serif; --font-body: 'Archivo Narrow', system-ui; --head-wt: 600;
+  --block: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='24'><path d='M8 0h18l-8 24H0Z'/></svg>");
+  --wedge: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%, 10px 50%);
+}
+.k-card h3, .k-table caption, .k-bars caption { text-transform: uppercase; letter-spacing: .02em; }
+
+/* The wedge is drawn behind the label, so the focus ring is not clipped with it. Hover drives it forward. */
+.k-btn, .k-btn:hover, .k-btn:active { background: transparent; }
+.k-btn { isolation: isolate; padding: 10px 34px 10px 26px; text-transform: uppercase; letter-spacing: .04em; transition: transform .1s steps(2); }
+.k-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--primary); clip-path: var(--wedge); }
+.k-btn:hover { transform: translateX(4px); } .k-btn:hover::before { background: var(--primary-hover); }
+.k-btn:active { transform: translateX(8px); } .k-btn:active::before { background: var(--primary-press); }
+.k-btn--quiet::before { background: transparent; clip-path: none; border-bottom: 5px solid var(--ink); }
+.k-btn--quiet:hover::before, .k-btn--quiet:active::before { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.k-btn:disabled { background: transparent; transform: none; } .k-btn:disabled::before { background: var(--line); }
+
+/* A slab with a heavy rule down the left and a red wedge cut into the top right corner. */
+.k-card { border-left: 10px solid var(--ink); }
+.k-card::before { content: ''; position: absolute; top: 0; right: 0; width: 64px; height: 64px; background: var(--primary); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.k-card > :first-child { padding-right: 52px; }
+
+.k-field :is(input, select, textarea) { border: 2px solid var(--ink); border-bottom-width: 6px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); text-decoration: line-through 3px var(--error); }
+.k-field :is(input, select, textarea)[aria-invalid="true"]:focus { text-decoration: none; } /* struck until you start to fix it */
+.k-field .k-error { width: fit-content; padding: 5px 12px 5px 10px; background: var(--error); color: var(--bg); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.k-error::before { content: ''; width: 1em; height: 1em; border: 0; border-radius: 0; background: currentColor; clip-path: polygon(0 12%, 12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%); }
+.k-check input { border-width: 3px; }
+.k-badge { border-width: 2px; text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; }
+.k-badge::before { width: 12px; height: 10px; border: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.k-range { --rail: 12px; --knob-r: 0; --knob-edge: 0; --knob-fill: var(--primary); --knob: 30px; --lift: 0px; }
+
+.k-table thead th { background: var(--ink); color: var(--bg); text-transform: uppercase; letter-spacing: .04em; font-family: var(--font-head); font-weight: 500; }
+.k-table tbody tr { border-top: 2px solid var(--ink); }
+
+/* Amounts are angled blocks, like bricks laid on a slope. */
+.k-progress { --unit: 28px; height: 24px; }
+.k-progress::before { background: color-mix(in oklab, var(--ink) 18%, var(--bg)); mask: var(--block) 0 0 / 28px 24px repeat-x; }
+.k-progress::after { background: var(--primary); mask: var(--block) 0 0 / 28px 24px repeat-x; transition-timing-function: steps(5); }
+.k-bars i { --unit: 20px; height: 24px; min-width: 20px; background: var(--primary); mask: var(--block) 0 0 / 20px 24px repeat-x; }
+
+/* The red wedge drives into the black circle. */
+.k-empty::before { background: conic-gradient(from 252deg at 62% 50%, var(--primary) 0 36deg, transparent 0), radial-gradient(circle at 62% 50%, var(--ink) 0 34%, transparent 34.6%); }
+.k-divider { height: 12px; background: linear-gradient(100deg, var(--primary) 0 120px, transparent 120px), var(--ink); }
+.k-band { min-height: 92px; background:
+  radial-gradient(circle at 74% 50%, var(--ink) 0 24px, var(--bg) 24.5px 31px, transparent 31.5px),
+  linear-gradient(100deg, var(--primary) 0 34%, transparent 34%),
+  repeating-linear-gradient(-62deg, var(--ink) 0 12px, transparent 12px 36px), var(--surface); }
+
+@media (prefers-reduced-motion: reduce) { .k-btn { transition: none; } }
+@media (forced-colors: active) { .k-btn::before { background: ButtonText; } .k-btn { color: ButtonFace; forced-color-adjust: none; } }

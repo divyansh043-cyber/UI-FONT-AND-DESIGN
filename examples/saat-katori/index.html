@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saat Katori: refills for your masala dabba</title>
+<meta name="description" content="A concept page for a spice refill service. Open the steel masala dabba, tap the katoris that are running low, and see what the refill costs.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23D5D8DE' stroke='%232A0F3D' stroke-width='3'/><circle cx='32' cy='32' r='7' fill='%236B3F22'/><g fill='%23FFB020'><circle cx='32' cy='14' r='6'/><circle cx='47.6' cy='23' r='6'/><circle cx='47.6' cy='41' r='6'/><circle cx='32' cy='50' r='6'/><circle cx='16.4' cy='41' r='6'/><circle cx='16.4' cy='23' r='6'/></g></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&display=swap">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }</script>
+<style>
+/* ---------- Saat Katori: a half mandala rising like the sun, with a steel dabba at its centre ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #2A0F3D; --surface: #3B1A54; --ink: #FFF3DC; --primary: #FFB020; --on-primary: #2A0F3D; --secondary: #E9578A; --accent: #40BBDA;
+  --state: var(--primary);
+  --muted: #CDB6DE;
+  --line: rgba(255, 243, 220, .38);
+  --font-head: 'Yatra One', 'Mukta', system-ui, sans-serif;
+  --font-body: 'Mukta', system-ui, sans-serif;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 400 1.1875rem/1.55 var(--font-body); overflow-x: clip; }
+h1, h2, h3, p, ol, ul, dl, dd, figure, fieldset { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+h2 { font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem); }
+h3 { font-size: 1.5rem; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; }
+:is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 30; background: var(--primary); color: var(--on-primary); padding: 12px 18px; font-weight: 800; border-radius: 0 0 16px 16px; }
+.skip:focus { top: 0; }
+.wrap { width: min(1240px, 100% - 2 * clamp(16px, 4vw, 48px)); margin-inline: auto; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.example { color: var(--muted); font-size: 1rem; }
+
+/* ---------- buttons: full-round, with a dotted ring inside like a mandala's edge ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 10px 28px; border: 0; border-radius: 999px;
+  background: var(--primary); color: var(--on-primary); font: 800 1.125rem/1.2 var(--font-body); text-decoration: none; cursor: pointer;
+  outline: 2px dotted rgba(42, 15, 61, .55); outline-offset: -7px; transition: background-color .2s; }
+.btn:hover { background: #FFC24F; }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn--line { background: transparent; color: var(--ink); border: 2px solid var(--ink); outline: 0; }
+.btn--line:hover { background: var(--surface); }
+
+/* ---------- header ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-right: auto; text-decoration: none; }
+.brand b { font: 400 1.75rem/1 var(--font-head); }
+.brand svg { width: 44px; height: 44px; }
+.top nav ul { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 600; text-decoration: none; border-radius: 999px; }
+.top nav a:hover { background: var(--surface); }
+.top .btn { min-height: 44px; padding: 8px 18px; font-size: 1rem; }
+@media (max-width: 720px) {
+  .top nav { order: 3; flex-basis: 100%; min-width: 0; }
+  .top nav ul { gap: 0 2px; }
+  .top nav a { white-space: nowrap; padding: 0 10px; }
+  .top nav li:first-child a { padding-left: 0; }
+  .brand { gap: 8px; }
+  .brand b { font-size: 1.4rem; }
+  .brand svg { width: 36px; height: 36px; }
+  .top .btn { padding: 8px 14px; }
+}
+
+/* ---------- hero: words and the list on the left, the dabba on its half mandala on the right ---------- */
+.hero { display: grid; gap: 20px 56px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head dabba" "pick dabba"; align-items: start; padding-block: clamp(16px, 3vw, 40px) clamp(48px, 7vw, 88px); }
+.head { grid-area: head; align-self: end; }
+.dabba { grid-area: dabba; }
+.pick { grid-area: pick; display: grid; gap: 18px; }
+h1 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem); }
+.lede { margin-top: 16px; max-width: 31em; color: var(--muted); }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "dabba" "pick"; }
+  .lede .long { display: none; }
+}
+
+.stage { position: relative; height: min(460px, 54svh); isolation: isolate; }
+@media (max-width: 900px) { .stage { height: min(330px, 40svh); } }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mandala { position: absolute; z-index: -1; left: 50%; bottom: 0; width: min(100%, 700px); translate: -50% 0; overflow: visible; }
+.fan { display: block; width: min(100%, 700px); margin: -1px auto 0; overflow: visible; }
+.spoon path, .spoon ellipse { transition: fill .45s; }
+@media (prefers-reduced-motion: reduce) { .spoon path, .spoon ellipse { transition: none; } }
+.spoon.on ellipse { fill: var(--c); }
+.spoon.on path { stroke: var(--ink); }
+.stage .still { position: absolute; inset: 0; margin: auto; width: min(80%, 420px); height: 80%; }
+.stage[data-stage="on"] .still { display: none; }
+.stage[data-stage="off"] canvas { display: none; }
+.tag { position: absolute; left: 0; top: 0; translate: calc(var(--x, -999px) - 50%) calc(var(--y, -999px) - 100%); pointer-events: none;
+  background: var(--ink); color: var(--on-primary); font-weight: 800; font-size: 1rem; line-height: 1.2; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.tag small { font-weight: 600; font-size: .9375rem; }
+.tag[data-off], .tag:empty { display: none; }
+.go { display: flex; justify-content: center; margin-top: 10px; }
+.status { text-align: center; margin-top: 10px; min-height: 1.6em; color: var(--muted); font-size: 1.0625rem; }
+
+/* the list: one full-round chip per katori, in the order the spoons run on the mandala */
+.chips { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.chips legend { font-weight: 800; margin-bottom: 10px; padding: 0; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip > span { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 18px 6px 8px; border-radius: 999px; border: 1.5px dashed var(--line); background: var(--surface); font-weight: 600; }
+.chip i { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--ink); flex: none; }
+.chip small { display: block; font-size: .9375rem; line-height: 1.1; color: var(--muted); font-weight: 400; }
+.chip b { display: block; line-height: 1.15; }
+.chip svg { width: 18px; height: 18px; display: none; }
+.chip input:checked + span { background: var(--primary); color: var(--on-primary); border: 1.5px solid var(--primary); }
+.chip input:checked + span small { color: var(--on-primary); }
+.chip input:checked + span i { box-shadow: 0 0 0 2px var(--on-primary); }
+.chip input:checked + span svg { display: block; }
+.chip input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.chip:hover span { border-color: var(--ink); }
+.sum { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; border-radius: 16px; background: var(--surface); border: 1.5px dotted var(--line); }
+.sum p { font-weight: 600; margin-right: auto; }
+
+/* ---------- a divider: a dotted line with a small eight-petal flower ---------- */
+.rule { display: flex; align-items: center; gap: 14px; margin-block: 0 clamp(40px, 6vw, 72px); }
+.rule::before, .rule::after { content: ''; flex: 1; border-top: 2px dotted var(--line); }
+.rule svg { width: 36px; height: 36px; }
+
+section + section { scroll-margin-top: 16px; }
+.intro { max-width: 40em; margin-top: 12px; color: var(--muted); }
+
+/* ---------- the seven ---------- */
+.spices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-top: 28px; }
+.spices li { display: grid; grid-template-columns: 64px 1fr; gap: 4px 16px; padding: 18px 20px; border-radius: 16px; background: var(--surface); border: 1.5px dotted var(--line); }
+.spices .bowl { grid-row: span 3; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 50% 42%, var(--c) 0 55%, #9EA3AC 56% 62%, #E4E6EA 63% 70%, #7D838D 71%); }
+.spices h3 { font-size: 1.375rem; }
+.spices h3 small { font: 600 1rem/1.3 var(--font-body); color: var(--muted); margin-left: 8px; }
+.spices p { font-size: 1.0625rem; }
+.spices .price { font-weight: 800; color: var(--primary); }
+.spices li.centre { border-style: solid; border-color: var(--primary); }
+
+/* ---------- how a refill works ---------- */
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px; margin-top: 28px; }
+.how li { display: grid; gap: 10px; align-content: start; }
+.how svg { width: 120px; height: 96px; }
+.how h3 { font-size: 1.375rem; }
+.how p { color: var(--muted); }
+
+/* ---------- the refill order ---------- */
+.refill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; padding: clamp(22px, 4vw, 44px); border-radius: 16px; background: var(--surface); border: 2px solid var(--primary); outline: 2px dotted var(--line); outline-offset: 8px; }
+@media (max-width: 820px) { .refill { grid-template-columns: minmax(0, 1fr); } }
+.lines { display: grid; gap: 8px; margin-top: 18px; }
+.lines li { display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 12px; padding-block: 6px; border-bottom: 1.5px dotted var(--line); }
+.lines i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--ink); }
+.lines button { min-height: 44px; padding: 0 14px; border-radius: 999px; background: transparent; color: var(--ink); border: 1.5px solid var(--line); font: 600 1rem var(--font-body); cursor: pointer; }
+.lines button:hover { border-color: var(--ink); }
+.empty { margin-top: 18px; color: var(--muted); }
+.totals { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin-top: 18px; }
+.totals dt { color: var(--muted); }
+.totals dd { text-align: right; font-weight: 600; }
+.totals .grand { font-size: 1.375rem; font-weight: 800; color: var(--ink); }
+form { display: grid; gap: 16px; align-content: start; }
+label.f { display: grid; gap: 6px; font-weight: 600; }
+input[type=text], input[type=tel] { min-height: 52px; padding: 10px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font: 400 1.125rem var(--font-body); }
+input[type=text]:hover, input[type=tel]:hover { border-color: var(--ink); }
+input[aria-invalid="true"] { border-color: var(--secondary); border-width: 3px; }
+.err { color: var(--ink); font-weight: 600; padding: 8px 12px; border-left: 4px solid var(--secondary); background: rgba(233, 87, 138, .16); border-radius: 0 8px 8px 0; }
+.done { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 2px dotted var(--primary); }
+.done strong { font-size: 1.125rem; }
+form .btn { justify-self: start; }
+
+/* ---------- questions ---------- */
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px 48px; margin-top: 24px; }
+.qs h3 { font-size: 1.3125rem; margin-bottom: 6px; }
+.qs p { color: var(--muted); }
+
+footer { padding-block: clamp(32px, 5vw, 56px) 40px; color: var(--muted); font-size: 1rem; display: grid; gap: 10px; }
+footer strong { color: var(--ink); }
+.block { margin-bottom: clamp(56px, 8vw, 96px); }
+</style>
+</head>
+<body>
+<a class="skip" href="#dabba">Skip to the dabba</a>
+<header class="top wrap">
+  <a class="brand" href="#top" aria-label="Saat Katori, home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#D5D8DE" stroke="#FFF3DC" stroke-width="2"/><circle cx="32" cy="32" r="7.5" fill="#6B3F22"/><circle cx="32" cy="14" r="6.5" fill="#E3A10B"/><circle cx="47.6" cy="23" r="6.5" fill="#B3261E"/><circle cx="47.6" cy="41" r="6.5" fill="#A08043"/><circle cx="32" cy="50" r="6.5" fill="#7D5A35"/><circle cx="16.4" cy="41" r="6.5" fill="#3B2A22"/><circle cx="16.4" cy="23" r="6.5" fill="#C58B2B"/></svg>
+    <b>Saat Katori</b>
+  </a>
+  <nav aria-label="Sections"><ul>
+    <li><a href="#dabba">Dabba</a></li><li><a href="#seven">The seven</a></li><li><a href="#refill">Refill</a></li><li><a href="#questions">Questions</a></li>
+  </ul></nav>
+  <button class="btn btn--line" id="motion" type="button">Pause motion</button>
+</header>
+
+<main id="top">
+  <section class="hero wrap" aria-labelledby="h1">
+    <div class="head">
+      <h1 id="h1">Open the dabba. Refill what is low.</h1>
+      <p class="lede">Seven spices, ground in small batches and packed 100 g at a time, about what one katori holds. <span class="long">Lift the lid and tap the katoris that are running low, the way you would check your own.</span></p>
+    </div>
+
+    <div class="dabba" id="dabba">
+      <div class="stage" id="stage">
+        <svg class="mandala" id="mandala" viewBox="0 0 1000 505" aria-hidden="true"></svg>
+        <canvas id="box" aria-label="A steel masala dabba with seven katoris of spice. Tap the lid to open it, then tap a katori to mark it for refill. The button and the list below do the same."></canvas>
+        <p class="tag" id="tag" aria-hidden="true" data-off></p>
+        <svg class="still" viewBox="0 0 320 220" aria-hidden="true">
+          <ellipse cx="160" cy="124" rx="150" ry="92" fill="#7D838D"/><ellipse cx="160" cy="114" rx="150" ry="92" fill="#D5D8DE" stroke="#FFF3DC" stroke-width="2"/><ellipse cx="160" cy="114" rx="138" ry="82" fill="#B9BEC6"/>
+          <g stroke="#E4E6EA" stroke-width="5"><ellipse cx="160" cy="114" rx="30" ry="19" fill="#6B3F22"/><ellipse cx="160" cy="174" rx="30" ry="19" fill="#E3A10B"/><ellipse cx="236" cy="144" rx="30" ry="19" fill="#B3261E"/><ellipse cx="236" cy="84" rx="30" ry="19" fill="#A08043"/><ellipse cx="160" cy="54" rx="30" ry="19" fill="#7D5A35"/><ellipse cx="84" cy="84" rx="30" ry="19" fill="#3B2A22"/><ellipse cx="84" cy="144" rx="30" ry="19" fill="#C58B2B"/></g>
+        </svg>
+      </div>
+      <svg class="fan" id="fan" viewBox="0 0 1000 200" aria-hidden="true"></svg>
+      <div class="go"><button class="btn" id="open" type="button">Open the dabba</button></div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+
+    <div class="pick">
+      <fieldset class="chips" id="chips"><legend>Mark the katoris to refill</legend></fieldset>
+      <div class="sum"><p id="sum-line">Nothing marked yet.</p><a class="btn btn--line" href="#refill">See the refill</a></div>
+    </div>
+  </section>
+
+  <div class="rule wrap" aria-hidden="true"><svg viewBox="0 0 36 36"><g fill="none" stroke="#FFB020" stroke-width="1.6"><path d="M18 4c4 5 4 9 0 14-4-5-4-9 0-14zM18 32c4-5 4-9 0-14-4 5-4 9 0 14zM4 18c5-4 9-4 14 0-5 4-9 4-14 0zM32 18c-5-4-9-4-14 0 5 4 9 4 14 0z"/><path d="M8 8c6 1 9 4 10 10-6-1-9-4-10-10zM28 28c-6-1-9-4-10-10 6 1 9 4 10 10zM28 8c-1 6-4 9-10 10 1-6 4-9 10-10zM8 28c1-6 4-9 10-10-1 6-4 9-10 10z" stroke="#E9578A"/></g><circle cx="18" cy="18" r="2.6" fill="#FFF3DC"/></svg></div>
+
+  <section class="wrap block" id="seven" aria-labelledby="seven-h">
+    <h2 id="seven-h">The seven</h2>
+    <p class="intro">Six round the edge and one in the middle, the usual way a dabba is filled. Each packet is 100 g. Kitchens differ, so any of them can be swapped when you order.</p>
+    <ol class="spices" id="spices"></ol>
+  </section>
+
+  <section class="wrap block" aria-labelledby="how-h">
+    <h2 id="how-h">How a refill works</h2>
+    <ol class="how">
+      <li>
+        <svg viewBox="0 0 120 96" aria-hidden="true"><ellipse cx="60" cy="60" rx="52" ry="26" fill="#3B1A54" stroke="#FFF3DC" stroke-width="2"/><g stroke="#FFF3DC" stroke-width="2"><ellipse cx="60" cy="60" rx="12" ry="7" fill="#6B3F22"/><ellipse cx="60" cy="76" rx="12" ry="7" fill="#E3A10B"/><ellipse cx="88" cy="66" rx="12" ry="7" fill="#B3261E"/><ellipse cx="88" cy="52" rx="12" ry="7" fill="#A08043"/><ellipse cx="60" cy="44" rx="12" ry="7" fill="#7D5A35"/><ellipse cx="32" cy="52" rx="12" ry="7" fill="#3B2A22"/><ellipse cx="32" cy="66" rx="12" ry="7" fill="#C58B2B"/></g><ellipse cx="88" cy="66" rx="17" ry="11" fill="none" stroke="#FFB020" stroke-width="3"/><path d="M96 14l-8 34" stroke="#FFB020" stroke-width="3" stroke-linecap="round"/><path d="M82 40l6 9 8-7" fill="none" stroke="#FFB020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>1. Mark the low ones</h3>
+        <p>Here, or on a call. You only pay for the katoris you mark.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 96" aria-hidden="true"><ellipse cx="60" cy="76" rx="44" ry="12" fill="#3B1A54" stroke="#FFF3DC" stroke-width="2"/><path d="M16 76V62c0-7 20-12 44-12s44 5 44 12v14" fill="#3B1A54" stroke="#FFF3DC" stroke-width="2"/><ellipse cx="60" cy="56" rx="30" ry="8" fill="#2A0F3D" stroke="#FFF3DC" stroke-width="2"/><path d="M60 20v30M60 20h26" stroke="#FFB020" stroke-width="4" stroke-linecap="round"/><g fill="#E9578A"><circle cx="40" cy="34" r="3"/><circle cx="30" cy="42" r="2.5"/><circle cx="46" cy="44" r="2"/></g></svg>
+        <h3>2. Ground that week</h3>
+        <p>Every spice is roasted, ground or cleaned in the week it ships, in batches small enough to stay fresh.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 96" aria-hidden="true"><path d="M34 20h52l6 62H28z" fill="#FFF3DC"/><path d="M34 20h52l-4 12H38z" fill="#FFB020"/><path d="M40 48h40M44 60h32" stroke="#2A0F3D" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="60" cy="72" r="5" fill="#E9578A"/></svg>
+        <h3>3. One packet per katori</h3>
+        <p>100 g in a paper packet with a fold-out spout, so it pours straight in.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap block" id="refill" aria-labelledby="refill-h">
+    <div class="refill">
+      <div>
+        <h2 id="refill-h">Your refill</h2>
+        <p class="empty" id="r-empty">Nothing marked yet. Tap a katori in the dabba, or tick it in the list at the top.</p>
+        <ul class="lines" id="r-lines"></ul>
+        <dl class="totals" id="r-totals" hidden>
+          <dt>Packets</dt><dd id="r-sub"></dd>
+          <dt>Delivery</dt><dd id="r-ship"></dd>
+          <dt class="grand">Total</dt><dd class="grand" id="r-total"></dd>
+        </dl>
+        <p class="example" id="r-note">Delivery is ₹40, free from ₹250. Prices are examples.</p>
+      </div>
+      <form id="r-form" novalidate>
+        <h3>Where should it go?</h3>
+        <label class="f">Pincode <input type="text" id="r-pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" aria-describedby="r-err"></label>
+        <label class="f">Mobile number <input type="tel" id="r-phone" autocomplete="tel" aria-describedby="r-err"></label>
+        <p class="err" id="r-err" hidden></p>
+        <button class="btn" type="submit">Send my refill</button>
+        <div class="done" id="r-done" tabindex="-1" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="wrap block" id="questions" aria-labelledby="q-h">
+    <h2 id="q-h">Questions</h2>
+    <div class="qs">
+      <div><h3>Do I need a dabba from you?</h3><p>No. Any round dabba with seven katoris takes one packet in each. Saat Katori only sells what goes inside.</p></div>
+      <div><h3>Why 100 g?</h3><p>It is roughly what one katori holds, so nothing waits in a cupboard going stale.</p></div>
+      <div><h3>Can I change the seven?</h3><p>Yes. Swap rai for ajwain, or dhaniya for amchur, when you order. The dabba is yours.</p></div>
+      <div><h3>Is it a subscription?</h3><p>No. You refill when you look in the dabba and something is low.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p><strong>Saat Katori is a made-up refill service</strong>, drawn to show a 3D part people move with their hands. Nothing is sold, and the prices are examples.</p>
+  <p>The masala dabba, a round steel box of small katoris under one lid, is kept in kitchens all over India; the hinged lid here is this page's own idea. The look follows the mandala's rings round one centre, as a half mandala rising like the sun. Under the horizon, seven spoons, one for each katori, fill as you mark them. No yantra or deity mandala is drawn.</p>
+</footer>
+
+<script type="module">
+// Motion parts with no dependencies. Each one answers something a person did, or runs a quiet loop that can be paused.
+// Three rules are built in: loops stop when hidden, paused or reduced; springs jump straight to the end for people who
+// asked for reduced motion; and every gesture returns a handle, so a button or a key can do the same thing.
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => still.matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- loops and the pause button ---------- */
+
+let paused = false;
+const loops = new Set();
+const sync = () => loops.forEach((l) => l());
+
+/** Runs fn(seconds since last frame, total seconds) while el is on screen and motion is allowed. Returns a stop function. */
+function loop(el, fn) {
+  let raf = 0, last = 0, total = 0, seen = true;
+  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; total += dt; fn(dt, total); };
+  const check = () => {
+    const run = seen && !paused && !document.hidden && !still.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
+  io.observe(el); loops.add(check); check();
+  return () => { seen = false; check(); io.disconnect(); loops.delete(check); };
+}
+document.addEventListener('visibilitychange', sync); still.addEventListener('change', sync);
+
+/** Turns a button into the page's pause button. Stops every loop, and CSS animations through [data-motion="paused"]. */
+function motionToggle(button, { pause = 'Pause motion', play = 'Play motion' } = {}) {
+  const show = () => { button.textContent = paused ? play : pause; button.hidden = still.matches; };
+  button.addEventListener('click', () => { paused = !paused; document.documentElement.dataset.motion = paused ? 'paused' : 'on'; show(); sync(); });
+  still.addEventListener('change', show); show();
+}
+
+/* ---------- the spring that everything else moves on ---------- */
+
+/** const s = spring((v) => ..., { stiffness, damping, value }); s.to(1); s.to(0, { velocity: 900 }); s.set(5)
+ *  Snappy: 520 / 26. Bouncy: 260 / 12. Soft: 90 / 18. */
+function spring(update, { stiffness = 300, damping = 22, value = 0, rest = 0.01, done } = {}) {
+  let x = value, v = 0, goal = value, raf = 0, last = 0;
+  const frame = (now) => {
+    let dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (; dt > 0; dt -= 0.004) { const h = Math.min(dt, 0.004); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+    if (Math.abs(v) < rest * 10 && Math.abs(goal - x) < rest) { x = goal; v = 0; raf = 0; update(x, v); done?.(x); return; }
+    update(x, v); raf = requestAnimationFrame(frame);
+  };
+  return {
+    get value() { return x; }, get velocity() { return v; }, get goal() { return goal; },
+    to(g, { velocity = v } = {}) { goal = g; v = velocity; if (still.matches) return this.set(g); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    set(g) { cancelAnimationFrame(raf); raf = 0; x = goal = g; v = 0; update(x, 0); done?.(x); },
+  };
+}
+
+/* ---------- gestures ---------- */
+
+/** Follows a pointer and measures its speed. move and end get { x, y, vx, vy, event }: pixels from where it started, pixels per second. */
+function drag(el, { start, move, end, axis } = {}) {
+  el.style.touchAction = axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none';
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || (e.target !== el && e.target.closest('button, a, input, select, textarea'))) return;
+    if (start?.(e) === false) return;
+    const x0 = e.clientX, y0 = e.clientY; let px = x0, py = y0, pt = e.timeStamp, vx = 0, vy = 0;
+    el.setPointerCapture(e.pointerId);
+    const info = (event) => ({ x: event.clientX - x0, y: event.clientY - y0, vx, vy, event });
+    const onMove = (m) => {
+      const dt = Math.max(1, m.timeStamp - pt) / 1000, k = 0.6;
+      vx = vx * (1 - k) + ((m.clientX - px) / dt) * k; vy = vy * (1 - k) + ((m.clientY - py) / dt) * k;
+      px = m.clientX; py = m.clientY; pt = m.timeStamp; move?.(info(m));
+    };
+    const onEnd = (u) => {
+      if (u.timeStamp - pt > 90) vx = vy = 0; // held still before letting go
+      for (const [n, f] of Object.entries(on)) el.removeEventListener(n, f);
+      end?.({ ...info(u), x: px - x0, y: py - y0, cancelled: u.type === 'pointercancel' });
+    };
+    const on = { pointermove: onMove, pointerup: onEnd, pointercancel: onEnd };
+    for (const [n, f] of Object.entries(on)) el.addEventListener(n, f);
+  });
+}
+
+/** A card that can be thrown left or right. onMove(share from -1 to 1), onThrow(-1 or 1).
+ *  Always offer two buttons as well, and call handle.throw(-1 or 1) from them. */
+function throwable(el, { reach = 110, tilt = 14, onMove, onThrow } = {}) {
+  let gone = false;
+  const paint = (x) => { el.style.transform = `translateX(${x}px) rotate(${clamp(x / reach, -2, 2) * tilt * 0.5}deg)`; onMove?.(clamp(x / reach, -1, 1)); };
+  const s = spring(paint, { stiffness: 420, damping: 24, rest: 0.2 });
+  const go = (dir, speed = 1500) => {
+    if (gone) return; gone = true; onMove?.(dir);
+    const from = s.value; s.set(from);
+    const fly = el.animate([{ transform: el.style.transform || 'none' }, { transform: `translateX(${dir * (innerWidth * 0.6 + 300)}px) rotate(${dir * tilt * 2.2}deg)` }],
+      { duration: still.matches ? 1 : clamp(520000 / Math.max(900, Math.abs(speed)), 220, 520), easing: 'cubic-bezier(.3, 0, .8, .6)', fill: 'forwards' });
+    fly.finished.then(() => onThrow?.(dir), () => {});
+  };
+  drag(el, { axis: 'x', start: () => !gone, move: ({ x }) => s.set(x), end: ({ x, vx, cancelled }) => {
+    const aim = x + vx * 0.16;
+    if (!cancelled && Math.abs(aim) > reach && Math.sign(aim) === Math.sign(x)) go(Math.sign(aim), vx); else s.to(0, { velocity: vx });
+  } });
+  return { throw: go };
+}
+
+/** A round knob. Turn it with a pointer, the arrow keys, Page Up and Down, Home and End. Gives el the slider role.
+ *  turn: [first, last] angle in degrees, 0 = straight up. onChange(value, angle). */
+function dial(el, { min = 0, max = 100, step = 1, value = min, label, format = String, turn = [-140, 140], onChange } = {}) {
+  let now = value;
+  const angle = (v) => turn[0] + ((v - min) / (max - min)) * (turn[1] - turn[0]);
+  const s = spring((a) => el.style.setProperty('--turn', `${a}deg`), { stiffness: 380, damping: 26, value: angle(now), rest: 0.05 });
+  const set = (v, tell = true) => {
+    now = clamp(Math.round((v - min) / step) * step + min, min, max);
+    el.setAttribute('aria-valuenow', now); el.setAttribute('aria-valuetext', format(now)); s.to(angle(now)); if (tell) onChange?.(now, angle(now));
+  };
+  Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemin': min, 'aria-valuemax': max, ...(label && { 'aria-label': label }) }).forEach(([k, v]) => el.setAttribute(k, v));
+  let held = 0, raw = 0;
+  const at = (e) => { const r = el.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI; };
+  drag(el, { start: (e) => { held = at(e); raw = now; }, move: ({ event }) => {
+    const a = at(event); let d = a - held; if (d > 180) d -= 360; if (d < -180) d += 360; held = a;
+    raw = clamp(raw + (d / (turn[1] - turn[0])) * (max - min), min, max); set(raw);
+  } });
+  el.addEventListener('keydown', (e) => {
+    const big = Math.max(step, (max - min) / 10), by = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: big, PageDown: -big }[e.key];
+    if (by) set(now + by); else if (e.key === 'Home') set(min); else if (e.key === 'End') set(max); else return;
+    e.preventDefault();
+  });
+  set(value, false);
+  return { set, get value() { return now; } };
+}
+
+/* ---------- things that happen once ---------- */
+
+/** Comes down hard, like a stamp. */
+const slam = (el, { turn = -8, from = 2.6 } = {}) => el.animate(
+  [{ transform: `rotate(${turn * 2}deg) scale(${from})`, opacity: 0 }, { transform: `rotate(${turn}deg) scale(.92)`, opacity: 1, offset: 0.55 }, { transform: `rotate(${turn}deg) scale(1.05)`, offset: 0.75 }, { transform: `rotate(${turn}deg) scale(1)`, opacity: 1 }],
+  { duration: still.matches ? 1 : 300, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' });
+
+/** A short knock. Keep it for moments that matter. */
+const shake = (el, size = 5) => still.matches || el.animate([0, -1, 0.8, -0.5, 0.3, 0].map((k) => ({ transform: `translate(${k * size}px, ${Math.abs(k) * size * 0.6}px)` })), { duration: 260 });
+
+/** Squashes while pressed and springs back. Volume is kept: wider means shorter. */
+function squash(el, { by = 0.12, stiffness = 320, damping = 11 } = {}) {
+  const s = spring((k) => { el.style.scale = `${1 + k * by} ${1 - k * by}`; }, { stiffness, damping, rest: 0.002 });
+  el.addEventListener('pointerdown', () => s.to(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => el.addEventListener(n, () => s.goal && s.to(0)));
+  el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && s.to(0, { velocity: 14 }));
+  return { hit: (v = 14) => s.to(0, { velocity: v }) };
+}
+
+/** Moves children to new places. Change the page inside change(), and everything glides from where it was. */
+function glide(parent, change, { duration = 380, easing = 'cubic-bezier(.3, 1.45, .5, 1)' } = {}) {
+  const was = new Map([...parent.querySelectorAll('[data-glide]')].map((e) => [e, e.getBoundingClientRect()]));
+  change();
+  if (still.matches) return;
+  parent.querySelectorAll('[data-glide]').forEach((e) => {
+    const a = was.get(e), b = e.getBoundingClientRect();
+    if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration, easing });
+  });
+}
+
+/** Rolls a number to its new value. The real value goes in at once for screen readers through aria-label. */
+function count(el, to, { format = (n) => Math.round(n).toLocaleString(), ms = 500 } = {}) {
+  const from = Number(el.dataset.n ?? to), t0 = performance.now(); el.dataset.n = to; cancelAnimationFrame(el._roll);
+  if (still.matches || from === to) { el.textContent = format(to); return; }
+  const frame = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = format(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) el._roll = requestAnimationFrame(frame); };
+  el._roll = requestAnimationFrame(frame);
+}
+
+/* ---------- surfaces ---------- */
+
+/** An endless strip. el holds one row of items. Scrolling the page pushes it faster. Returns { refresh } for when the items change. */
+function marquee(el, { speed = 50, push = 0.25 } = {}) {
+  const row = el.firstElementChild; let x = 0, width = 1, boost = 0, lastY = scrollY;
+  const refresh = () => {
+    [...el.children].slice(1).forEach((c) => c.remove());
+    width = Math.max(1, row.getBoundingClientRect().width);
+    for (let n = Math.ceil(el.clientWidth / width) + 1; n > 0; n--) { const c = row.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); el.append(c); }
+  };
+  addEventListener('scroll', () => { boost = clamp(boost + Math.abs(scrollY - lastY) * push, 0, 14); lastY = scrollY; }, { passive: true });
+  addEventListener('resize', refresh); document.fonts?.ready.then(refresh); refresh();
+  loop(el, (dt) => { boost *= 0.94; x = (x + speed * (1 + boost) * dt) % width; for (const c of el.children) c.style.transform = `translateX(${-x}px)`; });
+  return { refresh };
+}
+
+/** A layer that can be wiped away: fog, dust, scratch film. paint(ctx, w, h) draws the full layer.
+ *  grow: how much comes back each second, 0 to 1. Handle: wipe(x, y) in shares of the size, amount(0..1) sets its strength, reset(). */
+function wipe(canvas, { paint, radius = 46, grow = 0, onWipe } = {}) {
+  const ctx = canvas.getContext('2d'), layer = document.createElement('canvas'), mask = document.createElement('canvas'), m = mask.getContext('2d');
+  let w = 1, h = 1, strength = 1, dirty = true, back = grow;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 1.5); w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
+    for (const c of [canvas, layer, mask]) { c.width = w * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    paint(layer.getContext('2d'), w, h); dirty = true; draw();
+  };
+  const draw = () => {
+    if (!dirty) return; dirty = false; ctx.clearRect(0, 0, w, h); ctx.globalAlpha = strength; ctx.drawImage(layer, 0, 0, w, h);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, 0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
+  };
+  const rub = (x, y, r = radius) => { const g = m.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); dirty = true; };
+  let from = null;
+  const along = (x, y) => { if (from) { const n = Math.ceil(Math.hypot(x - from[0], y - from[1]) / (radius * 0.35)); for (let i = 1; i <= n; i++) rub(from[0] + ((x - from[0]) * i) / n, from[1] + ((y - from[1]) * i) / n); } else rub(x, y); from = [x, y]; draw(); onWipe?.(x / w, y / h); };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = canvas.getBoundingClientRect(); along(e.clientX - r.left, e.clientY - r.top); });
+  canvas.addEventListener('pointerleave', () => { from = null; });
+  canvas.addEventListener('touchmove', (e) => { const r = canvas.getBoundingClientRect(), t = e.touches[0]; along(t.clientX - r.left, t.clientY - r.top); }, { passive: true });
+  canvas.addEventListener('touchend', () => { from = null; });
+  let wait = 0;
+  loop(canvas, (dt) => { // the layer creeps back
+    if ((wait += dt) < 0.1) return; const k = back * wait; wait = 0; if (!k) return;
+    m.save(); m.globalCompositeOperation = 'destination-out'; m.globalAlpha = clamp(k, 0.004, 1); m.fillRect(0, 0, w, h); m.restore(); dirty = true; draw();
+  });
+  new ResizeObserver(size).observe(canvas);
+  return { wipe: (x, y, r) => { rub(x * w, y * h, r); draw(); }, amount(v) { strength = v; dirty = true; draw(); }, grow(v) { back = v; }, reset() { m.clearRect(0, 0, w, h); dirty = true; draw(); } };
+}
+
+// 3D parts people move with their own hands, built on three.js: a turntable to spin, a lid to open, a machine to
+// pull apart, a die to throw, an object that leans toward the pointer, a card to flip.
+//
+// The rules from motion.js hold here too:
+// - The HTML controls are the real controls. Every part has methods for buttons and keys, and calls onChange with
+//   the new state at once, before the animation ends, so a role="status" line can say what happened.
+// - three.js loads when the stage mounts. If it cannot (blocked CDN, no WebGL, the GPU lost later), the stage has
+//   ok: false, its wrapper gets data-stage="off", and every part still keeps its state and calls onChange.
+//   Build models inside if (stage.ok), with stage.THREE.
+// - Nothing is drawn while nothing moves. A still object costs no frames, and a hidden or off-screen stage stops.
+// - Reduced motion lands every movement at once. The pause button (html[data-motion="paused"]) stops idle hints.
+// - An idle hint stops for good at the first touch, click or key.
+// Read references/motion-3d.md before using it.
+
+let T3 = null;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+const motionOff = () => document.documentElement.dataset.motion === 'paused';
+const TURN = Math.PI * 2;
+
+/* ---------- the stage: renderer, camera, light, frames on demand, pointer, pins ---------- */
+
+/**
+ * const stage = await mountStage(canvas, { view: [0, 0.4, 1], fit: 1.6 })
+ * canvas  <canvas aria-label="what it shows, and that the buttons below do the same">, alone in a wrapper with
+ *         position: relative. The wrapper gets data-stage="on" or "off" (show a still picture for "off").
+ * view    the direction the camera looks from, toward target
+ * fit     radius in world units that must stay in frame, at any shape of canvas. stage.fit(r) changes it
+ * light   'studio': a soft room that real materials reflect (MeshStandardMaterial). 'flat': no light, page colours exact
+ * sky, ground  colours of the studio room. They tint reflections, so take them from the palette
+ * swipe   which finger swipes the stage uses on touch screens: 'x' (default, vertical swipes still scroll the page),
+ *         'y' (keep the stage under half the screen height, so there is room to scroll past), or 'any'
+ * shift   [x, y] moves the picture by a fraction of the canvas, to leave room for text beside it
+ */
+async function mountStage(canvas, opts = {}) {
+  const host = canvas.parentElement;
+  const { view = [0, 0.35, 1], target = [0, 0, 0], fov = 30, light = 'studio', sky = '#ffffff', ground = '#8a8a8a',
+    swipe = 'x', shift = [0, 0], maxRatio = 2, exposure = 1 } = opts;
+  let radius = opts.fit ?? 1.5, renderer;
+  try {
+    T3 ??= await import('three');
+    renderer = new T3.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  } catch {
+    return offStage(canvas, host, swipe);
+  }
+  host.dataset.stage = 'on';
+  let ok = true;
+  const scene = new T3.Scene(), camera = new T3.PerspectiveCamera(fov, 1, 0.05, 200);
+  const aim = new T3.Vector3(...target), dir = new T3.Vector3(...view).normalize();
+  if (light === 'studio') {
+    renderer.toneMapping = T3.NeutralToneMapping; renderer.toneMappingExposure = exposure;
+    scene.environment = studioRoom(renderer, sky, ground);
+    const key = new T3.DirectionalLight('#ffffff', 1.2);
+    key.position.set(-3, 6, 4); scene.add(key);
+  }
+
+  function place() {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, a = w / h;
+    const v = T3.MathUtils.degToRad(fov) / 2, side = Math.atan(Math.tan(v) * a);
+    camera.aspect = a;
+    camera.position.copy(dir).multiplyScalar(radius / Math.sin(Math.min(v, side))).add(aim);
+    camera.lookAt(aim);
+    camera.setViewOffset(w, h, -shift[0] * w, -shift[1] * h, w, h); // also updates the projection
+  }
+  function resize() {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
+    renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
+    place(); wake();
+  }
+
+  // Frames only while a part asks for them.
+  const tickers = new Set();
+  let raf = 0, last = 0, seen = true, dirty = true;
+  const can = () => ok && seen && !document.hidden;
+  function frame(now) {
+    raf = 0;
+    const dt = lim((now - last) / 1000, 0.001, 0.05); last = now;
+    for (const f of [...tickers]) if (!f(dt)) tickers.delete(f);
+    draw();
+    if (tickers.size) schedule();
+  }
+  function schedule() {
+    if (raf) return;
+    if (!can()) { dirty = true; return; }
+    last = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  function draw() { dirty = false; renderer.render(scene, camera); placePins(); }
+  function wake() { schedule(); }
+  function tick(fn) { tickers.add(fn); schedule(); return () => tickers.delete(fn); }
+  const resume = () => { if (dirty || tickers.size) schedule(); };
+
+  // First touch ends hints.
+  let touched = false;
+  const touchers = new Set();
+  function touch() { if (touched) return; touched = true; touchers.forEach((f) => f()); }
+
+  /** Every few seconds, until the first touch, run(): start a small nudge that shows what can be moved. */
+  function hint(run, { every = 4200, first = 1400 } = {}) {
+    let timer = 0;
+    const go = () => {
+      timer = 0; if (touched) return;
+      if (!calm.matches && !motionOff() && seen && !document.hidden) run();
+      timer = setTimeout(go, every);
+    };
+    if (!calm.matches) timer = setTimeout(go, first);
+    const stop = () => clearTimeout(timer);
+    touchers.add(stop);
+    return stop;
+  }
+
+  /** A spring stepped by the stage's own frames. Same numbers as motion.js: snappy 520/26, bouncy 260/12, soft 90/18. */
+  function spring({ value = 0, stiffness = 170, damping = 20, rest = 0.001, onUpdate, done } = {}) {
+    let x = value, v = 0, goal = value, run = null;
+    const end = () => { run = null; x = goal; v = 0; onUpdate?.(x, 0); done?.(x); };
+    return {
+      get value() { return x; }, get goal() { return goal; }, get velocity() { return v; }, get moving() { return !!run; },
+      to(g, { velocity } = {}) {
+        goal = g; if (velocity !== undefined) v = velocity;
+        if (instant()) { if (run) run.off = true; end(); wake(); return; }
+        if (run) return;
+        const me = run = { off: false };
+        tick((dt) => {
+          if (me.off) return false;
+          for (let t = dt; t > 1e-6; t -= 1 / 240) { const h = Math.min(t, 1 / 240); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+          if (Math.abs(v) < rest * 20 && Math.abs(goal - x) < rest) { end(); return false; }
+          onUpdate?.(x, v); return true;
+        });
+      },
+      set(g) { if (run) run.off = true; run = null; x = goal = g; v = 0; onUpdate?.(x, 0); wake(); },
+    };
+  }
+  const instant = () => calm.matches || !ok;
+
+  // Pointer: a drag goes to the first gesture that accepts it, a short press with no drag is a tap.
+  const gestures = [], pickers = [];
+  const ray = new T3.Raycaster(), ndc = new T3.Vector2();
+  ray.params.Line.threshold = 0.02;
+  canvas.style.touchAction = swipe === 'y' ? 'pan-x' : swipe === 'any' ? 'none' : 'pan-y';
+  function raycast(cx, cy, objects) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2);
+    ray.setFromCamera(ndc, camera);
+    return ray.intersectObjects([objects].flat().filter(Boolean), true).find((h) => h.object.visible && !h.object.userData.noPick) ?? null;
+  }
+  const owner = (hit, list) => { for (let o = hit?.object; o; o = o.parent) { const i = list.indexOf(o); if (i >= 0) return i; } return -1; };
+  function findPick(e) {
+    for (const p of pickers) {
+      const hit = raycast(e.clientX, e.clientY, p.objects), i = owner(hit, p.objects);
+      if (i >= 0) return { p, i };
+    }
+    return null;
+  }
+  let down = null, active = null, hovered = null;
+  const info = (e) => ({ x: e.clientX - down.x0, y: e.clientY - down.y0, vx: down.vx, vy: down.vy, x0: down.x0, y0: down.y0,
+    type: down.type, width: canvas.clientWidth, height: canvas.clientHeight, event: e });
+  const on = {
+    pointerdown(e) {
+      if (e.button > 0 || down) return;
+      touch();
+      down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, px: e.clientX, py: e.clientY, t: e.timeStamp, pt: e.timeStamp, vx: 0, vy: 0, type: e.pointerType };
+      canvas.setPointerCapture?.(e.pointerId);
+    },
+    pointermove(e) {
+      if (!down) { if (e.pointerType === 'mouse') hover(e); return; }
+      if (e.pointerId !== down.id) return;
+      const dt = Math.max(1, e.timeStamp - down.pt) / 1000;
+      down.vx = down.vx * 0.4 + ((e.clientX - down.px) / dt) * 0.6; down.vy = down.vy * 0.4 + ((e.clientY - down.py) / dt) * 0.6;
+      down.px = e.clientX; down.py = e.clientY; down.pt = e.timeStamp;
+      const i = info(e);
+      if (!active && Math.hypot(i.x, i.y) > 6) {
+        active = gestures.find((g) => g.start?.(i) !== false) ?? 'none';
+        if (active !== 'none') canvas.style.cursor = 'grabbing';
+      }
+      if (active && active !== 'none') active.move?.(i);
+    },
+    pointerup(e) {
+      if (!down || e.pointerId !== down.id) return;
+      if (e.timeStamp - down.pt > 90) down.vx = down.vy = 0; // held still before letting go
+      const i = info(e); i.cancelled = e.type === 'pointercancel';
+      if (active && active !== 'none') active.end?.(i);
+      else if (!active && !i.cancelled && e.timeStamp - down.t < 600) { const f = findPick(e); f?.p.onPick(f.i, e); }
+      down = null; active = null; canvas.style.cursor = '';
+    },
+  };
+  on.pointercancel = on.pointerup;
+  function hover(e) {
+    const f = findPick(e), key = f ? f.p.objects[f.i] : null;
+    canvas.style.cursor = f ? 'pointer' : gestures.length ? 'grab' : '';
+    if (key === hovered) return;
+    for (const p of pickers) p.onHover?.(f?.p === p ? f.i : -1);
+    hovered = key;
+  }
+  const leave = () => { if (hovered) { hovered = null; for (const p of pickers) p.onHover?.(-1); } };
+  for (const [n, f] of Object.entries(on)) canvas.addEventListener(n, f);
+  canvas.addEventListener('pointerleave', leave);
+
+  // Pins: HTML elements that follow a point on an object. The page styles them with --x and --y.
+  const pins = new Set(), v3 = new T3.Vector3();
+  function placePins() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const p of pins) {
+      p.obj.updateWorldMatrix(true, false);
+      v3.set(...p.offset); p.obj.localToWorld(v3); v3.project(camera);
+      p.el.style.setProperty('--x', (((v3.x + 1) / 2) * w).toFixed(1) + 'px');
+      p.el.style.setProperty('--y', (((1 - v3.y) / 2) * h).toFixed(1) + 'px');
+      p.el.toggleAttribute('data-off', !(v3.z < 1 && (p.when?.() ?? true)));
+    }
+  }
+
+  const ro = new ResizeObserver(resize);
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; resume(); });
+  const mo = new MutationObserver(() => { if (!motionOff()) resume(); });
+  const lost = (e) => { e.preventDefault(); ok = false; tickers.clear(); cancelAnimationFrame(raf); raf = 0; host.dataset.stage = 'off'; };
+  ro.observe(canvas); io.observe(canvas);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
+  document.addEventListener('visibilitychange', resume);
+  canvas.addEventListener('webglcontextlost', lost);
+  resize();
+
+  return {
+    get ok() { return ok; }, THREE: T3, scene, camera, renderer, canvas, host, swipe,
+    get touched() { return touched; },
+    add(...o) { scene.add(...o); wake(); },
+    wake, tick, hint, spring, touch, instant, raycast,
+    onTouch(f) { touchers.add(f); },
+    /** Reframe: radius to keep in view, and optionally a new point to look at. Cheap enough to call every frame. */
+    fit(r, to) { radius = r; if (to) aim.set(...to); place(); wake(); },
+    /** { start(info) => false to refuse, move(info), end(info) }. info: x, y (pixels from the start), vx, vy (pixels a second), type */
+    gesture(g) { gestures.push(g); return () => gestures.splice(gestures.indexOf(g), 1); },
+    /** Tap or click on one of objects calls onPick(index). onHover(index or -1) for a mouse. */
+    pickable(objects, onPick, { onHover } = {}) { const p = { objects, onPick, onHover }; pickers.push(p); return () => pickers.splice(pickers.indexOf(p), 1); },
+    pin(el, obj, { offset = [0, 0, 0], when } = {}) { const p = { el, obj, offset, when }; pins.add(p); wake(); return () => pins.delete(p); },
+    keys: (el, map) => keysOn(el, map, touch),
+    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames: renderer.info.render.frame }),
+    destroy() {
+      tickers.clear(); cancelAnimationFrame(raf);
+      ro.disconnect(); io.disconnect(); mo.disconnect();
+      document.removeEventListener('visibilitychange', resume);
+      canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointerleave', leave);
+      for (const [n, f] of Object.entries(on)) canvas.removeEventListener(n, f);
+      scene.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => { m?.map?.dispose(); m?.alphaMap?.dispose(); m?.dispose(); }); });
+      scene.environment?.dispose(); renderer.dispose();
+    },
+  };
+}
+
+/** The stand-in when three.js or WebGL is missing: same methods, no drawing, every movement lands at once. */
+function offStage(canvas, host, swipe) {
+  if (host) host.dataset.stage = 'off';
+  const none = () => () => {};
+  return {
+    ok: false, THREE: null, scene: null, camera: null, renderer: null, canvas, host, swipe, touched: true,
+    add() {}, wake() {}, tick: none, hint: none, touch() {}, instant: () => true, raycast: () => null, onTouch() {}, fit() {},
+    gesture: none, pickable: none, pin: none, keys: (el, map) => keysOn(el, map, () => {}), info: () => ({}), destroy() {},
+    spring({ value = 0, onUpdate, done } = {}) {
+      let x = value;
+      return { get value() { return x; }, get goal() { return x; }, velocity: 0, moving: false,
+        to(g) { x = g; onUpdate?.(x, 0); done?.(x); }, set(g) { x = g; onUpdate?.(x, 0); } };
+    },
+  };
+}
+
+/** stage.keys(el, { ArrowLeft: () => part.prev(), ' ': () => part.toggle() }). Counts as a touch. */
+function keysOn(el, map, touch) {
+  el.addEventListener('keydown', (e) => {
+    const f = map[e.key];
+    if (!f || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); touch(); f(e);
+  });
+}
+
+/** A small out-and-back movement for hints: fn(k) gets 0 > 1 > 0. Stops at once on a touch or the pause button. */
+function nudge(stage, seconds, fn) {
+  let t = 0;
+  stage.tick((dt) => {
+    t += dt;
+    if (stage.touched || motionOff() || t >= seconds) { fn(0); return false; }
+    fn(Math.sin((Math.PI * t) / seconds)); return true;
+  });
+}
+
+/** A soft room rendered into an environment map, so metal, glaze and plastic have something to reflect. */
+function studioRoom(renderer, sky, ground) {
+  const room = new T3.Scene(), geo = new T3.SphereGeometry(10, 32, 16), pos = geo.attributes.position, col = [];
+  const a = new T3.Color(sky), b = new T3.Color(ground), c = new T3.Color();
+  for (let i = 0; i < pos.count; i++) { c.copy(b).lerp(a, lim(pos.getY(i) / 10 + 0.55, 0, 1)); col.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new T3.Float32BufferAttribute(col, 3));
+  room.add(new T3.Mesh(geo, new T3.MeshBasicMaterial({ side: T3.BackSide, vertexColors: true })));
+  for (const [x, y, z, w, h, k] of [[-5, 6, 4, 6, 4, 3], [6, 3, 3, 3, 6, 1.6], [0, 1, -7, 9, 2, 0.9]]) {
+    const box = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: new T3.Color(k, k, k), side: T3.DoubleSide }));
+    box.position.set(x, y, z); box.lookAt(0, 0, 0); room.add(box);
+  }
+  const pm = new T3.PMREMGenerator(renderer), map = pm.fromScene(room, 0.04).texture;
+  pm.dispose(); room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  return map;
+}
+
+/* ---------- shapes for modelling ---------- */
+
+/** A box with rounded edges and corners, centred. For dice, cases, buttons, phones. */
+function roundedBox(w, h, d, r = 0.08, smooth = 3) {
+  const s = new T3.Shape(), e = 1e-5, q = r - e, x = w - r * 2, y = h - r * 2;
+  s.absarc(e, e, e, -Math.PI / 2, -Math.PI, true);
+  s.absarc(e, y, e, Math.PI, Math.PI / 2, true);
+  s.absarc(x, y, e, Math.PI / 2, 0, true);
+  s.absarc(x, e, e, 0, -Math.PI / 2, true);
+  const g = new T3.ExtrudeGeometry(s, { depth: d - r * 2, bevelEnabled: true, bevelSegments: smooth * 2, steps: 1, bevelSize: q, bevelThickness: r, curveSegments: smooth });
+  g.center();
+  return g;
+}
+
+/** Turns a side profile [[radius, height], ...] into a round object: jars, bowls, knobs, bottles. */
+const lathe = (profile, segments = 48) => new T3.LatheGeometry(profile.map(([r, y]) => new T3.Vector2(r, y)), segments);
+
+/** Draws on a 2D canvas and returns a texture. For labels as pictures, patterns, die faces. Keep words in HTML. */
+function canvasTexture(w, h, draw, { srgb = true } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new T3.CanvasTexture(c);
+  t.colorSpace = srgb ? T3.SRGBColorSpace : T3.NoColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+/** A soft round shadow on the floor. Cheaper and calmer than real shadows. */
+function blobShadow(radius = 1, { opacity = 0.3, color = '#000000' } = {}) {
+  const alpha = canvasTexture(128, 128, (c, w) => {
+    const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#777'); g.addColorStop(1, '#000');
+    c.fillStyle = g; c.fillRect(0, 0, w, w);
+  }, { srgb: false });
+  const m = new T3.Mesh(new T3.PlaneGeometry(radius * 2, radius * 2), new T3.MeshBasicMaterial({ color, alphaMap: alpha, transparent: true, opacity, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.002; m.userData.noPick = true; m.renderOrder = -1;
+  return m;
+}
+
+/** Thin lines on every hard edge inside object: technical drawings, blueprints. */
+function edges(object, color, { angle = 25, opacity = 1 } = {}) {
+  const list = [];
+  object.traverse((o) => o.isMesh && !o.userData.noPick && list.push(o));
+  for (const m of list) {
+    const l = new T3.LineSegments(new T3.EdgesGeometry(m.geometry, angle), new T3.LineBasicMaterial({ color, transparent: opacity < 1, opacity }));
+    l.userData.noPick = true; m.add(l);
+  }
+  return object;
+}
+
+/** A thick outline drawn behind a smooth mesh, like an ink line around a sticker. width in world units. */
+function outline(mesh, color, width = 0.03) {
+  const m = new T3.MeshBasicMaterial({ color, side: T3.BackSide });
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${width.toFixed(4)};`); };
+  const shell = new T3.Mesh(mesh.geometry, m);
+  shell.userData.noPick = true; mesh.add(shell);
+  return mesh;
+}
+
+/* ---------- the parts ---------- */
+
+/**
+ * Turn an object round its axis by dragging, with weight, and stop facing one of `steps` sides.
+ * const t = turntable(stage, tray, { steps: 6, onChange: (i) => ..., onFront: (i) => ... })
+ * t.next(), t.prev(), t.turnTo(i), t.index. onFront follows the drag live (for highlights); onChange is the settled choice.
+ * Item i of the object should sit at angle i * 360 / steps round the axis, so turnTo(i) brings it to the front.
+ */
+function turntable(stage, obj, { steps = 6, start = 0, axis = 'y', drag = true, sway = 0.32, onChange, onFront } = {}) {
+  const step = TURN / steps, wrap = (i) => ((i % steps) + steps) % steps, frontOf = (a) => wrap(Math.round(-a / step));
+  let index = wrap(start), front = index, off = 0;
+  const apply = () => { if (obj) obj.rotation[axis] = s.value + off; const f = frontOf(s.value); if (f !== front) { front = f; onFront?.(f); } };
+  const s = stage.spring({ value: -index * step, stiffness: 90, damping: 15, rest: 0.0005, onUpdate: apply });
+  const near = (g) => g + Math.round((s.value - g) / TURN) * TURN;
+  function turnTo(i, velocity) {
+    i = wrap(i); const changed = i !== index; index = i;
+    if (changed) onChange?.(i);
+    s.to(near(-i * step), { velocity });
+  }
+  if (drag) {
+    let a0 = 0;
+    const k = () => (Math.PI * 1.1) / Math.max(320, stage.canvas.clientWidth);
+    stage.gesture({
+      start: (i) => Math.abs(i.x) >= Math.abs(i.y) * 0.8 && ((a0 = s.value), true),
+      move: (i) => s.set(a0 + i.x * k()),
+      end: (i) => {
+        const v = i.vx * k(), land = s.value + v * 0.3;
+        const n = Math.round(-land / step), cur = Math.round(-s.value / step);
+        turnTo(lim(n, cur - steps, cur + steps), v);
+      },
+    });
+  }
+  if (sway) stage.hint(() => nudge(stage, 1.4, (k) => { off = k * sway; apply(); }));
+  apply();
+  return {
+    get index() { return index; }, get front() { return front; },
+    turnTo: (i) => { stage.touch(); turnTo(i); }, next: () => { stage.touch(); turnTo(index + 1); }, prev: () => { stage.touch(); turnTo(index - 1); },
+  };
+}
+
+/**
+ * A lid, door or cover on a hinge. Drag it up (or sideways on a phone) to open; it bounces as it lands.
+ * Put the lid inside a pivot group whose origin is the hinge line.
+ * const h = hinge(stage, pivot, { axis: 'x', open: -1.9, grab: lidMesh, onChange: (isOpen) => ... })
+ * h.open(), h.close(), h.toggle(), h.isOpen. onMove(p) gets 0 (shut) to 1 (open) while it moves.
+ */
+function hinge(stage, pivot, { axis = 'x', shut = 0, open = -1.9, grab, peek = 0.14, onChange, onMove } = {}) {
+  let isOpen = false, off = 0;
+  const apply = (p) => { const q = Math.max(0, p + off); if (pivot) pivot.rotation[axis] = shut + (open - shut) * q; onMove?.(q); };
+  const s = stage.spring({ value: 0, stiffness: 150, damping: 12, rest: 0.001, onUpdate: apply });
+  const set = (o, velocity) => { const changed = o !== isOpen; isOpen = o; if (changed) onChange?.(o); s.to(o ? 1 : 0, { velocity }); };
+  let p0 = 0;
+  const along = (i) => (i.type === 'touch' && stage.swipe === 'x' ? i.x / (i.width * 0.45) : -i.y / (i.height * 0.45));
+  stage.gesture({
+    start: (i) => (!grab || !!stage.raycast(i.x0, i.y0, grab)) && ((p0 = s.value), true),
+    move: (i) => s.set(lim(p0 + along(i), 0, 1.08)),
+    end: (i) => {
+      const v = along({ ...i, x: i.vx, y: i.vy }); // the same mapping turns pixels a second into opening a second
+      set(s.value + v * 0.15 > 0.5, v);
+    },
+  });
+  if (peek) stage.hint(() => nudge(stage, 1.1, (k) => { off = k * peek; apply(s.value); }));
+  return {
+    get isOpen() { return isOpen; }, get value() { return s.value; },
+    open: () => { stage.touch(); set(true); }, close: () => { stage.touch(); set(false); }, toggle: () => { stage.touch(); set(!isOpen); },
+  };
+}
+
+/**
+ * An exploded view: parts slide apart along their own paths, one after another, and back together.
+ * const x = explode(stage, [{ object: lid, move: [0, 1.2, 0] }, { object: blade, move: [0, 0.6, 0], turn: [0, 1, 0] }], { onChange, onMove })
+ * x.open(), x.close(), x.toggle(), x.set(0..1) for a slider, x.focus(i or [i, j]) dims every other part (-1 for none).
+ * Drag on the stage pulls it apart: up with a mouse, and on a phone along stage.swipe.
+ */
+function explode(stage, parts, { stagger = 0.5, drag = true, peek = 0.1, onChange, onMove } = {}) {
+  const n = parts.length, base = parts.map(({ object }) => object && { p: object.position.clone(), r: object.rotation.clone() });
+  let isOpen = false, off = 0, focused = -1;
+  const apply = (v) => {
+    const t = Math.max(0, v + off);
+    parts.forEach(({ object, move = [0, 0, 0], turn = [0, 0, 0] }, i) => {
+      if (!object) return;
+      const d = n > 1 ? (i / (n - 1)) * stagger : 0, q = lim(t * (1 + stagger) - d, 0, Math.max(1, t));
+      object.position.set(base[i].p.x + move[0] * q, base[i].p.y + move[1] * q, base[i].p.z + move[2] * q);
+      object.rotation.set(base[i].r.x + turn[0] * q, base[i].r.y + turn[1] * q, base[i].r.z + turn[2] * q);
+    });
+    onMove?.(t);
+  };
+  const s = stage.spring({ value: 0, stiffness: 120, damping: 14, rest: 0.001, onUpdate: apply });
+  const snap = (o, velocity) => { const changed = o !== isOpen; isOpen = o; if (changed) onChange?.(o); s.to(o ? 1 : 0, { velocity }); };
+
+  // Each part fades on its own when another is in focus.
+  const looks = parts.map(({ object }) => {
+    const mats = [];
+    object?.traverse((o) => { if (o.material && !o.userData.noFade) { o.material = o.material.clone(); o.material.transparent = true; mats.push([o.material, o.material.opacity, o.material.depthWrite]); } });
+    return stage.spring({ value: 1, stiffness: 260, damping: 26, onUpdate: (k) => mats.forEach(([m, a, w]) => { m.opacity = a * k; m.depthWrite = w && k > 0.6; }) });
+  });
+
+  if (drag) {
+    let v0 = 0;
+    const along = (i) => (i.type === 'touch' && stage.swipe === 'x' ? Math.abs(i.x) / (i.width * 0.5) : -i.y / (i.height * 0.5));
+    stage.gesture({
+      start: (i) => ((v0 = s.value), true),
+      move: (i) => { const v = lim(v0 + along(i), 0, 1.05); s.set(v); const o = v > 0.5; if (o !== isOpen) { isOpen = o; onChange?.(o); } },
+      end: (i) => { const v = i.type === 'touch' && stage.swipe === 'x' ? 0 : -i.vy / (i.height * 0.5); snap(s.value + v * 0.12 > 0.5, v); },
+    });
+  }
+  if (peek) stage.hint(() => nudge(stage, 1.2, (k) => { off = k * peek; apply(s.value); }));
+  apply(0);
+  return {
+    get isOpen() { return isOpen; }, get value() { return s.value; }, get focused() { return focused; },
+    open: () => { stage.touch(); snap(true); }, close: () => { stage.touch(); snap(false); }, toggle: () => { stage.touch(); snap(!isOpen); },
+    set: (v) => { stage.touch(); const o = v > 0.5; if (o !== isOpen) { isOpen = o; onChange?.(o); } s.to(lim(v, 0, 1)); },
+    focus: (i) => { const keep = [i].flat(); focused = i; looks.forEach((l, k) => l.to(keep[0] < 0 || keep.includes(k) ? 1 : 0.16)); },
+  };
+}
+
+/**
+ * A die (or any block with six faces) thrown onto the floor: it tumbles, bounces and settles with a chosen face up.
+ * The result is picked first, so a test, a button and a screen reader all know it straight away.
+ * const r = roll(stage, die, { labels: ['A', 'B', 'C', 'D', 'E', 'F'], onThrow: (label) => ..., onRest: (label) => ... })
+ * labels follow BoxGeometry's face order: +x, -x, +y, -y, +z, -z. r.toss() or r.toss({ face: 2, power: 1.2 }).
+ * Flick the stage or tap the die to throw. The die's position when roll() is called is where it lands.
+ * onMove(die) runs on every frame of a throw, for a shadow or a sound that follows the die.
+ * hop is the height of the first bounce. It is cut short when the canvas has no room above the die, so the die never leaves the picture.
+ */
+function roll(stage, die, { labels = ['1', '6', '2', '5', '3', '4'], ups, size = 1, hop = 2.2, onThrow, onRest, onMove } = {}) {
+  const T = stage.THREE, N = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const U = ups ?? [[0, 1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0], [0, 1, 0]]; // which way is "up" on each face's picture
+  let face = 2, rolling = false, lastFace = -1;
+  const home = die?.position.clone();
+  // The turn that puts face f on top, with its picture upright for a camera in front.
+  function rest(f, jitter = 0) {
+    const up = new T.Vector3(0, 1, 0), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(...N[f]), up);
+    const u = new T.Vector3(...U[f]).applyQuaternion(q);
+    return new T.Quaternion().setFromAxisAngle(up, Math.PI - Math.atan2(u.x, u.z) + jitter).multiply(q);
+  }
+  if (die) die.quaternion.copy(rest(face));
+
+  // how high the die may hop before its top corner leaves the picture: a short canvas gets a short hop
+  const probe = new T.Vector3();
+  function headroom(d, wander) {
+    const r = size * 0.87; let lo = 0, hi = hop * 1.5;
+    for (let i = 0; i < 18; i++) {
+      const m = (lo + hi) / 2;
+      probe.set(home.x + d.x * wander, home.y + m + r, home.z + d.z * wander).project(stage.camera);
+      if (probe.y < 0.9) lo = m; else hi = m;
+    }
+    return lo;
+  }
+
+  function toss({ face: f, power = 1, dir = [Math.random() - 0.5, 1] } = {}) {
+    if (rolling) return;
+    stage.touch();
+    if (f == null) f = Math.floor(Math.random() * 6);
+    face = f; lastFace = f;
+    onThrow?.(labels[f], f);
+    if (!die || stage.instant()) { if (die) { die.quaternion.copy(rest(f)); stage.wake(); } onRest?.(labels[f], f); return; }
+    rolling = true;
+    const p = lim(power, 0.5, 1.5), d = new T.Vector3(dir[0], 0, -dir[1]).normalize();
+    const h = Math.min(hop * p, headroom(d, 0.45 * p * size)), heights = [h, h * 0.32, h * 0.1];
+    const durs = heights.map((x) => 0.42 * Math.sqrt(Math.max(x, 0.05) / size)), D = durs.reduce((a, b) => a + b, 0) + 0.12;
+    const axis = new T.Vector3(0, 1, 0).cross(d).normalize().negate();
+    const end = rest(f, (Math.random() - 0.5) * 0.4), from = die.quaternion.clone(), spins = TURN * (2 + Math.round(p * 1.5));
+    const q = new T.Quaternion(), turn = new T.Quaternion();
+    let t = 0;
+    stage.tick((dt) => {
+      t += dt;
+      const u = Math.min(1, t / D);
+      let k = t, y = 0, squash = 0;
+      for (let i = 0; i < 3; i++) { // which hop are we in
+        if (k < durs[i]) { const s = k / durs[i]; y = heights[i] * 4 * s * (1 - s); break; }
+        k -= durs[i];
+        if (i === 2) y = 0;
+      }
+      let c = 0; for (const x of durs) { c += x; squash = Math.max(squash, Math.exp(-(((t - c) / 0.05) ** 2))); }
+      const wander = Math.sin(Math.PI * u) * 0.45 * p * size;
+      die.position.set(home.x + d.x * wander, home.y + y, home.z + d.z * wander);
+      die.scale.set(1 + squash * 0.06, 1 - squash * 0.1, 1 + squash * 0.06);
+      turn.setFromAxisAngle(axis, spins * Math.pow(1 - u, 2.2));
+      q.copy(turn).multiply(end);
+      die.quaternion.slerpQuaternions(from, q, Math.min(1, t / (D * 0.12)) ** 0.5);
+      if (u >= 1) { die.position.copy(home); die.scale.set(1, 1, 1); die.quaternion.copy(end); rolling = false; onMove?.(die); onRest?.(labels[f], f); return false; }
+      onMove?.(die);
+      return true;
+    });
+  }
+
+  if (die) {
+    stage.pickable([die], () => toss());
+    stage.gesture({
+      start: () => !rolling,
+      move: () => {},
+      end: (i) => { const sp = Math.hypot(i.vx, i.vy); if (sp > 250) toss({ power: sp / 1400, dir: [i.vx / sp, -i.vy / sp || 1] }); },
+    });
+    stage.hint(() => {
+      let y = home.y;
+      nudge(stage, 0.5, (k) => { die.position.y = y + k * 0.18 * size; });
+    }, { every: 5200, first: 1800 });
+  }
+  return { toss, get face() { return labels[face]; }, get index() { return face; }, get rolling() { return rolling; }, get thrown() { return lastFace >= 0; } };
+}
+
+/**
+ * Leans an object toward a mouse pointer over the stage, and back when it leaves. Touch and reduced motion leave it still.
+ * Give tilt its own group around the object, so it does not fight a turntable or a hinge.
+ */
+function tilt(stage, group, { max = 0.22, el = stage.canvas } = {}) {
+  const rx = stage.spring({ stiffness: 120, damping: 16, onUpdate: (v) => { if (group) group.rotation.x = v; } });
+  const ry = stage.spring({ stiffness: 120, damping: 16, onUpdate: (v) => { if (group) group.rotation.y = v; } });
+  const onMove = (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons || calm.matches || !group) return;
+    const r = el.getBoundingClientRect();
+    ry.to((((e.clientX - r.left) / r.width) * 2 - 1) * max);
+    rx.to((((e.clientY - r.top) / r.height) * 2 - 1) * max * 0.6);
+  };
+  const back = () => { rx.to(0); ry.to(0); };
+  el.addEventListener('pointermove', onMove); el.addEventListener('pointerleave', back);
+  return { reset: back, destroy() { el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', back); } };
+}
+
+/**
+ * A card, tile or coin with two sides. Drag sideways to turn it over, or call flip().
+ * const f = flip(stage, card, { onChange: (side) => ... }). f.flip(), f.show(0 or 1), f.side. The back faces away at side 0.
+ */
+function flip(stage, obj, { axis = 'y', drag = true, wobble = 0.3, onChange } = {}) {
+  let turns = 0, off = 0;
+  const side = () => ((turns % 2) + 2) % 2;
+  const apply = (a) => { if (obj) obj.rotation[axis] = a + off; };
+  const s = stage.spring({ value: 0, stiffness: 160, damping: 15, rest: 0.0008, onUpdate: apply });
+  const go = (n, velocity) => { const was = side(); turns = n; if (side() !== was) onChange?.(side()); s.to(turns * Math.PI, { velocity }); };
+  if (drag) {
+    let a0 = 0;
+    const k = () => Math.PI / Math.max(240, stage.canvas.clientWidth * 0.6);
+    stage.gesture({
+      start: (i) => Math.abs(i.x) >= Math.abs(i.y) * 0.8 && ((a0 = s.value), true),
+      move: (i) => s.set(a0 + i.x * k()),
+      end: (i) => go(Math.round((s.value + i.vx * k() * 0.15) / Math.PI), i.vx * k()),
+    });
+  }
+  if (wobble) stage.hint(() => nudge(stage, 1, (k) => { off = k * wobble; apply(s.value); }));
+  return {
+    get side() { return side(); },
+    flip: () => { stage.touch(); go(turns + 1); },
+    show: (n) => { stage.touch(); if (side() !== n) go(turns + 1); },
+  };
+}
+
+const $ = (s) => document.querySelector(s);
+const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+
+// The seven, in the order the spoons run on the mandala. The last sits in the middle of the dabba.
+// level is how full each katori is in this demo dabba. To make it a real shop, edit this list, SHIP and FREE.
+const SPICES = [
+  { name: 'Haldi', en: 'Turmeric', use: 'A pinch in nearly every dal and sabzi.', color: '#E3A10B', kind: 'powder', level: 0.26, price: 45 },
+  { name: 'Lal mirch', en: 'Red chilli powder', use: 'Kashmiri for colour or a hotter one for heat. Say which when you order.', color: '#B3261E', kind: 'powder', level: 0.14, price: 60 },
+  { name: 'Dhaniya', en: 'Coriander powder', use: 'Ground coriander seed, for body and a citrus note.', color: '#A08043', kind: 'powder', level: 0.55, price: 40 },
+  { name: 'Jeera', en: 'Cumin seeds', use: 'Whole cumin, cracked in hot oil at the start.', color: '#7D5A35', kind: 'long', level: 0.32, price: 75 },
+  { name: 'Rai', en: 'Mustard seeds', use: 'Small black seeds for a tadka that pops.', color: '#3B2A22', kind: 'round', level: 0.8, price: 30 },
+  { name: 'Methi dana', en: 'Fenugreek seeds', use: 'Bitter and golden. A few go a long way.', color: '#C58B2B', kind: 'square', level: 0.62, price: 35 },
+  { name: 'Garam masala', en: 'The house blend', use: 'Roasted and ground in small batches. It sits in the middle.', color: '#6B3F22', kind: 'powder', level: 0.12, price: 95 },
+];
+const SHIP = 40, FREE = 250;
+const marked = SPICES.map(() => false);
+// Declared before three.js loads: the list works from the first moment, and the 3D catches up.
+let stage = null, lid = null, openness = 0, unpin = null, tagAt = -1;
+const katoris = [], fills = [], rings = [], tag = $('#tag');
+const words = (v) => (v < 0.2 ? 'nearly empty' : v < 0.4 ? 'a quarter left' : v < 0.7 ? 'half left' : 'mostly full');
+
+/* ---------- the half mandala: dots, lotus petals, then seven spoons that fill as katoris are marked ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const CX = 500, CY = 500, P = (r, deg) => [CX + r * Math.cos((deg * Math.PI) / 180), CY - r * Math.sin((deg * Math.PI) / 180)];
+const arc = (r) => `M${CX - r} ${CY}A${r} ${r} 0 0 1 ${CX + r} ${CY}`;
+const spoons = [];
+{
+  const m = $('#mandala'), g = el('g', { fill: 'none', 'stroke-linecap': 'round' });
+  g.append(el('path', { d: arc(118), stroke: '#FFF3DC', 'stroke-opacity': 0.35, 'stroke-width': 2 }));
+  for (let d = 5; d < 180; d += 10) { const [x, y] = P(136, d); g.append(el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 4.5, fill: '#E9578A' })); }
+  for (let k = 0; k < 9; k++) {
+    const d = (k + 0.5) * 20, [ax, ay] = P(156, d - 8), [bx, by] = P(222, d), [cx, cy] = P(156, d + 8), [p1x, p1y] = P(206, d - 11), [p2x, p2y] = P(206, d + 11);
+    g.append(el('path', { d: `M${ax} ${ay}Q${p1x} ${p1y} ${bx} ${by}Q${p2x} ${p2y} ${cx} ${cy}`, stroke: '#E9578A', 'stroke-width': 2.5 }));
+  }
+  g.append(el('path', { d: arc(240), stroke: '#FFB020', 'stroke-width': 2.5, 'stroke-dasharray': '1 11' }));
+  for (let k = 0; k < 11; k++) {
+    const d = (k + 0.5) * (180 / 11), [ax, ay] = P(268, d - 5), [bx, by] = P(430, d), [cx, cy] = P(268, d + 5), [p1x, p1y] = P(372, d - 9), [p2x, p2y] = P(372, d + 9);
+    g.append(el('path', { d: `M${ax} ${ay}Q${p1x} ${p1y} ${bx} ${by}Q${p2x} ${p2y} ${cx} ${cy}`, stroke: '#FFB020', 'stroke-width': 3 }));
+    if (k) { const [x, y] = P(330, k * (180 / 11)); g.append(el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 5, fill: '#FFB020' })); }
+  }
+  g.append(el('path', { d: arc(478), stroke: '#FFF3DC', 'stroke-opacity': 0.35, 'stroke-width': 2, 'stroke-dasharray': '2 9' }));
+  for (let d = 3; d < 180; d += 6) { const [x, y] = P(492, d); g.append(el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 3, fill: '#40BBDA' })); }
+  g.append(el('path', { d: 'M0 500H1000', stroke: '#FFB020', 'stroke-width': 3 }));
+  m.append(g);
+  // below the horizon, the mandala's reflection: seven spoons, one per katori, that fill as katoris are marked
+  const f = $('#fan'), h = el('g', { fill: 'none', 'stroke-linecap': 'round' });
+  h.append(el('path', { d: 'M318 0A182 182 0 0 0 682 0', stroke: '#FFF3DC', 'stroke-opacity': 0.35, 'stroke-width': 2, 'stroke-dasharray': '2 9' }));
+  SPICES.forEach((s, k) => {
+    const a = 165 - (k * 150) / (SPICES.length - 1);
+    const sp = el('g', { class: 'spoon', transform: `rotate(${(a - 90).toFixed(2)} 500 0)`, style: `--c:${s.color}` });
+    sp.append(el('path', { d: 'M500 34V100', stroke: '#FFB020', 'stroke-width': 8 }));
+    sp.append(el('ellipse', { cx: 500, cy: 142, rx: 26, ry: 40, fill: 'transparent', stroke: '#FFB020', 'stroke-width': 4 }));
+    h.append(sp); spoons.push(sp);
+  });
+  f.append(h);
+}
+
+/* ---------- the list: a checkbox for each katori ---------- */
+const tick = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const chips = $('#chips');
+SPICES.forEach((s, i) => {
+  const l = document.createElement('label'); l.className = 'chip';
+  l.innerHTML = `<input type="checkbox" value="${i}"><span><i style="--c:${s.color}" aria-hidden="true"></i><span><b>${s.name}</b><small>${words(s.level)}</small></span>${tick}</span>`;
+  const box = l.firstChild;
+  // open first, so the status line ends on what was marked
+  box.addEventListener('change', () => { if (box.checked && lid && !lid.isOpen) lid.open(); mark(i, box.checked); });
+  l.addEventListener('pointerenter', () => showTag(i));
+  box.addEventListener('focus', () => showTag(i));
+  chips.append(l);
+});
+const boxes = [...chips.querySelectorAll('input')];
+$('#spices').innerHTML = SPICES.map((s, i) => `<li${i === SPICES.length - 1 ? ' class="centre"' : ''}><span class="bowl" style="--c:${s.color}" aria-hidden="true"></span><h3>${s.name}<small>${s.en}</small></h3><p>${s.use}</p><p class="price">${rupees(s.price)} for 100 g</p></li>`).join('');
+
+/* ---------- the dabba in 3D ---------- */
+stage = await mountStage($('#box'), { view: [0, 1.35, 1], fov: 26, fit: 1.2, target: [0, 0.18, 0], sky: '#FFF3DC', ground: '#2A0F3D', swipe: 'x' });
+const T = stage.THREE;
+let pivot = null, lidMesh = null;
+if (stage.ok) {
+  const R = 1.0, H = 0.36;
+  // spun steel: rings along each lathe's profile become circles round the axis
+  const spun = canvasTexture(4, 512, (c, w, h) => {
+    for (let y = 0; y < h; y++) { const k = 236 + Math.round(Math.sin(y * 0.9) * 8 + Math.sin(y * 0.23) * 6); c.fillStyle = `rgb(${k},${k},${k + 3})`; c.fillRect(0, y, w, 1); }
+  });
+  const steel = new T.MeshStandardMaterial({ color: '#E8EAEE', map: spun, metalness: 1, roughness: 0.24, side: T.DoubleSide });
+  const dull = new T.MeshStandardMaterial({ color: '#CDD1D8', map: spun, metalness: 1, roughness: 0.38, side: T.DoubleSide });
+  const tin = new T.Mesh(lathe([[0, 0], [R - 0.05, 0], [R, 0.035], [R, H - 0.02], [R + 0.022, H], [R, H + 0.014], [R - 0.024, H - 0.004], [R - 0.024, 0.05], [0, 0.05]], 96), steel);
+  const shadow = blobShadow(1.35, { opacity: 0.45, color: '#12061C' });
+  stage.add(tin, shadow);
+  // a hinge at the back
+  const knuckle = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, 0.34, 20), steel);
+  knuckle.rotation.z = Math.PI / 2; knuckle.position.set(0, H + 0.01, -(R + 0.03)); stage.add(knuckle);
+
+  // a katori: outside, rolled rim, inside
+  const bowlGeo = lathe([[0, 0], [0.17, 0], [0.22, 0.03], [0.265, 0.13], [0.285, 0.225], [0.297, 0.245], [0.286, 0.256], [0.272, 0.24], [0.255, 0.14], [0.21, 0.052], [0, 0.046]], 48);
+  const inner = (y) => (y < 0.052 ? 0.21 : y < 0.14 ? 0.21 + ((y - 0.052) / 0.088) * 0.045 : 0.255 + Math.min(1, (y - 0.14) / 0.1) * 0.017);
+  const dome = new T.SphereGeometry(1, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+  const ringGeo = new T.TorusGeometry(0.3, 0.02, 10, 48);
+  const ringMat = new T.MeshStandardMaterial({ color: '#FFB020', emissive: '#FFB020', emissiveIntensity: 0.55, roughness: 0.4 });
+  const grains = (s) => canvasTexture(256, 256, (c, w) => {
+    c.fillStyle = s.color; c.fillRect(0, 0, w, w);
+    let seed = s.name.length * 7919 + s.price;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const n = s.kind === 'powder' ? 2600 : 1100;
+    for (let k = 0; k < n; k++) {
+      const x = rnd() * w, y = rnd() * w, light = rnd() < 0.5;
+      c.fillStyle = light ? 'rgba(255,240,210,.16)' : 'rgba(20,8,0,.24)';
+      if (s.kind === 'powder') { c.fillRect(x, y, 2, 2); continue; }
+      c.save(); c.translate(x, y); c.rotate(rnd() * Math.PI); c.beginPath();
+      if (s.kind === 'long') c.ellipse(0, 0, 6, 1.8, 0, 0, Math.PI * 2); else if (s.kind === 'round') c.arc(0, 0, 3, 0, Math.PI * 2); else c.rect(-2.6, -2, 5.2, 4);
+      c.fill(); c.restore();
+    }
+  });
+  SPICES.forEach((s, i) => {
+    const k = new T.Group(), centre = i === SPICES.length - 1;
+    const a = (i / (SPICES.length - 1)) * Math.PI * 2;
+    k.position.set(centre ? 0 : Math.sin(a) * 0.63, 0.05, centre ? 0 : Math.cos(a) * 0.63);
+    k.add(new T.Mesh(bowlGeo, dull));
+    const heap = new T.Mesh(dome, new T.MeshStandardMaterial({ map: grains(s), roughness: 0.95, flatShading: s.kind !== 'powder' }));
+    k.add(heap);
+    const ring = new T.Mesh(ringGeo, ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = 0.262; ring.visible = false; k.add(ring);
+    if (centre) { // the little spoon that lives in the middle katori
+      const spoon = new T.Group();
+      const bowl = new T.Mesh(new T.SphereGeometry(0.06, 20, 10), steel); bowl.scale.set(1, 0.28, 1.45);
+      const stem = new T.Mesh(new T.BoxGeometry(0.026, 0.012, 0.36), steel); stem.position.z = -0.24;
+      spoon.add(bowl, stem); spoon.position.set(0.04, 0.27, 0.06); spoon.rotation.set(-0.12, 0.7, 0); k.add(spoon);
+    }
+    stage.add(k); katoris.push(k); rings.push(ring);
+    const put = (v) => { const y = 0.052 + v * 0.19, r = inner(y) * 0.985; heap.position.y = y; heap.scale.set(r, 0.025 + Math.max(0, v - 0.75) * 0.3, r); };
+    fills.push(stage.spring({ value: s.level, stiffness: 110, damping: 15, onUpdate: put }));
+    put(s.level);
+  });
+
+  // the lid, hinged at the back: its pivot sits on the hinge, the lid reaches forward from there
+  pivot = new T.Group(); pivot.position.set(0, H + 0.012, -(R + 0.03));
+  lidMesh = new T.Group();
+  const cap = new T.Mesh(lathe([[0, 0.082], [0.4, 0.078], [0.76, 0.06], [0.98, 0.03], [1.045, 0.012], [1.052, -0.036], [1.034, -0.036], [1.032, 0.002], [0.95, 0.024], [0.5, 0.052], [0, 0.056]], 96), steel);
+  const tab = new T.Mesh(new T.BoxGeometry(0.2, 0.016, 0.09), steel); tab.position.set(0, 0.0, R + 0.07);
+  lidMesh.add(cap, tab); lidMesh.position.z = R + 0.03;
+  pivot.add(lidMesh); stage.add(pivot);
+}
+
+lid = hinge(stage, pivot, {
+  open: -1.82, grab: lidMesh ? [lidMesh] : null,
+  onMove: (q) => { openness = q; stage.fit(1.2 + 0.62 * q, [0, 0.18 + 0.8 * q, -0.55 * q]); },
+  onChange: (isOpen) => {
+    $('#open').textContent = isOpen ? 'Close the dabba' : 'Open the dabba';
+    $('#status').textContent = isOpen ? 'Open. Tap the katoris that are running low.' : 'Closed. Your marks are kept.';
+    if (!isOpen) hideTag();
+  },
+});
+
+/* the one label that follows a katori: the one under the pointer, or the last one tapped */
+function showTag(i) {
+  if (!stage?.ok || i < 0) return hideTag();
+  tag.innerHTML = `${SPICES[i].name} <small>${marked[i] ? 'marked for refill' : words(SPICES[i].level)}</small>`;
+  if (tagAt === i) return;
+  unpin?.(); tagAt = i;
+  unpin = stage.pin(tag, katoris[i], { offset: [0, 0.4, 0], when: () => openness > 0.85 });
+}
+function hideTag() { unpin?.(); unpin = null; tagAt = -1; tag.setAttribute('data-off', ''); }
+
+stage.pickable([lidMesh, ...katoris], (i) => {
+  if (i === 0) return lid.toggle();
+  const k = i - 1;
+  mark(k, !marked[k]); boxes[k].checked = marked[k]; showTag(k);
+}, { onHover: (i) => (i > 0 ? showTag(i - 1) : hideTag()) });
+$('#open').addEventListener('click', () => lid.toggle());
+motionToggle($('#motion'));
+
+/* ---------- marking, and the refill it adds up to ---------- */
+function mark(i, on) {
+  marked[i] = on;
+  fills[i]?.to(on ? 1 : SPICES[i].level);
+  if (rings[i]) rings[i].visible = on;
+  spoons[i].classList.toggle('on', on);
+  if (tagAt === i) showTag(i);
+  const { count, total, ship } = drawRefill();
+  const s = SPICES[i].name, sum = `${count} packet${count > 1 ? 's' : ''}, ${rupees(total)}${ship ? ' with delivery' : ', delivery free'}.`;
+  $('#status').textContent = on ? `${s} marked for refill. ${sum}` : count ? `${s} taken off. ${sum}` : `${s} taken off. Nothing marked.`;
+  stage?.wake();
+}
+function drawRefill() {
+  const list = SPICES.map((s, i) => ({ s, i })).filter(({ i }) => marked[i]);
+  const sub = list.reduce((t, { s }) => t + s.price, 0), ship = !list.length || sub >= FREE ? 0 : SHIP, total = sub + ship;
+  $('#r-empty').hidden = list.length > 0;
+  $('#r-totals').hidden = !list.length;
+  $('#r-lines').innerHTML = list.map(({ s, i }) => `<li><i style="--c:${s.color}" aria-hidden="true"></i><span>${s.name}, 100 g</span><span>${rupees(s.price)}</span><button type="button" data-i="${i}" aria-label="Take ${s.name} off the refill">Take off</button></li>`).join('');
+  $('#r-sub').textContent = rupees(sub);
+  $('#r-ship').textContent = ship ? rupees(ship) : 'Free';
+  $('#r-total').textContent = rupees(total);
+  $('#sum-line').textContent = list.length ? `${list.length} packet${list.length > 1 ? 's' : ''}, ${rupees(total)}${ship ? ` with ${rupees(ship)} delivery` : ', delivery free'}.` : 'Nothing marked yet.';
+  return { count: list.length, total, ship };
+}
+$('#r-lines').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const i = +b.dataset.i;
+  boxes[i].checked = false; mark(i, false);
+  (document.querySelector('#r-lines button') ?? $('#r-pin')).focus();
+});
+$('#r-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const pin = $('#r-pin'), phone = $('#r-phone'), err = $('#r-err'), done = $('#r-done');
+  const { count, total } = drawRefill();
+  if (!count) { err.hidden = true; done.hidden = false; done.innerHTML = '<strong>Nothing is marked yet.</strong><span>Mark a katori first: in the dabba, or in the list at the top.</span>'; done.focus(); return; }
+  const goodPin = /^[1-9][0-9]{5}$/.test(pin.value.trim());
+  const goodPhone = /^(\+?91[ -]?|0)?[6-9][0-9]{4}[ -]?[0-9]{5}$/.test(phone.value.trim());
+  pin.setAttribute('aria-invalid', String(!goodPin)); phone.setAttribute('aria-invalid', String(!goodPhone));
+  if (!goodPin || !goodPhone) {
+    err.textContent = [!goodPin && 'A pincode has six digits and does not start with 0.', !goodPhone && 'A mobile number has 10 digits and starts with 6, 7, 8 or 9.'].filter(Boolean).join(' ');
+    err.hidden = false; done.hidden = true; (goodPin ? phone : pin).focus(); return;
+  }
+  err.hidden = true; done.hidden = false;
+  done.innerHTML = `<strong>${count} packet${count > 1 ? 's' : ''} to ${pin.value.trim()}, ${rupees(total)}.</strong><span>A real Saat Katori would call ${phone.value.trim()} to confirm. This one is a demo, so nothing was sent.</span>`;
+  done.focus();
+});
+drawRefill();
+</script>
+</body>
+</html>

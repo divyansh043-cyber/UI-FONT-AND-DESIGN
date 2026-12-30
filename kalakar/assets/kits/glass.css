@@ -1,0 +1,36 @@
+/* GLASS: panes in front of something worth looking at. The pane stays mostly solid, so words never depend on what is behind
+   them. The style shows in the edge: a bright top line, a thick dark lower lip, and a streak of light that slides on hover. */
+:root {
+  --r: 14px; --font-head: 'Unbounded', system-ui; --font-body: 'Karla', system-ui; --head-wt: 400;
+  --solid: 80%;                                                              /* below 75% check contrast against the busiest backdrop */
+  --pane: color-mix(in srgb, var(--surface) var(--solid), transparent);
+  --shine: light-dark(#FFFFFF, color-mix(in oklab, var(--surface) 45%, white)); --lip: color-mix(in srgb, var(--ink) 34%, transparent);
+  --rim: color-mix(in oklab, var(--ink) 58%, var(--surface));
+}
+.k-table { background: var(--pane); box-shadow: inset 0 1.5px 0 var(--shine), inset 0 -3px 0 var(--lip); }
+.k-card, .k-btn--quiet, .k-badge, .pane { background: var(--pane); -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); box-shadow: inset 0 1.5px 0 var(--shine), inset 1.5px 0 0 color-mix(in srgb, var(--shine) 55%, transparent), inset 0 -3px 0 var(--lip), 0 14px 30px -18px color-mix(in srgb, var(--ink) 60%, transparent); }
+.k-btn { border-radius: 999px; overflow: hidden; box-shadow: inset 0 1.5px 0 color-mix(in srgb, white 60%, transparent), inset 0 -3px 0 color-mix(in srgb, black 28%, transparent); }
+.k-btn::after { content: ''; position: absolute; inset: -20% auto -20% -40%; width: 26%; background: linear-gradient(90deg, transparent, color-mix(in srgb, white 46%, transparent), transparent); transform: skewX(-20deg); transition: left .5s; pointer-events: none; }
+.k-btn:hover::after { left: 120%; } .k-btn:active { box-shadow: inset 0 3px 0 color-mix(in srgb, black 28%, transparent); }
+.k-btn--quiet { border: 1.5px solid var(--rim); } .k-btn--quiet:hover { background: var(--surface); } .k-btn--quiet:active { background: var(--surface); }
+.k-btn:disabled { box-shadow: none; border: 1.5px dashed var(--muted); } .k-btn:disabled::after { display: none; }
+.k-card { border-radius: 22px; }
+
+.k-field :is(input, select, textarea) { border: 1.5px solid var(--rim); border-bottom-width: 4px; background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-width: 1.5px 1.5px 4px; background: linear-gradient(112deg, transparent 62%, var(--error) 62.2% 62.7%, transparent 63% 74%, var(--error) 74.2% 74.6%, transparent 75%), var(--surface); } /* cracked */
+.k-check input { border-width: 1.5px; border-color: var(--rim); border-radius: 9px; }
+.k-badge { border: 0; border-radius: 999px; padding-inline: 10px 14px; } .k-badge::before { border-radius: 50%; width: 12px; height: 12px; border: 0; box-shadow: inset 2px 2px 0 color-mix(in srgb, white 70%, transparent), 0 0 0 1.5px var(--rim); background: var(--tone, var(--secondary)); }
+.k-table { border-radius: 16px; border-collapse: separate; border-spacing: 0; } .k-table thead :is(th, td):first-child { border-top-left-radius: 16px; } .k-table thead :is(th, td):last-child { border-top-right-radius: 16px; } .k-table tbody tr:last-child :is(th, td):first-child { border-bottom-left-radius: 16px; } .k-table tbody tr:last-child :is(th, td):last-child { border-bottom-right-radius: 16px; } .k-table tbody :is(th, td) { border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); } .k-table caption { margin-bottom: 4px; }
+
+/* Amounts are liquid in a tube, and the slider is a bubble in it. */
+.k-range { --r: 999px; --rail: 18px; --rail-edge: 1.5px solid var(--rim); --lift: 1.5px; --knob: 36px; --knob-edge: 1.5px solid var(--rim); --knob-fill: radial-gradient(circle at 34% 28%, var(--shine) 0 4px, transparent 5px), color-mix(in srgb, var(--secondary) 45%, var(--surface)); --knob-shade: inset 0 -4px 0 var(--lip); }
+.k-progress { border-radius: 999px; border: 1.5px solid var(--rim); height: 26px; overflow: hidden; background: color-mix(in srgb, var(--surface) 70%, transparent); } .k-progress::before { background: none; }
+.k-progress::after, .k-bars i { background: linear-gradient(color-mix(in srgb, white 45%, transparent) 0 22%, transparent 22% 80%, color-mix(in srgb, black 18%, transparent) 80%), var(--primary); } .k-progress::after { border-radius: 0 999px 999px 0; }
+.k-bars i { height: 24px; border-radius: 4px 999px 999px 4px; min-width: 14px; }
+.k-empty::before { width: 120px; aspect-ratio: 4 / 5; border-radius: 12px; background: linear-gradient(115deg, transparent 38%, var(--shine) 38% 46%, transparent 46% 52%, var(--shine) 52% 55%, transparent 55%), color-mix(in srgb, var(--primary) 26%, transparent); border: 3px solid var(--rim); }
+.k-divider { height: 6px; border-radius: 99px; background: linear-gradient(var(--shine) 0 2px, color-mix(in srgb, var(--secondary) 55%, transparent) 2px 4px, var(--lip) 4px); }
+.k-band { background: repeating-linear-gradient(100deg, color-mix(in srgb, var(--secondary) 60%, var(--surface)) 0 60px, color-mix(in srgb, var(--shine) 80%, var(--secondary)) 60px 66px, color-mix(in srgb, var(--primary) 46%, var(--surface)) 66px 126px, color-mix(in srgb, var(--shine) 80%, var(--primary)) 126px 132px); } /* ribbed glass */
+
+@media (prefers-reduced-transparency: reduce) { :root { --solid: 100%; } .k-card, .k-btn--quiet, .k-badge, .pane { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { .k-btn::after { display: none; } }
+@media (forced-colors: active) { .pane { border: 2px solid; } }

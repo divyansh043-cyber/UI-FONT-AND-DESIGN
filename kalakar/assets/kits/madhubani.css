@@ -1,0 +1,49 @@
+/* MADHUBANI: two lines with a gap, and no space left unfilled. The filling stays in the frame, so words
+   always sit on plain paper. */
+:root {
+  --r: 0px; --font-head: 'Rozha One', serif; --font-body: 'Hind', system-ui;
+  --hatch: repeating-linear-gradient(115deg, var(--ink) 0 1.5px, transparent 1.5px 6px);
+  --petals: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='20'><path fill-rule='evenodd' d='M0 20C0 8 6 2 14 1c8 1 14 7 14 19h-2.5C25 11 20 6 14 5 8 6 3 11 2.5 20ZM7 20c0-6 3-9 7-11 4 2 7 5 7 11h-2c0-5-2-7-5-8-3 1-5 3-5 8Z'/></svg>");
+  --lotus: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'><g fill='none' stroke='black' stroke-width='2.4'><path d='M60 90C40 62 42 28 60 6c18 22 20 56 0 84ZM60 82C47 60 48 36 60 18c12 18 13 42 0 64Z'/><path d='M55 32h10M52 40h16M51 48h18M51 56h18M53 64h14M56 72h8'/><path d='M52 90C28 78 16 50 22 24c14 8 20 18 23 28M47 82C32 70 26 52 28 36M68 90c24-12 36-40 30-66-14 8-20 18-23 28M73 82c15-12 21-30 19-46M46 94C26 94 8 80 2 58c10-2 18 0 24 6M40 89C26 86 14 78 9 64M74 94c20 0 38-14 44-36-10-2-18 0-24 6M80 89c14-3 26-11 31-25'/><path d='M29 46l13 10M31 55l13 10M35 65l12 9M91 46L78 56M89 55L76 65M85 65l-12 9M15 70l13 2M22 79l13 1M105 70l-13 2M98 79l-13 1'/></g></svg>");
+}
+/* Hatched ends, plain middle for the words. */
+.k-btn { padding-inline: 38px; border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px;
+  background: linear-gradient(var(--ink) 0 0) 18px 0 / 1.5px 100% no-repeat, linear-gradient(var(--ink) 0 0) calc(100% - 18px) 0 / 1.5px 100% no-repeat,
+    var(--hatch) 0 0 / 18px 100% no-repeat, var(--hatch) 100% 0 / 18px 100% no-repeat, linear-gradient(var(--fill, var(--primary)) 0 0); }
+.k-btn:hover { --fill: var(--primary-hover); } .k-btn:active { --fill: var(--primary-press); outline-offset: 0; }
+.k-btn--quiet { --fill: transparent; } .k-btn--quiet:hover { --fill: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { --fill: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { --fill: var(--line); border-color: var(--muted); outline-color: var(--muted); }
+.k-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
+
+/* A filled border between two double lines, with bare paper inside. */
+.k-card { padding: calc(var(--u) * 5 + 4px); border: 2px solid var(--ink); }
+.k-card::before { content: ''; position: absolute; inset: 3px; padding: 15px; pointer-events: none; border: 1px solid var(--ink);
+  background: var(--hatch), linear-gradient(var(--secondary) 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.k-card:nth-of-type(even)::before { background: var(--hatch), linear-gradient(var(--accent) 0 0); }
+.k-card::after { content: ''; position: absolute; inset: 19px; pointer-events: none; border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -6px; }
+
+.k-field :is(input, select, textarea) { outline: 1px solid var(--ink); outline-offset: 2px; }
+.k-field :is(input, select, textarea):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { padding-left: 28px; background: repeating-linear-gradient(115deg, var(--error) 0 1.5px, transparent 1.5px 5px) 0 0 / 16px 100% no-repeat, var(--surface); }
+.k-check input { outline: 1px solid var(--ink); outline-offset: 2px; margin: 3px; }
+.k-badge { border-width: 1.5px; outline: 1px solid var(--ink); outline-offset: 2px; margin: 3px; }
+.k-badge::before { width: 13px; height: 13px; background: repeating-linear-gradient(115deg, var(--ink) 0 1px, transparent 1px 3.5px), linear-gradient(var(--tone, var(--secondary)) 0 0); }
+
+.k-table { border: 6px double var(--ink); }
+.k-table caption { padding-bottom: 14px; }
+.k-table thead th { padding-bottom: 22px; border-bottom: 2px solid var(--ink); background: var(--hatch) 0 100% / 100% 9px no-repeat, linear-gradient(var(--ink) 0 0) 0 calc(100% - 9px) / 100% 1px no-repeat; }
+.k-table tbody tr { border-top: 4px double var(--ink); }
+.k-table tbody tr:first-child { border-top: 0; }
+
+.k-progress { border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 2px; }
+.k-progress::before { background: var(--surface); }
+.k-progress::after { box-sizing: border-box; background: var(--hatch), linear-gradient(var(--primary) 0 0); border-right: 2px solid var(--ink); }
+.k-bars i { height: 24px; border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--ink); background: var(--hatch), linear-gradient(var(--primary) 0 0); min-width: 10px; }
+.k-empty::before { width: 190px; aspect-ratio: 120 / 100; background: var(--primary); mask: var(--lotus) center / contain no-repeat; }
+.k-divider { height: 26px; border-block: 1px solid var(--ink);
+  background: linear-gradient(var(--ink) 0 0) 0 3px / 100% 2px no-repeat, linear-gradient(var(--ink) 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat, var(--hatch) 0 5px / 100% calc(100% - 10px) no-repeat,
+    repeating-linear-gradient(90deg, var(--primary) 0 34px, var(--ink) 34px 36px, var(--secondary) 36px 70px, var(--ink) 70px 72px, var(--accent) 72px 106px, var(--ink) 106px 108px) 0 5px / 100% calc(100% - 10px) no-repeat; }
+.k-band { position: relative; min-height: 80px; background: var(--secondary); border-block: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; }
+.k-band::before { content: ''; position: absolute; inset: 0; background: var(--ink); mask: var(--petals) 0 0 / 28px 20px round; }

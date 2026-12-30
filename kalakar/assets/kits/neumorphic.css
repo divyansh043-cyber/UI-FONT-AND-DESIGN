@@ -1,0 +1,39 @@
+/* NEUMORPHISM: one material, shaped by light. Every shadow comes from the same lamp, so move --lx and --ly (-1 to 1) and the
+   whole page turns with it. The usual fault of this style is that nobody can see the controls, so here each control also
+   has a thin rim with real contrast, and every state changes a mark as well as a shadow. */
+:root {
+  --r: 18px; --font-head: 'Lexend', system-ui; --font-body: 'Lexend', system-ui; --head-wt: 300;
+  --lx: .7; --ly: .7;                                                        /* where the shadow falls: lamp at top left */
+  --glow: light-dark(color-mix(in oklab, var(--bg) 25%, white), color-mix(in oklab, var(--bg) 86%, white));
+  --dusk: light-dark(color-mix(in oklab, var(--bg) 76%, var(--ink)), color-mix(in oklab, var(--bg) 48%, black));
+  --rim: color-mix(in oklab, var(--ink) 56%, var(--bg));                      /* 3:1 against the ground */
+  --x: calc(var(--lx) * var(--d)); --y: calc(var(--ly) * var(--d)); --nx: calc(var(--lx) * var(--d) * -1); --ny: calc(var(--ly) * var(--d) * -1);
+}
+/* --d is how far a thing stands out. Set it on each thing. */
+.k-btn, .k-card, .k-badge, .k-band, .raised { --d: 7px; box-shadow: calc(var(--lx) * var(--d)) calc(var(--ly) * var(--d)) calc(var(--d) * 2) var(--dusk), calc(var(--lx) * var(--d) * -1) calc(var(--ly) * var(--d) * -1) calc(var(--d) * 2) var(--glow); }
+.k-field :is(input, select, textarea), .k-check input, .k-progress, .pressed { --d: 4px; box-shadow: inset calc(var(--lx) * var(--d)) calc(var(--ly) * var(--d)) calc(var(--d) * 2) var(--dusk), inset calc(var(--lx) * var(--d) * -1) calc(var(--ly) * var(--d) * -1) calc(var(--d) * 2) var(--glow); }
+
+.k-btn { padding-inline: 28px; border-radius: 999px; font-weight: 500; transition: background-color .2s, box-shadow .2s; }
+.k-btn--quiet { background: var(--bg); border: 1.5px solid var(--rim); } .k-btn--quiet:hover { background: var(--surface); } .k-btn--quiet:active { background: var(--surface); }
+.k-btn:active, .k-btn[aria-pressed="true"] { box-shadow: inset calc(var(--lx) * 5px) calc(var(--ly) * 5px) 10px var(--dusk), inset calc(var(--lx) * -5px) calc(var(--ly) * -5px) 10px var(--glow); }
+.k-btn:not(.k-btn--quiet):active { box-shadow: inset calc(var(--lx) * 5px) calc(var(--ly) * 5px) 10px color-mix(in oklab, var(--primary) 60%, black); }
+.k-btn[aria-pressed="true"]::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); } /* a small lamp, so pressed is never only a shadow */
+.k-btn:disabled { box-shadow: none; background: none; border: 1.5px dashed var(--muted); }
+.k-card { --d: 10px; background: var(--bg); padding: calc(var(--u) * 4); border-radius: 28px; } .k-card h3 { font-size: 1.5rem; }
+
+.k-field { font-weight: 500; } .k-field :is(input, select, textarea) { background: var(--bg); border: 1.5px solid var(--rim); border-radius: 16px; padding-inline: 18px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-width: 2.5px; border-radius: 16px 16px 16px 2px; } /* one corner goes sharp */
+.k-check input { width: 52px; height: 30px; border: 1.5px solid var(--rim); border-radius: 999px; background: var(--bg); } /* a tick box is a switch here */
+.k-check input[type="checkbox"]::after { content: ''; position: absolute; inset: 3px auto 3px 3px; width: 21px; border-radius: 50%; background: var(--rim); mask: none; transition: transform .2s, background-color .2s; }
+.k-check input[type="checkbox"]:checked { background: var(--bg); } .k-check input[type="checkbox"]:checked::after { inset: 3px auto 3px 3px; background: var(--primary); transform: translateX(22px); }
+.k-check input[type="radio"] { width: 30px; } .k-check input[type="radio"]:checked { background: var(--bg); } .k-check input[type="radio"]:checked::after { background: var(--primary); inset: 22%; }
+.k-badge { --d: 3px; border: 0; border-radius: 999px; padding: 4px 14px 4px 10px; background: var(--bg); font-weight: 500; } .k-badge::before { border-radius: 50%; border: 0; box-shadow: 0 0 0 3px color-mix(in oklab, var(--tone, var(--secondary)) 35%, var(--bg)); }
+
+.k-range { --rail: 14px; --rail-edge: 1.5px solid var(--rim); --rail-fill: var(--bg); --lift: 1.5px; --knob: 34px; --knob-edge: 1.5px solid var(--rim); --knob-fill: radial-gradient(circle, var(--primary) 5px, transparent 6px), var(--bg); --knob-shade: calc(var(--lx) * 4px) calc(var(--ly) * 4px) 9px var(--dusk); }
+
+.k-table thead th { font-weight: 500; color: var(--muted); } .k-table tbody th { font-weight: 500; }
+.k-progress { height: 22px; border-radius: 999px; padding: 4px; } .k-progress::before { background: none; } .k-progress::after { inset: 5px auto 5px 5px; width: max(12px, calc(var(--v) * (100% - 10px))); border-radius: 999px; background: linear-gradient(90deg, var(--secondary), var(--primary)); }
+.k-bars th { font-weight: 400; } .k-bars td { font-weight: 500; } .k-bars i { height: 16px; border-radius: 999px; min-width: 16px; }
+.k-empty::before { width: 120px; border-radius: 50%; background: var(--bg); border: 1.5px dashed var(--rim); }
+.k-divider { height: 8px; border-radius: 999px; background: none; box-shadow: inset calc(var(--lx) * 2px) calc(var(--ly) * 2px) 4px var(--dusk), inset calc(var(--lx) * -2px) calc(var(--ly) * -2px) 4px var(--glow); }
+.k-band { min-height: 84px; border-radius: 24px; background: repeating-radial-gradient(circle at 12% 50%, var(--glow) 0 1px, transparent 2px 13px, var(--dusk) 14px 15px, transparent 16px 26px), var(--bg); } /* ripples */

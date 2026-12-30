@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gola: adding is pushing things together</title>
+<meta name="description" content="A concept for first sums with balls of clay. Push two piles together on the page and they count themselves.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23CF3219'/><circle cx='23' cy='28' r='5' fill='%230F352C'/><circle cx='41' cy='28' r='5' fill='%230F352C'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;800&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band, .k-range { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation-play-state: paused !important; } /* set by motionToggle() in motion.js */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll, .k-range):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Slider: <input type="range" class="k-range" style="--v:.4" aria-label="…">. Set --v (0 to 1) on every input event, and show the value in words. */
+.k-range { --knob: 32px; --rail: 10px; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.k-range::-webkit-slider-runnable-track { height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-moz-range-track { box-sizing: border-box; height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((var(--rail) - var(--knob)) / 2 - var(--lift, 2px)); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+/* CLAY: fat rounded lumps, lit from above, that give when you press them. Width and height trade places, so nothing ever
+   loses volume. Shadows are tinted with the thing's own colour, never grey. */
+:root {
+  --r: 22px; --font-head: 'Fredoka', system-ui; --font-body: 'Nunito', system-ui; --head-wt: 600;
+  --under: 0 10px 18px -8px color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.k-btn { --c: var(--primary); min-height: 54px; padding: 10px 28px 14px; border-radius: 26px; font-weight: 800; box-shadow: inset 0 -7px 0 color-mix(in oklab, var(--c) 78%, black), inset 0 4px 3px color-mix(in oklab, var(--c) 70%, white), var(--under); transition: transform .18s cubic-bezier(.3, 2.2, .5, 1), background-color .15s; }
+.k-btn:hover { transform: scale(1.03, .97); } .k-btn:active { transform: scale(1.08, .86); transition-duration: .06s; }
+.k-btn--quiet { --c: var(--surface); background: var(--surface); box-shadow: inset 0 -6px 0 color-mix(in oklab, var(--surface) 84%, var(--ink)), inset 0 4px 3px white, var(--under); } .k-btn--quiet:hover, .k-btn--quiet:active { background: color-mix(in oklab, var(--surface) 94%, var(--ink)); }
+.k-btn:disabled { box-shadow: inset 0 4px 6px color-mix(in srgb, var(--ink) 22%, transparent); transform: none; }
+.k-card { --c: var(--surface); border-radius: 34px; padding: 30px 30px 36px; box-shadow: inset 0 -9px 0 color-mix(in oklab, var(--surface) 86%, var(--ink)), inset 0 6px 4px white, var(--under); }
+
+/* Fields are thumb dents. A wrong one gets a second dent. */
+.k-field :is(input, select, textarea) { border: 2px solid color-mix(in oklab, var(--ink) 56%, var(--surface)); border-radius: 20px; padding-inline: 18px; box-shadow: inset 0 5px 6px color-mix(in srgb, var(--ink) 20%, transparent); min-height: 52px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-radius: 20px 20px 20px 46px / 20px 20px 20px 34px; }
+.k-check input { width: 34px; height: 34px; border-radius: 12px; border-color: color-mix(in oklab, var(--ink) 56%, var(--surface)); box-shadow: inset 0 4px 4px color-mix(in srgb, var(--ink) 22%, transparent); } .k-check input:checked { box-shadow: inset 0 -5px 0 color-mix(in oklab, var(--primary) 76%, black); border-color: transparent; }
+.k-badge { border: 0; border-radius: 999px; padding: 4px 14px 6px 8px; --c: var(--surface); background: var(--surface); box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--surface) 82%, var(--ink)); font-weight: 800; } .k-badge::before { width: 16px; height: 16px; border: 0; border-radius: 50%; box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--tone, var(--secondary)) 72%, var(--ink)); }
+
+.k-table { background: var(--surface); border-radius: 26px; border-collapse: separate; border-spacing: 0; box-shadow: inset 0 -8px 0 color-mix(in oklab, var(--surface) 86%, var(--ink)); } .k-table :is(th, td) { padding: 14px 20px; } .k-table tbody tr:nth-child(odd) { background: color-mix(in oklab, var(--secondary) 13%, var(--surface)); } .k-table tbody tr:last-child :is(th, td) { padding-bottom: 22px; } .k-table thead :is(th, td):first-child { border-top-left-radius: 26px; } .k-table thead :is(th, td):last-child { border-top-right-radius: 26px; } .k-table tbody tr:last-child :is(th, td):first-child { border-bottom-left-radius: 26px; } .k-table tbody tr:last-child :is(th, td):last-child { border-bottom-right-radius: 26px; }
+
+/* Amounts are sausages of clay, and the slider is a ball on one. */
+.k-range { --r: 999px; --rail: 20px; --rail-edge: 0 solid; --rail-fill: color-mix(in oklab, var(--ink) 16%, var(--surface)); --rail-shade: inset 0 4px 4px color-mix(in srgb, var(--ink) 22%, transparent); --lift: 0px; --knob: 42px; --knob-edge: 0 solid; --knob-fill: var(--accent); --knob-shade: inset 0 -8px 0 color-mix(in oklab, var(--accent) 74%, var(--ink)), inset 0 4px 3px color-mix(in oklab, var(--accent) 50%, white), 0 5px 8px -3px color-mix(in srgb, var(--ink) 45%, transparent); }
+.k-progress { height: 30px; border-radius: 999px; box-shadow: inset 0 5px 5px color-mix(in srgb, var(--ink) 24%, transparent); background: color-mix(in oklab, var(--ink) 12%, var(--surface)); } .k-progress::before { background: none; }
+.k-progress::after, .k-bars i { --c: var(--primary); border-radius: 999px; box-shadow: inset 0 -7px 0 color-mix(in oklab, var(--c) 74%, var(--ink)), inset 0 5px 4px color-mix(in oklab, var(--c) 55%, white); } .k-progress::after { min-width: 30px; }
+.k-bars i { height: 28px; min-width: 28px; }
+.k-empty::before { --c: var(--secondary); width: 130px; aspect-ratio: 1.15; border-radius: 54% 46% 48% 52% / 58% 56% 44% 42%; background: radial-gradient(circle at 36% 44%, var(--ink) 6px, transparent 7px), radial-gradient(circle at 62% 44%, var(--ink) 6px, transparent 7px), var(--secondary); box-shadow: inset 0 -14px 0 color-mix(in oklab, var(--secondary) 78%, var(--ink)), inset 0 8px 8px color-mix(in oklab, var(--secondary) 55%, white), var(--under); } /* a lump that looks back at you */
+.k-divider { height: 18px; border-radius: 999px; background: radial-gradient(circle at 12px 9px, color-mix(in oklab, var(--accent) 60%, white) 2px, var(--accent) 3px 8px, transparent 9px) 0 0 / 30px 18px round; }
+.k-band { border-radius: 30px; background: radial-gradient(circle at 34px 34px, color-mix(in oklab, var(--primary) 60%, white) 5px, var(--primary) 8px 22px, transparent 23px) 0 0 / 180px 80px, radial-gradient(circle at 94px 44px, color-mix(in oklab, var(--accent) 60%, white) 5px, var(--accent) 8px 26px, transparent 27px) 0 0 / 180px 80px, radial-gradient(circle at 152px 32px, color-mix(in oklab, var(--secondary) 60%, white) 5px, var(--secondary) 8px 20px, transparent 21px) 0 0 / 180px 80px, var(--surface); }
+
+/* ---------- Gola ---------- */
+:root {
+  color-scheme: light;
+  --bg: #CDEEDB; --surface: #FFFFFF; --ink: #0F352C; --primary: #CF3219; --on-primary: #FFFFFF; --secondary: #2F6FDE; --accent: #FFB800;
+  --muted: color-mix(in oklab, var(--ink) 84%, var(--bg));
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1.2rem/1.5 var(--font-body); overflow-x: clip; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; } p { text-wrap: pretty; }
+h1 { font-size: clamp(2.5rem, 1.3rem + 4.2vw, 4.9rem); line-height: 1; letter-spacing: -.01em; }
+h2 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); line-height: 1.06; }
+a { color: inherit; text-underline-offset: 5px; } a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 9; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 16px; } .skip:focus { top: 12px; }
+.wrap { width: min(1240px, 100% - clamp(28px, 6vw, 96px)); margin-inline: auto; }
+[data-motion="paused"] * { animation-play-state: paused !important; }
+
+.top { display: flex; align-items: center; gap: 8px 22px; padding-block: 14px 6px; }
+.name { font: 600 1.9rem/1 var(--font-head); text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 48px; margin-right: auto; }
+.top nav a { display: inline-grid; place-items: center; min-height: 44px; min-width: 44px; font-weight: 800; text-decoration: none; margin-left: 18px; } .top nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+
+/* ---------- a ball of clay ---------- */
+.ball { --c: var(--secondary); border-radius: 50%; background: var(--c); box-shadow: inset 0 calc(var(--r) * -.2) 0 color-mix(in oklab, var(--c) 76%, var(--ink)), inset 0 calc(var(--r) * .16) calc(var(--r) * .12) color-mix(in oklab, var(--c) 58%, white); width: calc(var(--r) * 2); height: calc(var(--r) * 2); position: relative; display: grid; place-items: center; }
+.ball.b { --c: var(--accent); } .ball.red { --c: var(--primary); }
+.eyes { position: absolute; left: 29%; right: 29%; top: 36%; height: 15%; background: radial-gradient(circle at 18% 50%, var(--ink) 0 calc(var(--r) * .145), transparent calc(var(--r) * .16)), radial-gradient(circle at 82% 50%, var(--ink) 0 calc(var(--r) * .145), transparent calc(var(--r) * .16)); animation: blink 5.6s infinite; animation-delay: var(--wait, 0s); transform-origin: 50% 50%; overflow: visible; min-height: calc(var(--r) * .32); }
+.ball:not(.b) .eyes { filter: brightness(0) invert(1); }
+@keyframes blink { 0%, 95.5%, 100% { scale: 1 1; } 97.5% { scale: 1 .08; } }
+.ball b { font: 600 calc(var(--r) * .98)/1 var(--font-head); color: #fff; padding-bottom: calc(var(--r) * .12); scale: 0; transition: scale .22s cubic-bezier(.3, 2.1, .5, 1); } .ball.b b { color: var(--ink); } .counted b { scale: 1; } .counted .eyes { opacity: 0; animation: none; }
+
+/* ---------- the tray and the sum ---------- */
+.hero, .ten { user-select: none; -webkit-user-select: none; } /* a missed grab should not select the page */
+.hero { display: grid; gap: 22px; padding-block: 12px 40px; }
+.say1 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 10px clamp(24px, 5vw, 72px); align-items: end; } .say1 p { padding-bottom: 8px; }
+.tray { --r: 38px; position: relative; height: clamp(264px, 39vh, 360px); border-radius: 60px; background: color-mix(in oklab, var(--ink) 80%, #2FA37C); box-shadow: inset 0 18px 16px -4px color-mix(in srgb, black 48%, transparent), 0 8px 0 color-mix(in oklab, var(--bg) 40%, white); touch-action: pan-y; overflow: hidden; }
+.goo { position: absolute; inset: 0; filter: url(#goo); } .tray .ball { position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); cursor: grab; touch-action: none; will-change: transform; } .tray .ball:active { cursor: grabbing; }
+.tray .off { position: absolute; right: 2.5%; top: 9%; bottom: 9%; width: 30%; border: 4px dashed color-mix(in oklab, var(--bg) 80%, var(--ink)); color: var(--surface); border-radius: 44px; display: grid; align-items: end; justify-items: center; padding-bottom: 12px; font-weight: 800; font-size: 1.1rem; } .tray:not(.minus) .off { display: none; }
+.sum { display: grid; grid-template-columns: auto auto auto auto auto 1fr; gap: 12px clamp(8px, 1.6vw, 22px); align-items: center; }
+.num { display: grid; grid-template-columns: 50px auto 50px; align-items: center; gap: 8px; }
+.tile { --c: var(--secondary); min-width: 92px; height: 92px; padding: 0 14px 8px; border-radius: 30px; display: grid; place-items: center; background: var(--c); color: #fff; font: 600 3.7rem/1 var(--font-head); box-shadow: inset 0 -9px 0 color-mix(in oklab, var(--c) 76%, var(--ink)), inset 0 6px 5px color-mix(in oklab, var(--c) 58%, white), var(--under); } .tile.b { --c: var(--accent); color: var(--ink); } .tile.c { --c: var(--surface); color: var(--ink); min-width: 112px; } .tile.c { box-shadow: inset 0 -9px 0 color-mix(in oklab, var(--surface) 80%, var(--ink)), var(--under); }
+.step { width: 50px; height: 50px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); font: 600 1.7rem/1 var(--font-head); padding: 0 0 6px; cursor: pointer; box-shadow: inset 0 -6px 0 color-mix(in oklab, var(--surface) 82%, var(--ink)); transition: transform .18s cubic-bezier(.3, 2.2, .5, 1); touch-action: manipulation; } .step:hover { transform: scale(1.06, .95); } .step:active { transform: scale(1.14, .8); } .step:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; } .step:disabled { background: none; box-shadow: none; color: var(--muted); cursor: not-allowed; }
+.sign { font: 600 3.4rem/1 var(--font-head); padding-bottom: 8px; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; } #push { min-width: 214px; font-size: 1.15rem; min-height: 64px; border-radius: 32px; }
+.extras { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } .extras p { font-weight: 800; margin-right: auto; min-height: 1.5em; }
+
+/* ---------- ten is a full tray ---------- */
+.ten { --r: 40px; background: var(--accent); border-radius: 64px; padding: clamp(30px, 5vw, 68px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 34px clamp(28px, 5vw, 76px); align-items: center; box-shadow: inset 0 -16px 0 color-mix(in oklab, var(--accent) 82%, var(--ink)), inset 0 10px 8px color-mix(in oklab, var(--accent) 55%, white); margin-top: 60px; }
+.ten > div { display: grid; gap: 18px; }
+.keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-width: 420px; } .keys button { width: auto; height: 64px; border-radius: 24px; font-size: 1.9rem; }
+.holes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; background: var(--surface); border-radius: 50px; padding: 24px 22px 34px; box-shadow: inset 0 -12px 0 color-mix(in oklab, var(--surface) 84%, var(--ink)); } .holes li { list-style: none; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: color-mix(in oklab, var(--ink) 16%, var(--surface)); box-shadow: inset 0 8px 8px color-mix(in srgb, var(--ink) 34%, transparent); } .holes { margin: 0; } .holes .ball { width: 100%; height: 100%; }
+.over { display: flex; flex-wrap: wrap; gap: 8px; min-height: 64px; --r: 28px; } .verdict { font-weight: 800; font-size: 1.3rem; min-height: 3em; }
+
+/* ---------- the same game without a screen ---------- */
+.dough { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 34px clamp(28px, 6vw, 90px); align-items: center; padding-block: 96px; } .dough > div { display: grid; gap: 18px; }
+.dough ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; } .dough ol li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: center; } .dough ol li::before { content: counter(s); width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font: 600 1.4rem/1 var(--font-head); padding-bottom: 4px; box-shadow: inset 0 -6px 0 color-mix(in oklab, var(--primary) 74%, var(--ink)); }
+.dough .k-bars i { height: 40px; width: calc(var(--v) * (100% - 7ch)); } .dough .k-bars :is(th, td) { font-weight: 800; padding-block: 8px; } .dough .k-bars tr:nth-child(2) i { --c: var(--accent); background: var(--accent); } .dough .k-bars tr:nth-child(3) i { --c: var(--secondary); background: var(--secondary); }
+
+.grown { background: var(--secondary); color: #fff; border-radius: 64px 64px 0 0; padding-block: clamp(44px, 6vw, 84px) 60px; box-shadow: inset 0 10px 8px color-mix(in oklab, var(--secondary) 58%, white); } .grown > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 30px clamp(28px, 5vw, 80px); align-items: start; } .grown h2 + p { margin-top: 16px; }
+form { display: grid; gap: 18px; } form .k-btn { justify-self: start; } .reply { font-weight: 800; } .reply:empty { display: none; }
+footer { background: var(--ink); color: #fff; padding-block: 26px 34px; font-size: 1.05rem; } footer p { max-width: 82ch; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 1080px) { .sum { grid-template-columns: auto auto auto auto auto; justify-content: center; } .go { grid-column: 1 / -1; justify-content: center; } }
+@media (max-width: 800px) {
+  body { font-size: 1.1rem; } .top nav { display: none; } .say1, .ten, .dough, .grown > div { grid-template-columns: minmax(0, 1fr); } .hero { gap: 14px; padding-top: 4px; } .say1 p { padding: 0; }
+  .tray { --r: 27px; height: 238px; border-radius: 40px; } .tray .off { border-radius: 30px; font-size: 1rem; right: 2%; width: 32%; } .sum { gap: 10px 6px; justify-content: space-between; } .num { grid-template-columns: 44px 44px; gap: 6px; justify-items: center; } .num .tile { grid-column: 1 / -1; grid-row: 1; } .step { width: 44px; height: 44px; } .tile { min-width: 84px; height: 70px; font-size: 2.8rem; border-radius: 24px; padding-inline: 8px; } .tile.c { min-width: 76px; } .sign { font-size: 2.3rem; padding-bottom: 50px; } .sum > .tile.c { margin-bottom: 50px; } #push { width: 100%; } .go { order: 9; }
+  .ten { border-radius: 40px; --r: 27px; } .holes { padding: 18px 14px 28px; gap: 8px; border-radius: 34px; } .keys { gap: 8px; } .keys button { height: 56px; border-radius: 20px; } .dough { padding-block: 64px; } .grown { border-radius: 40px 40px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .eyes { animation: none; } .ball b, .step { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#push">Skip to the sum</a>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="goo" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="over"/></filter></svg>
+<header class="top wrap">
+  <a class="name" href="#top"><span class="ball red" style="--r: 20px" aria-hidden="true"><span class="eyes"></span></span>gola</a>
+  <nav aria-label="Page"><a href="#ten">Make ten</a><a href="#dough">No screen needed</a><a href="#grown">For grown-ups</a></nav>
+  <button class="k-btn k-btn--quiet" id="motion" type="button">Pause motion</button>
+</header>
+<main id="top">
+  <section class="hero wrap">
+    <div class="say1"><h1>Adding is pushing things together</h1><p>Grab a pile and push it into the other one. No scores, no timers, no hurry.</p></div>
+    <div class="tray" id="tray" aria-hidden="true"><div class="off">taken away</div><div class="goo"></div></div>
+    <div class="sum" role="group" aria-label="The sum">
+      <div class="num"><button class="step" type="button" data-n="a" data-by="-1" aria-label="One fewer in the first pile">−</button><span class="tile" id="na">3</span><button class="step" type="button" data-n="a" data-by="1" aria-label="One more in the first pile">+</button></div>
+      <span class="sign" id="op">+</span>
+      <div class="num"><button class="step" type="button" data-n="b" data-by="-1" aria-label="One fewer in the second pile">−</button><span class="tile b" id="nb">2</span><button class="step" type="button" data-n="b" data-by="1" aria-label="One more in the second pile">+</button></div>
+      <span class="sign">=</span><span class="tile c" id="nc">?</span>
+      <div class="go"><button class="k-btn" id="push" type="button">Push together</button></div>
+    </div>
+    <div class="extras"><p id="live" role="status"></p><button class="k-btn k-btn--quiet" id="mode" type="button">Try taking away</button><button class="k-btn k-btn--quiet" id="sound" type="button" aria-pressed="false">Sound is off</button></div>
+  </section>
+
+  <section class="ten wrap" id="ten">
+    <div><h2>How many more to fill the tray?</h2><p>Ten is a full tray. Press a number and that many drop in.</p>
+      <div class="keys" id="keys" role="group" aria-label="How many more"></div>
+      <p class="verdict" id="verdict" role="status"></p><button class="k-btn" id="again" type="button" style="justify-self: start">Another tray</button></div>
+    <div><ul class="holes" id="holes" aria-label="Tray with ten holes"></ul><div class="over" id="over" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="dough wrap" id="dough">
+    <div><h2>It works better with real dough</h2><p>Make ten balls, put the phone away, and play the same two games on a plate.</p>
+      <ol><li>Mix the flour and the salt. Add the water a little at a time.</li><li>Knead for five minutes, until it stops sticking to your hands.</li><li>Roll ten balls the size of a small lemon.</li></ol>
+      <p>It’s much too salty to eat, so keep it away from small mouths and from pets.</p></div>
+    <table class="k-bars"><caption>Cups of each</caption><tbody><tr><th scope="row">Flour</th><td><i style="--v: 1"></i>2</td></tr><tr><th scope="row">Salt</th><td><i style="--v: .5"></i>1</td></tr><tr><th scope="row">Water</th><td><i style="--v: .5"></i>1, or less</td></tr></tbody></table>
+  </section>
+</main>
+<section class="grown" id="grown"><div class="wrap">
+  <div><h2>For the <span style="white-space: nowrap">grown-up</span> in the room</h2><p>Gola never asks a child for a name, a photo or an account. Leave your own email and we’ll write once, when it’s ready.</p></div>
+  <form class="k-card" id="ask" novalidate>
+    <label class="k-field">Your email <input type="email" name="email" autocomplete="email" placeholder="you@example.in"></label>
+    <label class="k-field">How old is the child? <select name="age"><option>4</option><option>5</option><option>6</option><option>7</option><option>It’s for a class</option></select></label>
+    <button class="k-btn">Write to me when it’s ready</button><p class="reply" role="status"></p>
+  </form></div></section>
+<footer><div class="wrap"><p><strong>Gola is a concept, not a real product.</strong> Nothing you type leaves this page. The sounds are made in your browser. Gola is Hindi for a ball.</p></div></footer>
+
+<script type="module">
+// Motion parts with no dependencies. Each one answers something a person did, or runs a quiet loop that can be paused.
+// Three rules are built in: loops stop when hidden, paused or reduced; springs jump straight to the end for people who
+// asked for reduced motion; and every gesture returns a handle, so a button or a key can do the same thing.
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => still.matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- loops and the pause button ---------- */
+
+let paused = false;
+const loops = new Set();
+const sync = () => loops.forEach((l) => l());
+
+/** Runs fn(seconds since last frame, total seconds) while el is on screen and motion is allowed. Returns a stop function. */
+function loop(el, fn) {
+  let raf = 0, last = 0, total = 0, seen = true;
+  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; total += dt; fn(dt, total); };
+  const check = () => {
+    const run = seen && !paused && !document.hidden && !still.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
+  io.observe(el); loops.add(check); check();
+  return () => { seen = false; check(); io.disconnect(); loops.delete(check); };
+}
+document.addEventListener('visibilitychange', sync); still.addEventListener('change', sync);
+
+/** Turns a button into the page's pause button. Stops every loop, and CSS animations through [data-motion="paused"]. */
+function motionToggle(button, { pause = 'Pause motion', play = 'Play motion' } = {}) {
+  const show = () => { button.textContent = paused ? play : pause; button.hidden = still.matches; };
+  button.addEventListener('click', () => { paused = !paused; document.documentElement.dataset.motion = paused ? 'paused' : 'on'; show(); sync(); });
+  still.addEventListener('change', show); show();
+}
+
+/* ---------- the spring that everything else moves on ---------- */
+
+/** const s = spring((v) => ..., { stiffness, damping, value }); s.to(1); s.to(0, { velocity: 900 }); s.set(5)
+ *  Snappy: 520 / 26. Bouncy: 260 / 12. Soft: 90 / 18. */
+function spring(update, { stiffness = 300, damping = 22, value = 0, rest = 0.01, done } = {}) {
+  let x = value, v = 0, goal = value, raf = 0, last = 0;
+  const frame = (now) => {
+    let dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (; dt > 0; dt -= 0.004) { const h = Math.min(dt, 0.004); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+    if (Math.abs(v) < rest * 10 && Math.abs(goal - x) < rest) { x = goal; v = 0; raf = 0; update(x, v); done?.(x); return; }
+    update(x, v); raf = requestAnimationFrame(frame);
+  };
+  return {
+    get value() { return x; }, get velocity() { return v; }, get goal() { return goal; },
+    to(g, { velocity = v } = {}) { goal = g; v = velocity; if (still.matches) return this.set(g); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    set(g) { cancelAnimationFrame(raf); raf = 0; x = goal = g; v = 0; update(x, 0); done?.(x); },
+  };
+}
+
+/* ---------- gestures ---------- */
+
+/** Follows a pointer and measures its speed. move and end get { x, y, vx, vy, event }: pixels from where it started, pixels per second. */
+function drag(el, { start, move, end, axis } = {}) {
+  el.style.touchAction = axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none';
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || (e.target !== el && e.target.closest('button, a, input, select, textarea'))) return;
+    if (start?.(e) === false) return;
+    const x0 = e.clientX, y0 = e.clientY; let px = x0, py = y0, pt = e.timeStamp, vx = 0, vy = 0;
+    el.setPointerCapture(e.pointerId);
+    const info = (event) => ({ x: event.clientX - x0, y: event.clientY - y0, vx, vy, event });
+    const onMove = (m) => {
+      const dt = Math.max(1, m.timeStamp - pt) / 1000, k = 0.6;
+      vx = vx * (1 - k) + ((m.clientX - px) / dt) * k; vy = vy * (1 - k) + ((m.clientY - py) / dt) * k;
+      px = m.clientX; py = m.clientY; pt = m.timeStamp; move?.(info(m));
+    };
+    const onEnd = (u) => {
+      if (u.timeStamp - pt > 90) vx = vy = 0; // held still before letting go
+      for (const [n, f] of Object.entries(on)) el.removeEventListener(n, f);
+      end?.({ ...info(u), x: px - x0, y: py - y0, cancelled: u.type === 'pointercancel' });
+    };
+    const on = { pointermove: onMove, pointerup: onEnd, pointercancel: onEnd };
+    for (const [n, f] of Object.entries(on)) el.addEventListener(n, f);
+  });
+}
+
+/** A card that can be thrown left or right. onMove(share from -1 to 1), onThrow(-1 or 1).
+ *  Always offer two buttons as well, and call handle.throw(-1 or 1) from them. */
+function throwable(el, { reach = 110, tilt = 14, onMove, onThrow } = {}) {
+  let gone = false;
+  const paint = (x) => { el.style.transform = `translateX(${x}px) rotate(${clamp(x / reach, -2, 2) * tilt * 0.5}deg)`; onMove?.(clamp(x / reach, -1, 1)); };
+  const s = spring(paint, { stiffness: 420, damping: 24, rest: 0.2 });
+  const go = (dir, speed = 1500) => {
+    if (gone) return; gone = true; onMove?.(dir);
+    const from = s.value; s.set(from);
+    const fly = el.animate([{ transform: el.style.transform || 'none' }, { transform: `translateX(${dir * (innerWidth * 0.6 + 300)}px) rotate(${dir * tilt * 2.2}deg)` }],
+      { duration: still.matches ? 1 : clamp(520000 / Math.max(900, Math.abs(speed)), 220, 520), easing: 'cubic-bezier(.3, 0, .8, .6)', fill: 'forwards' });
+    fly.finished.then(() => onThrow?.(dir), () => {});
+  };
+  drag(el, { axis: 'x', start: () => !gone, move: ({ x }) => s.set(x), end: ({ x, vx, cancelled }) => {
+    const aim = x + vx * 0.16;
+    if (!cancelled && Math.abs(aim) > reach && Math.sign(aim) === Math.sign(x)) go(Math.sign(aim), vx); else s.to(0, { velocity: vx });
+  } });
+  return { throw: go };
+}
+
+/** A round knob. Turn it with a pointer, the arrow keys, Page Up and Down, Home and End. Gives el the slider role.
+ *  turn: [first, last] angle in degrees, 0 = straight up. onChange(value, angle). */
+function dial(el, { min = 0, max = 100, step = 1, value = min, label, format = String, turn = [-140, 140], onChange } = {}) {
+  let now = value;
+  const angle = (v) => turn[0] + ((v - min) / (max - min)) * (turn[1] - turn[0]);
+  const s = spring((a) => el.style.setProperty('--turn', `${a}deg`), { stiffness: 380, damping: 26, value: angle(now), rest: 0.05 });
+  const set = (v, tell = true) => {
+    now = clamp(Math.round((v - min) / step) * step + min, min, max);
+    el.setAttribute('aria-valuenow', now); el.setAttribute('aria-valuetext', format(now)); s.to(angle(now)); if (tell) onChange?.(now, angle(now));
+  };
+  Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemin': min, 'aria-valuemax': max, ...(label && { 'aria-label': label }) }).forEach(([k, v]) => el.setAttribute(k, v));
+  let held = 0, raw = 0;
+  const at = (e) => { const r = el.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI; };
+  drag(el, { start: (e) => { held = at(e); raw = now; }, move: ({ event }) => {
+    const a = at(event); let d = a - held; if (d > 180) d -= 360; if (d < -180) d += 360; held = a;
+    raw = clamp(raw + (d / (turn[1] - turn[0])) * (max - min), min, max); set(raw);
+  } });
+  el.addEventListener('keydown', (e) => {
+    const big = Math.max(step, (max - min) / 10), by = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: big, PageDown: -big }[e.key];
+    if (by) set(now + by); else if (e.key === 'Home') set(min); else if (e.key === 'End') set(max); else return;
+    e.preventDefault();
+  });
+  set(value, false);
+  return { set, get value() { return now; } };
+}
+
+/* ---------- things that happen once ---------- */
+
+/** Comes down hard, like a stamp. */
+const slam = (el, { turn = -8, from = 2.6 } = {}) => el.animate(
+  [{ transform: `rotate(${turn * 2}deg) scale(${from})`, opacity: 0 }, { transform: `rotate(${turn}deg) scale(.92)`, opacity: 1, offset: 0.55 }, { transform: `rotate(${turn}deg) scale(1.05)`, offset: 0.75 }, { transform: `rotate(${turn}deg) scale(1)`, opacity: 1 }],
+  { duration: still.matches ? 1 : 300, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' });
+
+/** A short knock. Keep it for moments that matter. */
+const shake = (el, size = 5) => still.matches || el.animate([0, -1, 0.8, -0.5, 0.3, 0].map((k) => ({ transform: `translate(${k * size}px, ${Math.abs(k) * size * 0.6}px)` })), { duration: 260 });
+
+/** Squashes while pressed and springs back. Volume is kept: wider means shorter. */
+function squash(el, { by = 0.12, stiffness = 320, damping = 11 } = {}) {
+  const s = spring((k) => { el.style.scale = `${1 + k * by} ${1 - k * by}`; }, { stiffness, damping, rest: 0.002 });
+  el.addEventListener('pointerdown', () => s.to(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => el.addEventListener(n, () => s.goal && s.to(0)));
+  el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && s.to(0, { velocity: 14 }));
+  return { hit: (v = 14) => s.to(0, { velocity: v }) };
+}
+
+/** Moves children to new places. Change the page inside change(), and everything glides from where it was. */
+function glide(parent, change, { duration = 380, easing = 'cubic-bezier(.3, 1.45, .5, 1)' } = {}) {
+  const was = new Map([...parent.querySelectorAll('[data-glide]')].map((e) => [e, e.getBoundingClientRect()]));
+  change();
+  if (still.matches) return;
+  parent.querySelectorAll('[data-glide]').forEach((e) => {
+    const a = was.get(e), b = e.getBoundingClientRect();
+    if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration, easing });
+  });
+}
+
+/** Rolls a number to its new value. The real value goes in at once for screen readers through aria-label. */
+function count(el, to, { format = (n) => Math.round(n).toLocaleString(), ms = 500 } = {}) {
+  const from = Number(el.dataset.n ?? to), t0 = performance.now(); el.dataset.n = to; cancelAnimationFrame(el._roll);
+  if (still.matches || from === to) { el.textContent = format(to); return; }
+  const frame = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = format(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) el._roll = requestAnimationFrame(frame); };
+  el._roll = requestAnimationFrame(frame);
+}
+
+/* ---------- surfaces ---------- */
+
+/** An endless strip. el holds one row of items. Scrolling the page pushes it faster. Returns { refresh } for when the items change. */
+function marquee(el, { speed = 50, push = 0.25 } = {}) {
+  const row = el.firstElementChild; let x = 0, width = 1, boost = 0, lastY = scrollY;
+  const refresh = () => {
+    [...el.children].slice(1).forEach((c) => c.remove());
+    width = Math.max(1, row.getBoundingClientRect().width);
+    for (let n = Math.ceil(el.clientWidth / width) + 1; n > 0; n--) { const c = row.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); el.append(c); }
+  };
+  addEventListener('scroll', () => { boost = clamp(boost + Math.abs(scrollY - lastY) * push, 0, 14); lastY = scrollY; }, { passive: true });
+  addEventListener('resize', refresh); document.fonts?.ready.then(refresh); refresh();
+  loop(el, (dt) => { boost *= 0.94; x = (x + speed * (1 + boost) * dt) % width; for (const c of el.children) c.style.transform = `translateX(${-x}px)`; });
+  return { refresh };
+}
+
+/** A layer that can be wiped away: fog, dust, scratch film. paint(ctx, w, h) draws the full layer.
+ *  grow: how much comes back each second, 0 to 1. Handle: wipe(x, y) in shares of the size, amount(0..1) sets its strength, reset(). */
+function wipe(canvas, { paint, radius = 46, grow = 0, onWipe } = {}) {
+  const ctx = canvas.getContext('2d'), layer = document.createElement('canvas'), mask = document.createElement('canvas'), m = mask.getContext('2d');
+  let w = 1, h = 1, strength = 1, dirty = true, back = grow;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 1.5); w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
+    for (const c of [canvas, layer, mask]) { c.width = w * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    paint(layer.getContext('2d'), w, h); dirty = true; draw();
+  };
+  const draw = () => {
+    if (!dirty) return; dirty = false; ctx.clearRect(0, 0, w, h); ctx.globalAlpha = strength; ctx.drawImage(layer, 0, 0, w, h);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, 0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
+  };
+  const rub = (x, y, r = radius) => { const g = m.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); dirty = true; };
+  let from = null;
+  const along = (x, y) => { if (from) { const n = Math.ceil(Math.hypot(x - from[0], y - from[1]) / (radius * 0.35)); for (let i = 1; i <= n; i++) rub(from[0] + ((x - from[0]) * i) / n, from[1] + ((y - from[1]) * i) / n); } else rub(x, y); from = [x, y]; draw(); onWipe?.(x / w, y / h); };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = canvas.getBoundingClientRect(); along(e.clientX - r.left, e.clientY - r.top); });
+  canvas.addEventListener('pointerleave', () => { from = null; });
+  canvas.addEventListener('touchmove', (e) => { const r = canvas.getBoundingClientRect(), t = e.touches[0]; along(t.clientX - r.left, t.clientY - r.top); }, { passive: true });
+  canvas.addEventListener('touchend', () => { from = null; });
+  let wait = 0;
+  loop(canvas, (dt) => { // the layer creeps back
+    if ((wait += dt) < 0.1) return; const k = back * wait; wait = 0; if (!k) return;
+    m.save(); m.globalCompositeOperation = 'destination-out'; m.globalAlpha = clamp(k, 0.004, 1); m.fillRect(0, 0, w, h); m.restore(); dirty = true; draw();
+  });
+  new ResizeObserver(size).observe(canvas);
+  return { wipe: (x, y, r) => { rub(x * w, y * h, r); draw(); }, amount(v) { strength = v; dirty = true; draw(); }, grow(v) { back = v; }, reset() { m.clearRect(0, 0, w, h); dirty = true; draw(); } };
+}
+
+const $ = (s, r = document) => r.querySelector(s), tray = $('#tray'), goo = $('.goo'), live = $('#live');
+const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen'];
+const ballEl = (cls = '') => { const e = document.createElement('div'); e.className = 'ball ' + cls; e.innerHTML = '<span class="eyes"></span><b></b>'; e.style.setProperty('--wait', `${-Math.random() * 5.6}s`); return e; };
+
+/* ---------- balls that roll, bump and stick ---------- */
+let a = 3, b = 2, minus = false, joined = false, taken = 0, balls = [], held = null, raf = 0, last = 0, hint = 0, touched = false, timers = [];
+let dims = { w: 1, h: 1, r: 30 }; const size = () => dims;
+function measure() { const w = tray.clientWidth, h = tray.clientHeight, rows = minus ? 3 : Math.max(3, Math.ceil((a + b) / 5)); dims = { w, h, r: Math.min(54, h / (rows * 2 + 0.2), w / (minus ? 15.4 : 13)) }; tray.style.setProperty('--r', `${dims.r.toFixed(1)}px`); }
+function spots(n, cx, cy, cols, gap) { const rows = Math.ceil(n / cols); return Array.from({ length: n }, (_, i) => { const row = Math.floor(i / cols), inRow = cols === 5 ? 5 : Math.min(cols, n - row * cols); return [cx + (i % cols - (inRow - 1) / 2) * gap, cy + (row - (rows - 1) / 2) * gap]; }); }
+function homes() {
+  const { w, h, r } = size(), pile = (n, x) => spots(n, x, h / 2, n < 4 ? 2 : 3, r * 2.06), tight = r * 1.9;
+  if (minus) { const stay = balls.filter((q) => !q.out), off = balls.filter((q) => q.out); spots(stay.length, w * 0.33, h / 2, 5, tight).forEach((p, i) => (stay[i].home = p)); spots(off.length, w * 0.825, h / 2 - 8, 3, r * 1.96 * Math.min(1, (w * 0.3) / (r * 6.2))).forEach((p, i) => (off[i].home = p)); }
+  else if (joined) spots(a + b, w / 2, h / 2, 5, tight).forEach((p, i) => (balls[i].home = p));
+  else { const left = pile(a, w * 0.24), right = pile(b, w * 0.76); balls.forEach((q, i) => (q.home = i < a ? left[i] : right[i - a])); }
+}
+function paint(q) {
+  const speed = Math.hypot(q.vx, q.vy), s = clamp(speed / 5200, 0, 0.2), dir = Math.atan2(q.vy, q.vx), k = q.q * 0.2;
+  q.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) rotate(${dir}rad) scale(${1 + s}, ${1 - s}) rotate(${-dir}rad) scale(${1 + k}, ${1 - k})`;
+}
+function frame(now) {
+  if (document.documentElement.dataset.motion === 'paused') hint = 0;
+  let dt = Math.min(0.032, (now - last) / 1000), busy = false; last = now; const { w, h, r } = size(), near = r * 1.86;
+  for (; dt > 0; dt -= 0.008) {
+    const t = Math.min(dt, 0.008);
+    for (const q of balls) {
+      if (q.held) { q.vx = (q.goal[0] - q.x) * 22; q.vy = (q.goal[1] - q.y) * 22; } else { const nudge = hint && q.group === 'b' && !joined && !minus ? hint : 0; q.vx += ((q.home[0] + nudge - q.x) * 150 - q.vx * 13) * t; q.vy += ((q.home[1] - q.y) * 150 - q.vy * 13) * t; }
+      q.x = clamp(q.x + q.vx * t, r * 0.9, w - r * 0.9); q.y = clamp(q.y + q.vy * t, r * 0.9, h - r * 0.9); q.qv += (-q.q * 300 - q.qv * 10) * t; q.q = clamp(q.q + q.qv * t, -1.6, 1.6);
+    }
+    for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) { // bumping
+      const p = balls[i], q = balls[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01; if (d >= near) continue;
+      const push = (near - d) / 2, nx = dx / d, ny = dy / d, hard = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
+      if (!p.held) { p.x -= nx * push * 0.5; p.y -= ny * push * 0.5; p.vx -= nx * Math.max(0, hard) * 0.4; p.vy -= ny * Math.max(0, hard) * 0.4; } if (!q.held) { q.x += nx * push * 0.5; q.y += ny * push * 0.5; q.vx += nx * Math.max(0, hard) * 0.4; q.vy += ny * Math.max(0, hard) * 0.4; }
+      if (hard > 160) { p.qv -= hard * 0.012; q.qv -= hard * 0.012; }
+    }
+  }
+  for (const q of balls) { paint(q); if (q.held || Math.hypot(q.vx, q.vy) > 3 || Math.abs(q.qv) > 0.04 || Math.abs(q.q) > 0.01) busy = true; }
+  raf = busy ? requestAnimationFrame(frame) : 0; // the hint wakes it again itself, so it can sleep when the page is paused or the tray is off screen
+}
+function wake() { if (reduced()) { for (const q of balls) if (!q.held) { [q.x, q.y] = q.home; q.vx = q.vy = q.q = q.qv = 0; } else [q.x, q.y] = q.goal; balls.forEach(paint); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+function deal() { // put the right number of balls out again
+  timers.forEach(clearTimeout); timers = []; joined = false; taken = 0; measure(); const want = minus ? a : a + b, { w, r } = size();
+  while (balls.length > want) balls.pop().el.remove();
+  while (balls.length < want) { const el = ballEl(), q = { el, x: w * (balls.length < a ? 0.24 : 0.76), y: r, vx: 0, vy: 0, q: 0, qv: 0, home: [0, 0] }; el.style.setProperty('--wait', `${-Math.random() * 5.6}s`); goo.append(el); balls.push(q); q.qv = 9; }
+  balls.forEach((q, i) => { q.group = minus || i < a ? 'a' : 'b'; q.out = false; q.held = false; q.el.className = 'ball' + (q.group === 'b' ? ' b' : ''); });
+  $('#na').textContent = a; $('#nb').textContent = b; $('#nc').textContent = '?'; $('#op').textContent = minus ? '−' : '+'; tray.classList.toggle('minus', minus);
+  $('#push').textContent = minus ? `Take ${WORDS[b]} away` : 'Push together'; $('#mode').textContent = minus ? 'Go back to adding' : 'Try taking away';
+  document.querySelectorAll('.step[data-n]').forEach((s) => { const v = (s.dataset.n === 'a' ? a : b) + +s.dataset.by; s.disabled = v < 1 || v > 9 || (minus && (s.dataset.n === 'a' ? v < b : v > a)); });
+  homes(); wake();
+}
+function countUp(list, done) {
+  const gap = reduced() ? 0 : 150, first = reduced() ? 0 : 620;
+  list.forEach((q, i) => timers.push(setTimeout(() => { $('b', q.el).textContent = i + 1; q.el.classList.add('counted'); q.qv += 9; pop(i); wake(); }, first + i * gap))); timers.push(setTimeout(done, first + list.length * gap + (reduced() ? 0 : 60)));
+}
+function join() {
+  if (joined) return deal(); joined = true; touched = true; hint = 0; homes(); balls.forEach((q) => { q.held = false; if (!reduced()) q.vx += (q.group === 'a' ? 1 : -1) * 700; }); wake(); $('#push').textContent = 'Pull apart'; thump();
+  countUp(balls, () => { $('#nc').textContent = a + b; slam($('#nc'), { turn: 0, from: 1.7 }); live.textContent = `${WORDS[a]} and ${WORDS[b]} is ${WORDS[a + b]}.`.replace(/^./, (c) => c.toUpperCase()); });
+}
+function takeOut(q, out) {
+  q.out = out; taken = balls.filter((x) => x.out).length; homes(); wake(); thump(); balls.forEach((x) => x.el.classList.remove('counted')); timers.forEach(clearTimeout); timers = []; $('#nc').textContent = '?';
+  if (taken === b) { $('#push').textContent = 'Put them back'; countUp(balls.filter((x) => !x.out), () => { $('#nc').textContent = a - b; slam($('#nc'), { turn: 0, from: 1.7 }); live.textContent = `${WORDS[a]} take away ${WORDS[b]} leaves ${WORDS[a - b]}.`.replace(/^./, (c) => c.toUpperCase()); }); if (a === b) live.textContent = 'Nothing is left.'; }
+  else { $('#push').textContent = taken < b ? `Take ${WORDS[b - taken]} away` : 'Put them back'; live.textContent = taken < b ? `${taken} taken away. ${b - taken} to go.` : `That’s ${taken - b} too many. Push some back.`; }
+}
+$('#push').onclick = () => { if (!minus) return join(); if (taken >= b) { live.textContent = ''; return deal(); } const list = balls.filter((q) => !q.out).slice(taken - b); list.forEach((q, i) => timers.push(setTimeout(() => takeOut(q, true), reduced() ? 0 : i * 170))); };
+$('#mode').onclick = () => { minus = !minus; if (minus) { a = Math.max(a, 5); b = Math.min(b, a - 1); } touched = true; live.textContent = minus ? 'Drag balls into the dashed corner to take them away.' : ''; balls.forEach((q) => q.el.remove()); balls = []; deal(); };
+document.querySelectorAll('.step[data-n]').forEach((s) => (s.onclick = () => { const by = +s.dataset.by; if (s.dataset.n === 'a') a += by; else b += by; live.textContent = ''; deal(); pop(s.dataset.n === 'a' ? a : b); }));
+
+/* dragging: a whole pile when adding, one ball when taking away */
+goo.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.ball'); if (!el || e.button) return; const q = balls.find((x) => x.el === el), box = tray.getBoundingClientRect(), at = (m) => [m.clientX - box.left, m.clientY - box.top], from = at(e), group = minus || joined ? [q] : balls.filter((x) => x.group === q.group);
+  touched = true; hint = 0; group.forEach((x) => { x.held = true; x.off = [x.x - from[0], x.y - from[1]]; x.goal = [x.x, x.y]; }); wake();
+  const move = (m) => {
+    const [x, y] = at(m); group.forEach((g) => (g.goal = [x + g.off[0], y + g.off[1]])); wake();
+    if (!minus && !joined) { const r = size().r, touch = group.some((g) => balls.some((o) => o.group !== g.group && Math.hypot(o.x - g.x, o.y - g.y) < r * 2.02)); if (touch) { up(); join(); } }
+  };
+  const up = () => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!group[0].held) return; group.forEach((g) => (g.held = false)); const w = size().w;
+    if (minus) { const out = q.x > w * 0.64; if (out !== q.out) return takeOut(q, out); } else if (joined && Math.hypot(q.x - q.home[0], q.y - q.home[1]) > size().r * 4.5) { live.textContent = ''; return deal(); } wake();
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); e.preventDefault();
+});
+new ResizeObserver(() => { if (balls.length) { measure(); homes(); wake(); } }).observe(tray);
+loop(tray, (dt, t) => { if (touched) return; const p = t % 4.2; hint = p > 2.6 && p < 3.6 ? -Math.sin(((p - 2.6) / 1) * Math.PI) * 46 : 0.001; wake(); }); // the second pile leans over now and then, until someone pushes it
+deal(); motionToggle($('#motion')); if (!reduced()) balls.forEach((q) => { [q.x, q.y] = q.home; paint(q); });
+
+/* ---------- ten is a full tray ---------- */
+const holes = $('#holes'), over = $('#over'), verdict = $('#verdict'); let full = 7;
+for (let i = 0; i < 10; i++) holes.append(document.createElement('li'));
+for (let n = 0; n < 10; n++) { const k = Object.assign(document.createElement('button'), { className: 'step', type: 'button', textContent: n }); k.onclick = () => drop(n); $('#keys').append(k); }
+const fall = (el, i) => { if (reduced()) return; el.animate([{ transform: 'translateY(-260px) scale(.9, 1.12)', opacity: 0 }, { transform: 'translateY(0) scale(.94, 1.08)', opacity: 1, offset: 0.55 }, { transform: 'scale(1.2, .76)', offset: 0.68 }, { transform: 'scale(.95, 1.06)', offset: 0.84 }, { transform: 'none' }], { duration: 520, delay: i * 95, easing: 'ease-in', fill: 'backwards' }); setTimeout(() => pop(i), i * 95 + 300); };
+function lay() { [...holes.children].forEach((h, i) => h.replaceChildren(...(i < full ? [ballEl()] : []))); over.replaceChildren(); holes.setAttribute('aria-label', `Tray with ten holes. ${full} are full.`); verdict.textContent = `${WORDS[full]} in the tray already.`.replace(/^./, (c) => c.toUpperCase()); }
+function drop(n) {
+  lay(); const room = 10 - full, put = Math.min(n, room);
+  for (let i = 0; i < put; i++) { const e = ballEl('b'); holes.children[full + i].append(e); fall(e, i); } for (let i = 0; i < n - put; i++) { const e = ballEl('b'); over.append(e); fall(e, put + i); }
+  const name = (k) => (k === 1 ? 'one' : WORDS[k]);
+  verdict.textContent = n === room ? `Full! ${WORDS[full]} and ${WORDS[n]} is ten.`.replace('! ' + WORDS[full][0], (m) => m.toUpperCase()) : n < room ? `${name(room - n)} ${room - n === 1 ? 'hole is' : 'holes are'} still empty. What fills ${room - n === 1 ? 'it' : 'them'}?`.replace(/^./, (c) => c.toUpperCase()) : `${name(n - room)} rolled off the edge. Try a smaller number.`.replace(/^./, (c) => c.toUpperCase());
+  holes.setAttribute('aria-label', `Tray with ten holes. ${full + put} are full.`);
+  if (n === room && !reduced()) [...holes.querySelectorAll('.ball')].forEach((e, i) => setTimeout(() => e.animate([{ transform: 'none' }, { transform: 'scale(1.16, .82)' }, { transform: 'translateY(-16px) scale(.92, 1.12)' }, { transform: 'scale(1.1, .9)' }, { transform: 'none' }], { duration: 460, easing: 'ease-in-out' }), 560 + put * 95 + i * 55));
+}
+$('#again').onclick = () => { const was = full; while (full === was) full = 1 + Math.floor(Math.random() * 9); lay(); };
+lay();
+
+/* ---------- soft sounds, only when asked for ---------- */
+let audio = null;
+$('#sound').onclick = (e) => { if (audio) { audio.close(); audio = null; } else { audio = new AudioContext(); pop(4); } e.target.setAttribute('aria-pressed', !!audio); e.target.textContent = audio ? 'Sound is on' : 'Sound is off'; };
+function tone(f, to, len, v) { if (!audio) return; const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + 0.02); }
+function pop(i) { tone(300 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)), 480 * 2 ** (i / 14), 0.11, 0.16); } function thump() { tone(170, 55, 0.2, 0.3); }
+
+$('#ask').onsubmit = (e) => {
+  e.preventDefault(); const i = e.target.elements.email, v = i.value.trim(), f = i.closest('.k-field'), text = !v ? 'Write your email.' : !/^\S+@\S+\.\S+$/.test(v) ? 'This needs an @ and a dot, like you@example.in.' : '';
+  f.querySelector('.k-error')?.remove(); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); $('.reply').textContent = '';
+  if (text) { f.append(Object.assign(document.createElement('span'), { className: 'k-error', id: 'email-error', textContent: text })); i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'email-error'); return i.focus(); }
+  $('.reply').textContent = 'Thank you. This is a concept, so nothing was sent.';
+};
+</script>
+</body>
+</html>

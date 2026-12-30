@@ -1,0 +1,53 @@
+/* LAI ROT NAM: gold on black lacquer, framed like the doors of a manuscript cabinet. Kranok flames sit in the corners
+   and make up every bar. Gold reads from `primary` on dark palettes and `accent` on light ones; on light palettes the
+   lacquer is `primary` and its gold is `on-primary`, as in "Gilded day". Thai body text: keep a looped face. */
+:root {
+  --r: 4px; --font-head: 'Trirong', serif; --font-body: 'Noto Sans Thai Looped', 'Sarabun', system-ui; --head-wt: 700;
+  --gold: light-dark(var(--accent), var(--primary));
+  --lacquer: light-dark(var(--primary), color-mix(in oklab, var(--bg) 70%, black));
+  --leaf: light-dark(var(--on-primary), var(--primary));   /* gold that sits on lacquer */
+  --flame: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'><path d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></svg>");
+  --corner: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><path d='M2.5 26V8.5q0-6 6-6H26' fill='none' stroke='black' stroke-width='2.2'/><path transform='translate(12.5 12.5) rotate(135) scale(.5) translate(-10 -14)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></svg>");
+  --lai: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='46'><g><path transform='translate(9 10)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/><path transform='translate(55 10) scale(-1 1)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/><path d='M32 17l3.6 7-3.6 7-3.6-7Z'/><rect y='2' width='64' height='2'/><rect y='42' width='64' height='2'/></g></svg>");
+  --flameline: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='16'><rect y='12' width='32' height='2'/><path transform='translate(11.8 .5) scale(.42)' d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></svg>");
+  --door: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132'><g fill='none' stroke='black'><rect x='24' y='6' width='84' height='120' rx='4' stroke-width='3.2'/><rect x='32' y='14' width='68' height='104' stroke-width='1.6'/></g><g transform='translate(42 46) scale(1.05)'><path d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></g><g transform='translate(90 46) scale(-1.05 1.05)'><path d='M10 27.5C4 27.5 1.2 23 2.4 18c1-4 4.2-6 5.2-10.4 1.4 2.8 2.6 4.6 4.4 5.2-.4-4.2 1.6-8.6 5.8-11.8-1 4.6-.2 8.4-1 12.4 1.6-.8 2.2-2.2 2.4-3.8 1.8 7.2-.8 17.9-9.2 17.9Z'/></g><path d='M66 56l5 10-5 10-5-10Z'/><path d='M40 96h52M48 102h36' stroke='black' stroke-width='2'/></svg>");
+}
+/* Lacquer or gold, with a kranok corner at top left and bottom right that flares on hover. */
+.k-btn { padding-inline: 32px; border-radius: var(--r); }
+.k-btn::before, .k-btn::after { content: ''; position: absolute; width: 15px; height: 15px; background: var(--on-primary); mask: var(--corner) 0 0 / 100% 100%; transition: transform .2s; pointer-events: none; }
+.k-btn::before { top: 5px; left: 5px; } .k-btn::after { bottom: 5px; right: 5px; rotate: 180deg; }
+.k-btn:hover::before, .k-btn:hover::after { transform: scale(1.22); }
+.k-btn:active { transform: translateY(1px); }
+.k-btn--quiet { border: 1.5px solid var(--gold); } .k-btn--quiet::before, .k-btn--quiet::after { background: var(--gold); }
+.k-btn:disabled::before, .k-btn:disabled::after { background: var(--muted); }
+
+/* A cabinet panel: gold frame, a second fine line inside it, kranok in two corners. */
+.k-card { padding: 36px; border: 1.5px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -8px; }
+.k-card::before, .k-card::after { content: ''; position: absolute; width: 24px; height: 24px; background: var(--gold); mask: var(--corner) 0 0 / 100% 100%; pointer-events: none; }
+.k-card::before { top: 12px; left: 12px; } .k-card::after { bottom: 12px; right: 12px; rotate: 180deg; }
+
+/* Fields keep a gold line at their foot. Wrong: the gold is washed away in patches and a red edge appears. */
+.k-field :is(input, select, textarea) { border: 1.5px solid color-mix(in oklab, var(--ink) 45%, var(--bg)); border-bottom: 3px solid var(--gold); }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 1.5px 1.5px 3px 7px; border-bottom-style: dashed; }
+.k-check input { border: 2px solid var(--gold); border-radius: 4px; }
+.k-check input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--gold); }
+.k-badge { border: 0; padding-inline: 14px; background: color-mix(in oklab, var(--gold) 18%, var(--surface)); clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%); }
+.k-badge::before { width: 10px; height: 14px; border: 0; mask: var(--flame) 0 0 / 100% 100%; }
+.k-range { --rail-edge: 1.5px solid var(--gold); --knob-fill: var(--gold); --knob-edge: 2px solid var(--bg); --knob-shade: 0 0 0 1.5px var(--gold); }
+
+.k-table caption { font-family: var(--font-head); }
+.k-table thead th { border-bottom: 2px solid var(--gold); }
+.k-table tbody tr { border-top-color: color-mix(in oklab, var(--gold) 40%, var(--bg)); }
+
+/* Amounts are rows of gold flames. Empty places keep a faint flame, like gold not yet laid. */
+.k-progress { --unit: 22px; height: 30px; }
+.k-progress::before { background: color-mix(in oklab, var(--ink) 18%, var(--bg)); mask: var(--flame) 0 0 / 22px 30px repeat-x; }
+.k-progress::after { background: var(--gold); mask: var(--flame) 0 0 / 22px 30px repeat-x; }
+.k-bars i { --unit: 16px; height: 22px; min-width: 16px; background: var(--gold); mask: var(--flame) 0 0 / 16px 22px repeat-x; }
+
+.k-empty::before { background: var(--gold); mask: var(--door) center / contain no-repeat; }
+.k-divider { height: 16px; background: var(--gold); mask: var(--flameline) 0 0 / 32px 16px round; }
+.k-band { position: relative; min-height: 92px; background: var(--lacquer); border-radius: var(--r); }
+.k-band::after { content: ''; position: absolute; inset: 0; background: var(--leaf); mask: var(--lai) 0 0 / 64px 46px; }
+
+@media (prefers-reduced-motion: reduce) { .k-btn::before, .k-btn::after { transition: none; } }

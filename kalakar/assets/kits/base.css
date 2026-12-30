@@ -1,0 +1,126 @@
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band, .k-range { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation-play-state: paused !important; } /* set by motionToggle() in motion.js */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll, .k-range):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Slider: <input type="range" class="k-range" style="--v:.4" aria-label="…">. Set --v (0 to 1) on every input event, and show the value in words. */
+.k-range { --knob: 32px; --rail: 10px; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.k-range::-webkit-slider-runnable-track { height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-moz-range-track { box-sizing: border-box; height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((var(--rail) - var(--knob)) / 2 - var(--lift, 2px)); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}

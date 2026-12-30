@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purza: mixer grinder parts, found by pulling the grinder apart</title>
+<meta name="description" content="A concept shop for mixer grinder spare parts. Pull the grinder apart on screen, tap the part that broke, and add it to your parts slip.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230A3A8A'/><path d='M14 50h36M20 50V30h24v20M24 30l4-14h8l4 14' fill='none' stroke='%23fff' stroke-width='3'/><circle cx='32' cy='10' r='4' fill='%23FFE15A'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }</script>
+<style>
+/* ---------- Purza: a cyanotype drawing sheet ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #0A3A8A; --surface: #0F479F; --ink: #FFFFFF; --primary: #FFE15A; --on-primary: #0A3A8A; --secondary: #A9CEFF; --accent: #EABC91;
+  --state: var(--accent);
+  --muted: var(--secondary);
+  --line: 1px solid var(--ink);
+  --faint: rgba(169, 206, 255, .35);
+  --font-body: 'B612', system-ui, sans-serif;
+  --font-mono: 'B612 Mono', ui-monospace, monospace;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; color: var(--ink); font: 400 1.0625rem/1.6 var(--font-body); overflow-x: clip;
+  background:
+    linear-gradient(rgba(169, 206, 255, .15) 1px, transparent 1px) -1px -1px / 120px 120px,
+    linear-gradient(90deg, rgba(169, 206, 255, .15) 1px, transparent 1px) -1px -1px / 120px 120px,
+    linear-gradient(rgba(169, 206, 255, .06) 1px, transparent 1px) -1px -1px / 24px 24px,
+    linear-gradient(90deg, rgba(169, 206, 255, .06) 1px, transparent 1px) -1px -1px / 24px 24px,
+    var(--bg);
+}
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 700; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.6rem); }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; }
+:is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 30; background: var(--primary); color: var(--on-primary); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 12px; }
+.wrap { width: min(1320px, 100% - 2 * clamp(14px, 3vw, 44px)); margin-inline: auto; }
+.mono { font-family: var(--font-mono); }
+.label { font: 700 .8125rem/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--secondary); }
+.example { font: 400 .8125rem/1.3 var(--font-mono); color: var(--secondary); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A sheet: a 1px frame with tick marks past each corner, like the border of a drawing. */
+.sheet { position: relative; border: var(--line); }
+.sheet::before, .sheet::after { content: ''; position: absolute; pointer-events: none; inset: -9px; border: 0 solid var(--secondary);
+  background:
+    linear-gradient(var(--secondary), var(--secondary)) 0 8px / 6px 1px no-repeat, linear-gradient(var(--secondary), var(--secondary)) 8px 0 / 1px 6px no-repeat,
+    linear-gradient(var(--secondary), var(--secondary)) 100% 8px / 6px 1px no-repeat, linear-gradient(var(--secondary), var(--secondary)) calc(100% - 8px) 0 / 1px 6px no-repeat; }
+.sheet::after { transform: scaleY(-1); }
+
+/* ---------- buttons: a primary slab, and a drawn outline ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 20px;
+  font: 700 1rem/1.2 var(--font-body); color: var(--ink); background: transparent; border: var(--line); border-radius: 0; cursor: pointer; text-decoration: none; }
+.btn:hover { background: rgba(255, 255, 255, .1); }
+.btn--go { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.btn--go:hover { background: #FFEB8F; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.btn .arrow { width: 22px; height: 12px; flex: none; }
+
+/* ---------- the title block, which holds the navigation ---------- */
+.titleblock { display: grid; grid-template-columns: auto 1fr auto; margin-block: 18px 0; background: var(--bg); }
+.titleblock > * { border-right: var(--line); padding: 8px 16px; display: flex; align-items: center; }
+.titleblock > :last-child { border-right: 0; }
+.brand { gap: 12px; text-decoration: none; min-height: 60px; }
+.brand b { font: 700 1.5rem/1 var(--font-mono); letter-spacing: .18em; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.titleblock nav ul { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.titleblock nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 700; }
+.titleblock nav a:hover { text-decoration: underline; }
+.sheetinfo { display: none; }
+@media (min-width: 1100px) {
+  .titleblock { grid-template-columns: auto auto 1fr auto; }
+  .sheetinfo { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+  .sheetinfo span { font: 400 .8125rem/1.35 var(--font-mono); color: var(--secondary); }
+}
+@media (max-width: 699px) {
+  .titleblock { grid-template-columns: 1fr auto; }
+  .titleblock nav { grid-column: 1 / -1; order: 3; border-right: 0; border-top: var(--line); padding: 2px 6px; }
+  .titleblock nav ul { flex-wrap: nowrap; overflow-x: auto; }
+  .titleblock nav a { padding: 0 9px; white-space: nowrap; }
+  .titleblock > .pausecell { border-right: 0; }
+  .brand b { font-size: 1.25rem; }
+}
+
+/* ---------- the drawing ---------- */
+.hero { display: grid; gap: 28px; padding-block: 34px 40px; }
+.hero h1 { font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.4rem); letter-spacing: -.01em; }
+.hero h1 em { font-style: normal; color: var(--primary); }
+.lede { max-width: 34em; margin-top: 14px; font-size: 1.125rem; }
+.lede .long { display: inline; }
+.drawing { padding: 0; background: rgba(10, 58, 138, .55); }
+.stage { position: relative; height: min(420px, 54svh); overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage .still { position: absolute; inset: 0; margin: auto; width: 70%; height: 86%; }
+.stage[data-stage="on"] .still { display: none; }
+.stage[data-stage="off"] canvas, .stage[data-stage="off"] .balloons, .stage[data-stage="off"] .hint { display: none; }
+.balloons { position: absolute; inset: 0; pointer-events: none; }
+.balloon { position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  border: var(--line); background: var(--bg); font: 700 .875rem/1 var(--font-mono);
+  transform: translate(var(--x, -99px), var(--y, -99px)) translate(26px, -50%); transition: opacity .2s; }
+.balloon::before { content: ''; position: absolute; right: 100%; top: 50%; width: 26px; border-top: var(--line); }
+.balloon.left { transform: translate(var(--x, -99px), var(--y, -99px)) translate(calc(-100% - 26px), -50%); }
+.balloon.left::before { right: auto; left: 100%; }
+.balloon[data-off] { opacity: 0; }
+.balloon.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.balloon.on::before { border-color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .balloon { transition: none; } }
+.hint { position: absolute; left: 12px; top: 10px; font: 400 .8125rem/1.3 var(--font-mono); color: var(--secondary); pointer-events: none; }
+.controls { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 18px; padding: 14px 16px; border-top: var(--line); }
+.range { display: grid; gap: 2px; }
+.range label { font: 700 .8125rem/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--secondary); }
+input[type="range"] { width: 100%; height: 44px; margin: 0; background: transparent; accent-color: var(--primary); cursor: pointer; }
+.status { grid-column: 1 / -1; min-height: 1.6em; font: 400 .9375rem/1.5 var(--font-mono); }
+
+/* The part card: what is picked, what goes wrong with it, and its price */
+.part { padding: 18px 20px 20px; display: grid; gap: 10px; background: var(--surface); }
+.part h2 { font-size: 1.6rem; display: flex; align-items: baseline; gap: 12px; }
+.part h2 .no { font: 700 1rem/1 var(--font-mono); width: 34px; height: 34px; border-radius: 50%; border: var(--line); display: inline-grid; place-items: center; flex: none; transform: translateY(-3px); }
+.part .price { font: 700 1.5rem/1 var(--font-mono); }
+.part .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.part.empty h2 .no { border-style: dashed; }
+.side { display: grid; gap: 22px; }
+.key { padding: 14px 18px 16px; display: grid; gap: 6px; }
+.key ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.keybtn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; background: none; border: 0; border-bottom: 1px dashed var(--faint);
+  color: var(--ink); font: 400 1rem/1.25 var(--font-body); text-align: left; cursor: pointer; }
+.keybtn .n { width: 28px; height: 28px; border-radius: 50%; border: var(--line); display: grid; place-items: center; font: 700 .8125rem/1 var(--font-mono); flex: none; }
+.keybtn:hover, .keybtn.hover { color: var(--primary); }
+.keybtn[aria-pressed="true"] { color: var(--primary); font-weight: 700; }
+.keybtn[aria-pressed="true"] .n { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+@media (min-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-rows: auto 1fr; column-gap: clamp(28px, 4vw, 64px); align-items: start; }
+  .hero .head { grid-column: 1; grid-row: 1; }
+  .hero .drawing { grid-column: 2; grid-row: 1 / 3; }
+  .hero .side { grid-column: 1; grid-row: 2; align-self: end; }
+  .stage { height: min(640px, calc(100svh - 230px)); min-height: 500px; }
+}
+@media (max-width: 699px) {
+  .hero { padding-top: 20px; gap: 20px; }
+  .hero h1 { font-size: 2rem; }
+  .lede { font-size: 1rem; margin-top: 10px; }
+  .lede .long { display: none; }
+  .stage { height: min(330px, 40svh); }
+  .controls { grid-template-columns: 1fr; }
+}
+
+/* ---------- parts list: the drawing's own table ---------- */
+section { padding-block: clamp(40px, 6vw, 80px); }
+.sechead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 22px; }
+.bom { width: 100%; border-collapse: collapse; background: rgba(10, 58, 138, .6); }
+.bom th, .bom td { border: var(--line); padding: 10px 14px; text-align: left; vertical-align: middle; }
+.bom th { font: 700 .8125rem/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--secondary); }
+.bom td.no { font: 700 1rem/1 var(--font-mono); text-align: center; width: 64px; }
+.bom td.money { font-family: var(--font-mono); white-space: nowrap; }
+.bom tr.on { background: rgba(255, 225, 90, .14); }
+.bom tr.on td.no { color: var(--primary); }
+.bom .btn { min-height: 44px; padding: 6px 14px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .bom thead { display: none; }
+  .bom, .bom tbody, .bom tr, .bom td { display: block; width: 100%; }
+  .bom tr { display: grid; grid-template-columns: 48px 1fr auto; border: var(--line); border-bottom: 0; }
+  .bom tr:last-child { border-bottom: var(--line); }
+  .bom td { border: 0; padding: 8px 10px; }
+  .bom td.no { grid-row: 1 / 3; width: auto; border-right: var(--line); display: grid; place-items: center; }
+  .bom td.wrong { grid-column: 2 / 4; padding-top: 0; color: var(--secondary); font-size: .95rem; }
+  .bom td.money { grid-column: 3; grid-row: 1; text-align: right; }
+  .bom td.add { grid-column: 2 / 4; padding-top: 0; }
+}
+
+/* the slip */
+.slip { margin-top: 28px; display: grid; gap: 24px; padding: 22px; background: var(--surface); }
+.slip h3 { font-size: 1.35rem; }
+.slip ol { display: grid; gap: 4px; font-family: var(--font-mono); }
+.slip ol li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--faint); padding-block: 6px; }
+.slip .total { display: flex; justify-content: space-between; font: 700 1.25rem/1 var(--font-mono); padding-top: 6px; }
+.fields { display: grid; gap: 14px; align-items: start; }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 700; }
+.field small { font-size: .875rem; color: var(--secondary); }
+.field input { min-height: 48px; padding: 8px 12px; font: 400 1.0625rem/1.2 var(--font-mono); color: var(--ink); background: var(--bg); border: var(--line); border-radius: 0; }
+.field input::placeholder { color: rgba(169, 206, 255, .75); }
+.field[data-bad] input { border-color: var(--state); border-style: dashed; text-decoration: line-through; text-decoration-color: var(--state); }
+.field .err { color: var(--state); font-size: .9375rem; }
+.field .err::before { content: '✕ '; font-family: var(--font-mono); }
+.done { border: 1px dashed var(--primary); padding: 16px 18px; display: grid; gap: 6px; }
+@media (min-width: 900px) {
+  .slip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .fields .field:first-child { grid-column: 1 / -1; }
+}
+
+/* ---------- notes: how it works, and questions ---------- */
+.notes { display: grid; gap: 0; counter-reset: note; }
+.notes > li { counter-increment: note; display: grid; grid-template-columns: 56px 1fr; align-content: start; gap: 18px; padding: 22px 0; border-top: var(--line); }
+.notes > li:last-child { border-bottom: var(--line); }
+.notes > li::before { content: counter(note); width: 44px; height: 44px; border-radius: 50%; border: var(--line); display: grid; place-items: center; font: 700 1.125rem/1 var(--font-mono); }
+.notes h3 { font-size: 1.3rem; margin-bottom: 6px; }
+.notes p { max-width: 40em; }
+.notes svg { width: 100%; max-width: 220px; height: auto; margin-top: 12px; }
+@media (min-width: 1000px) {
+  .notes { grid-template-columns: repeat(3, 1fr); column-gap: 40px; }
+  .notes > li { grid-template-columns: 1fr; border-bottom: var(--line); }
+}
+.prices { display: grid; gap: 18px; }
+.prices > div { padding: 20px; display: grid; gap: 6px; align-content: start; }
+.prices b { font: 700 1.5rem/1.1 var(--font-mono); }
+@media (min-width: 800px) { .prices { grid-template-columns: repeat(3, 1fr); } }
+.qa { display: grid; gap: 0; }
+.qa > div { display: grid; gap: 6px; padding: 20px 0; border-top: 1px dashed var(--faint); }
+.qa dt { font-weight: 700; font-size: 1.125rem; }
+.qa dd { max-width: 44em; }
+@media (min-width: 1000px) { .qa > div { grid-template-columns: 1fr 1.4fr; column-gap: 40px; } }
+
+footer { padding-block: 26px 40px; border-top: var(--line); display: grid; gap: 10px; font-size: .9375rem; color: var(--secondary); }
+footer p { max-width: 60em; }
+footer strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the parts list</a>
+<header class="wrap">
+  <div class="titleblock sheet">
+    <a class="brand" href="#top" aria-label="Purza, home">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 30h26M8 30V18h18v12M11 18l3-9h6l3 9" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="17" cy="5" r="2.6" fill="#FFE15A"/></svg>
+      <b>PURZA</b>
+    </a>
+    <div class="sheetinfo" aria-hidden="true"><span>SHEET 1 OF 1 · MIXER GRINDER, 750 W CLASS</span><span>EXPLODED VIEW · NOT TO SCALE · DRG PZ-01</span></div>
+    <nav aria-label="Sections"><ul>
+      <li><a href="#parts">Parts</a></li><li><a href="#how">How it works</a></li><li><a href="#prices">Prices</a></li><li><a href="#questions">Questions</a></li>
+    </ul></nav>
+    <div class="pausecell"><button class="btn" id="motion" type="button">Pause motion</button></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap" aria-labelledby="h1">
+    <div class="head">
+      <p class="label">Mixer grinder spare parts</p>
+      <h1 id="h1">Name the part by <em>pulling it apart.</em></h1>
+      <p class="lede">Nobody knows what the rubber ring under the jar is called. <span class="long">So don't type it. </span>Pull the grinder apart, tap the piece that broke, and it goes on your parts slip.</p>
+    </div>
+
+    <figure class="drawing sheet">
+      <div class="stage" id="stage">
+        <canvas id="grinder" aria-label="A 3D drawing of a mixer grinder. Drag up to pull it apart, and tap a part to pick it. The button, slider and parts list below do the same."></canvas>
+        <svg class="still" viewBox="0 0 200 260" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.2"><path d="M40 250h120M44 246V170h112v76M72 170l-8-92h72l-8 92M60 78h80M68 70h64v8M96 62h8v8"/><circle cx="100" cy="208" r="12"/><path d="M136 100c18 0 18 40 0 44"/></g><text x="100" y="20" fill="#A9CEFF" font-size="9" text-anchor="middle" font-family="monospace">FRONT ELEVATION</text></svg>
+        <div class="balloons" id="balloons" aria-hidden="true"></div>
+        <p class="hint" id="hint" aria-hidden="true">DRAG UP TO PULL APART</p>
+      </div>
+      <div class="controls">
+        <button class="btn btn--go" id="apart" type="button" aria-controls="grinder">Pull it apart</button>
+        <div class="range">
+          <label for="gap">How far apart</label>
+          <input type="range" id="gap" min="0" max="100" step="1" value="0" aria-valuetext="Together">
+        </div>
+        <p class="status" id="status" role="status">Together. Eight parts inside.</p>
+      </div>
+    </figure>
+
+    <div class="side">
+    <article class="part sheet empty" id="card" aria-live="polite">
+      <h2><span class="no" id="card-no" aria-hidden="true">?</span><span id="card-name">Pick a part</span></h2>
+      <p id="card-wrong">Pull the grinder apart, then tap the piece that broke. Or choose it from the parts list.</p>
+      <div class="row" id="card-row" hidden>
+        <span class="price" id="card-price"></span><span class="example">Example price</span>
+        <button class="btn btn--go" id="card-add" type="button" aria-pressed="false">Add to slip</button>
+      </div>
+    </article>
+    <div class="key sheet" role="group" aria-labelledby="key-h">
+      <p class="label" id="key-h">Key to the drawing</p>
+      <ol id="key"></ol>
+    </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="parts" aria-labelledby="parts-h">
+    <div class="sechead">
+      <h2 id="parts-h">Parts list</h2>
+      <p class="example">Prices are examples for a 500 to 750 W grinder.</p>
+    </div>
+    <table class="bom">
+      <thead><tr><th scope="col">Item</th><th scope="col">Part</th><th scope="col">What goes wrong</th><th scope="col">Price</th><th scope="col"><span class="vh">Slip</span></th></tr></thead>
+      <tbody id="bom"></tbody>
+    </table>
+
+    <form class="slip sheet" id="slip" novalidate aria-labelledby="slip-h">
+      <div>
+        <h3 id="slip-h">Your parts slip</h3>
+        <p id="slip-empty" class="example" style="margin-top:8px">Nothing on it yet. Add parts from the drawing or the list.</p>
+        <ol id="slip-list"></ol>
+        <p class="total" id="slip-total" hidden><span>Total</span><span id="slip-sum"></span></p>
+      </div>
+      <div class="fields" id="fields">
+        <div class="field">
+          <label for="f-model">Model number</label>
+          <input id="f-model" name="model" autocomplete="off" placeholder="On the plate under the base" aria-describedby="f-model-help f-model-err">
+          <small id="f-model-help">We check every part fits this model before it ships.</small>
+          <span class="err" id="f-model-err" hidden></span>
+        </div>
+        <div class="field">
+          <label for="f-pin">Pincode</label>
+          <input id="f-pin" name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" aria-describedby="f-pin-err">
+          <span class="err" id="f-pin-err" hidden></span>
+        </div>
+        <div class="field">
+          <label for="f-phone">Mobile number</label>
+          <input id="f-phone" name="phone" inputmode="tel" autocomplete="tel" aria-describedby="f-phone-err">
+          <span class="err" id="f-phone-err" hidden></span>
+        </div>
+        <button class="btn btn--go" type="submit" id="send">Send the slip</button>
+        <div class="done" id="done" hidden tabindex="-1"></div>
+      </div>
+    </form>
+  </section>
+
+  <section class="wrap" id="how" aria-labelledby="how-h">
+    <div class="sechead"><h2 id="how-h">How it works</h2><p class="label">Notes</p></div>
+    <ol class="notes">
+      <li><div><h3>Find it</h3><p>Pull the grinder apart and tap what broke. Not sure? Pick the nearest part and write what you hear or see in the slip. We work it out with you.</p></div></li>
+      <li><div><h3>Check it fits</h3><p>Turn the grinder over. The model number is on the plate under the base. With it, we check the part fits before anything ships.</p>
+        <svg viewBox="0 0 220 90" aria-hidden="true"><g fill="none" stroke="#A9CEFF"><rect x="20" y="20" width="180" height="50"/><rect x="70" y="34" width="80" height="22" stroke="#FFE15A"/><path d="M8 20v50M4 20h8M4 70h8M20 82h180M20 78v8M200 78v8"/></g><text x="110" y="49" fill="#FFE15A" font-size="11" text-anchor="middle" font-family="monospace">MODEL NO.</text></svg></div></li>
+      <li><div><h3>Fit it yourself</h3><p>Each part comes with a drawing like this one, showing which way it goes back in. Unplug the grinder before you start.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="wrap" id="prices" aria-labelledby="prices-h">
+    <div class="sechead"><h2 id="prices-h">Prices</h2><p class="example">All prices on this page are examples.</p></div>
+    <div class="prices">
+      <div class="sheet"><span class="label">Small parts</span><b>₹60 to ₹150</b><p>Gaskets, couplers, knobs, feet, brushes.</p></div>
+      <div class="sheet"><span class="label">Jars and blades</span><b>₹480 to ₹650</b><p>Blade assemblies come with a new gasket.</p></div>
+      <div class="sheet"><span class="label">Delivery</span><b>₹40</b><p>Free when the slip is over ₹500.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="questions" aria-labelledby="q-h">
+    <div class="sechead"><h2 id="q-h">Questions</h2></div>
+    <dl class="qa">
+      <div><dt>Will it fit my grinder?</dt><dd>Most 500 to 750 W grinders sold in India share the same kinds of parts, but the sizes vary. That is why the slip asks for the model number, and why we check before we ship.</dd></div>
+      <div><dt>The motor hums but the blades don't turn.</dt><dd>That is usually a worn coupler, item 5 or the small one under the blades. It is the cheapest fix on the drawing.</dd></div>
+      <div><dt>Do you repair motors?</dt><dd>No. The base with the motor inside is drawn so you can find the parts on it, but a motor needs a repair shop.</dd></div>
+      <div><dt>Can I send a part back?</dt><dd>Yes, unused and within 10 days. If we sent the wrong size for your model, we pay for the return.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p><strong>Purza is a made-up shop</strong>, drawn to show a 3D part people move with their hands. The slip is not sent anywhere, and the prices are examples.</p>
+  <p>The look follows the cyanotype, the iron-based print John Herschel found in 1842, which copied engineering drawings for about a century as white lines on blue. The type is B612, drawn by Intactile DESIGN for Airbus cockpit screens.</p>
+</footer>
+
+<script type="module">
+// Motion parts with no dependencies. Each one answers something a person did, or runs a quiet loop that can be paused.
+// Three rules are built in: loops stop when hidden, paused or reduced; springs jump straight to the end for people who
+// asked for reduced motion; and every gesture returns a handle, so a button or a key can do the same thing.
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => still.matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- loops and the pause button ---------- */
+
+let paused = false;
+const loops = new Set();
+const sync = () => loops.forEach((l) => l());
+
+/** Runs fn(seconds since last frame, total seconds) while el is on screen and motion is allowed. Returns a stop function. */
+function loop(el, fn) {
+  let raf = 0, last = 0, total = 0, seen = true;
+  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; total += dt; fn(dt, total); };
+  const check = () => {
+    const run = seen && !paused && !document.hidden && !still.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
+  io.observe(el); loops.add(check); check();
+  return () => { seen = false; check(); io.disconnect(); loops.delete(check); };
+}
+document.addEventListener('visibilitychange', sync); still.addEventListener('change', sync);
+
+/** Turns a button into the page's pause button. Stops every loop, and CSS animations through [data-motion="paused"]. */
+function motionToggle(button, { pause = 'Pause motion', play = 'Play motion' } = {}) {
+  const show = () => { button.textContent = paused ? play : pause; button.hidden = still.matches; };
+  button.addEventListener('click', () => { paused = !paused; document.documentElement.dataset.motion = paused ? 'paused' : 'on'; show(); sync(); });
+  still.addEventListener('change', show); show();
+}
+
+/* ---------- the spring that everything else moves on ---------- */
+
+/** const s = spring((v) => ..., { stiffness, damping, value }); s.to(1); s.to(0, { velocity: 900 }); s.set(5)
+ *  Snappy: 520 / 26. Bouncy: 260 / 12. Soft: 90 / 18. */
+function spring(update, { stiffness = 300, damping = 22, value = 0, rest = 0.01, done } = {}) {
+  let x = value, v = 0, goal = value, raf = 0, last = 0;
+  const frame = (now) => {
+    let dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (; dt > 0; dt -= 0.004) { const h = Math.min(dt, 0.004); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+    if (Math.abs(v) < rest * 10 && Math.abs(goal - x) < rest) { x = goal; v = 0; raf = 0; update(x, v); done?.(x); return; }
+    update(x, v); raf = requestAnimationFrame(frame);
+  };
+  return {
+    get value() { return x; }, get velocity() { return v; }, get goal() { return goal; },
+    to(g, { velocity = v } = {}) { goal = g; v = velocity; if (still.matches) return this.set(g); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    set(g) { cancelAnimationFrame(raf); raf = 0; x = goal = g; v = 0; update(x, 0); done?.(x); },
+  };
+}
+
+/* ---------- gestures ---------- */
+
+/** Follows a pointer and measures its speed. move and end get { x, y, vx, vy, event }: pixels from where it started, pixels per second. */
+function drag(el, { start, move, end, axis } = {}) {
+  el.style.touchAction = axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none';
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || (e.target !== el && e.target.closest('button, a, input, select, textarea'))) return;
+    if (start?.(e) === false) return;
+    const x0 = e.clientX, y0 = e.clientY; let px = x0, py = y0, pt = e.timeStamp, vx = 0, vy = 0;
+    el.setPointerCapture(e.pointerId);
+    const info = (event) => ({ x: event.clientX - x0, y: event.clientY - y0, vx, vy, event });
+    const onMove = (m) => {
+      const dt = Math.max(1, m.timeStamp - pt) / 1000, k = 0.6;
+      vx = vx * (1 - k) + ((m.clientX - px) / dt) * k; vy = vy * (1 - k) + ((m.clientY - py) / dt) * k;
+      px = m.clientX; py = m.clientY; pt = m.timeStamp; move?.(info(m));
+    };
+    const onEnd = (u) => {
+      if (u.timeStamp - pt > 90) vx = vy = 0; // held still before letting go
+      for (const [n, f] of Object.entries(on)) el.removeEventListener(n, f);
+      end?.({ ...info(u), x: px - x0, y: py - y0, cancelled: u.type === 'pointercancel' });
+    };
+    const on = { pointermove: onMove, pointerup: onEnd, pointercancel: onEnd };
+    for (const [n, f] of Object.entries(on)) el.addEventListener(n, f);
+  });
+}
+
+/** A card that can be thrown left or right. onMove(share from -1 to 1), onThrow(-1 or 1).
+ *  Always offer two buttons as well, and call handle.throw(-1 or 1) from them. */
+function throwable(el, { reach = 110, tilt = 14, onMove, onThrow } = {}) {
+  let gone = false;
+  const paint = (x) => { el.style.transform = `translateX(${x}px) rotate(${clamp(x / reach, -2, 2) * tilt * 0.5}deg)`; onMove?.(clamp(x / reach, -1, 1)); };
+  const s = spring(paint, { stiffness: 420, damping: 24, rest: 0.2 });
+  const go = (dir, speed = 1500) => {
+    if (gone) return; gone = true; onMove?.(dir);
+    const from = s.value; s.set(from);
+    const fly = el.animate([{ transform: el.style.transform || 'none' }, { transform: `translateX(${dir * (innerWidth * 0.6 + 300)}px) rotate(${dir * tilt * 2.2}deg)` }],
+      { duration: still.matches ? 1 : clamp(520000 / Math.max(900, Math.abs(speed)), 220, 520), easing: 'cubic-bezier(.3, 0, .8, .6)', fill: 'forwards' });
+    fly.finished.then(() => onThrow?.(dir), () => {});
+  };
+  drag(el, { axis: 'x', start: () => !gone, move: ({ x }) => s.set(x), end: ({ x, vx, cancelled }) => {
+    const aim = x + vx * 0.16;
+    if (!cancelled && Math.abs(aim) > reach && Math.sign(aim) === Math.sign(x)) go(Math.sign(aim), vx); else s.to(0, { velocity: vx });
+  } });
+  return { throw: go };
+}
+
+/** A round knob. Turn it with a pointer, the arrow keys, Page Up and Down, Home and End. Gives el the slider role.
+ *  turn: [first, last] angle in degrees, 0 = straight up. onChange(value, angle). */
+function dial(el, { min = 0, max = 100, step = 1, value = min, label, format = String, turn = [-140, 140], onChange } = {}) {
+  let now = value;
+  const angle = (v) => turn[0] + ((v - min) / (max - min)) * (turn[1] - turn[0]);
+  const s = spring((a) => el.style.setProperty('--turn', `${a}deg`), { stiffness: 380, damping: 26, value: angle(now), rest: 0.05 });
+  const set = (v, tell = true) => {
+    now = clamp(Math.round((v - min) / step) * step + min, min, max);
+    el.setAttribute('aria-valuenow', now); el.setAttribute('aria-valuetext', format(now)); s.to(angle(now)); if (tell) onChange?.(now, angle(now));
+  };
+  Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemin': min, 'aria-valuemax': max, ...(label && { 'aria-label': label }) }).forEach(([k, v]) => el.setAttribute(k, v));
+  let held = 0, raw = 0;
+  const at = (e) => { const r = el.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI; };
+  drag(el, { start: (e) => { held = at(e); raw = now; }, move: ({ event }) => {
+    const a = at(event); let d = a - held; if (d > 180) d -= 360; if (d < -180) d += 360; held = a;
+    raw = clamp(raw + (d / (turn[1] - turn[0])) * (max - min), min, max); set(raw);
+  } });
+  el.addEventListener('keydown', (e) => {
+    const big = Math.max(step, (max - min) / 10), by = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: big, PageDown: -big }[e.key];
+    if (by) set(now + by); else if (e.key === 'Home') set(min); else if (e.key === 'End') set(max); else return;
+    e.preventDefault();
+  });
+  set(value, false);
+  return { set, get value() { return now; } };
+}
+
+/* ---------- things that happen once ---------- */
+
+/** Comes down hard, like a stamp. */
+const slam = (el, { turn = -8, from = 2.6 } = {}) => el.animate(
+  [{ transform: `rotate(${turn * 2}deg) scale(${from})`, opacity: 0 }, { transform: `rotate(${turn}deg) scale(.92)`, opacity: 1, offset: 0.55 }, { transform: `rotate(${turn}deg) scale(1.05)`, offset: 0.75 }, { transform: `rotate(${turn}deg) scale(1)`, opacity: 1 }],
+  { duration: still.matches ? 1 : 300, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' });
+
+/** A short knock. Keep it for moments that matter. */
+const shake = (el, size = 5) => still.matches || el.animate([0, -1, 0.8, -0.5, 0.3, 0].map((k) => ({ transform: `translate(${k * size}px, ${Math.abs(k) * size * 0.6}px)` })), { duration: 260 });
+
+/** Squashes while pressed and springs back. Volume is kept: wider means shorter. */
+function squash(el, { by = 0.12, stiffness = 320, damping = 11 } = {}) {
+  const s = spring((k) => { el.style.scale = `${1 + k * by} ${1 - k * by}`; }, { stiffness, damping, rest: 0.002 });
+  el.addEventListener('pointerdown', () => s.to(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => el.addEventListener(n, () => s.goal && s.to(0)));
+  el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && s.to(0, { velocity: 14 }));
+  return { hit: (v = 14) => s.to(0, { velocity: v }) };
+}
+
+/** Moves children to new places. Change the page inside change(), and everything glides from where it was. */
+function glide(parent, change, { duration = 380, easing = 'cubic-bezier(.3, 1.45, .5, 1)' } = {}) {
+  const was = new Map([...parent.querySelectorAll('[data-glide]')].map((e) => [e, e.getBoundingClientRect()]));
+  change();
+  if (still.matches) return;
+  parent.querySelectorAll('[data-glide]').forEach((e) => {
+    const a = was.get(e), b = e.getBoundingClientRect();
+    if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration, easing });
+  });
+}
+
+/** Rolls a number to its new value. The real value goes in at once for screen readers through aria-label. */
+function count(el, to, { format = (n) => Math.round(n).toLocaleString(), ms = 500 } = {}) {
+  const from = Number(el.dataset.n ?? to), t0 = performance.now(); el.dataset.n = to; cancelAnimationFrame(el._roll);
+  if (still.matches || from === to) { el.textContent = format(to); return; }
+  const frame = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = format(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) el._roll = requestAnimationFrame(frame); };
+  el._roll = requestAnimationFrame(frame);
+}
+
+/* ---------- surfaces ---------- */
+
+/** An endless strip. el holds one row of items. Scrolling the page pushes it faster. Returns { refresh } for when the items change. */
+function marquee(el, { speed = 50, push = 0.25 } = {}) {
+  const row = el.firstElementChild; let x = 0, width = 1, boost = 0, lastY = scrollY;
+  const refresh = () => {
+    [...el.children].slice(1).forEach((c) => c.remove());
+    width = Math.max(1, row.getBoundingClientRect().width);
+    for (let n = Math.ceil(el.clientWidth / width) + 1; n > 0; n--) { const c = row.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); el.append(c); }
+  };
+  addEventListener('scroll', () => { boost = clamp(boost + Math.abs(scrollY - lastY) * push, 0, 14); lastY = scrollY; }, { passive: true });
+  addEventListener('resize', refresh); document.fonts?.ready.then(refresh); refresh();
+  loop(el, (dt) => { boost *= 0.94; x = (x + speed * (1 + boost) * dt) % width; for (const c of el.children) c.style.transform = `translateX(${-x}px)`; });
+  return { refresh };
+}
+
+/** A layer that can be wiped away: fog, dust, scratch film. paint(ctx, w, h) draws the full layer.
+ *  grow: how much comes back each second, 0 to 1. Handle: wipe(x, y) in shares of the size, amount(0..1) sets its strength, reset(). */
+function wipe(canvas, { paint, radius = 46, grow = 0, onWipe } = {}) {
+  const ctx = canvas.getContext('2d'), layer = document.createElement('canvas'), mask = document.createElement('canvas'), m = mask.getContext('2d');
+  let w = 1, h = 1, strength = 1, dirty = true, back = grow;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 1.5); w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
+    for (const c of [canvas, layer, mask]) { c.width = w * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    paint(layer.getContext('2d'), w, h); dirty = true; draw();
+  };
+  const draw = () => {
+    if (!dirty) return; dirty = false; ctx.clearRect(0, 0, w, h); ctx.globalAlpha = strength; ctx.drawImage(layer, 0, 0, w, h);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, 0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
+  };
+  const rub = (x, y, r = radius) => { const g = m.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); dirty = true; };
+  let from = null;
+  const along = (x, y) => { if (from) { const n = Math.ceil(Math.hypot(x - from[0], y - from[1]) / (radius * 0.35)); for (let i = 1; i <= n; i++) rub(from[0] + ((x - from[0]) * i) / n, from[1] + ((y - from[1]) * i) / n); } else rub(x, y); from = [x, y]; draw(); onWipe?.(x / w, y / h); };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = canvas.getBoundingClientRect(); along(e.clientX - r.left, e.clientY - r.top); });
+  canvas.addEventListener('pointerleave', () => { from = null; });
+  canvas.addEventListener('touchmove', (e) => { const r = canvas.getBoundingClientRect(), t = e.touches[0]; along(t.clientX - r.left, t.clientY - r.top); }, { passive: true });
+  canvas.addEventListener('touchend', () => { from = null; });
+  let wait = 0;
+  loop(canvas, (dt) => { // the layer creeps back
+    if ((wait += dt) < 0.1) return; const k = back * wait; wait = 0; if (!k) return;
+    m.save(); m.globalCompositeOperation = 'destination-out'; m.globalAlpha = clamp(k, 0.004, 1); m.fillRect(0, 0, w, h); m.restore(); dirty = true; draw();
+  });
+  new ResizeObserver(size).observe(canvas);
+  return { wipe: (x, y, r) => { rub(x * w, y * h, r); draw(); }, amount(v) { strength = v; dirty = true; draw(); }, grow(v) { back = v; }, reset() { m.clearRect(0, 0, w, h); dirty = true; draw(); } };
+}
+
+// 3D parts people move with their own hands, built on three.js: a turntable to spin, a lid to open, a machine to
+// pull apart, a die to throw, an object that leans toward the pointer, a card to flip.
+//
+// The rules from motion.js hold here too:
+// - The HTML controls are the real controls. Every part has methods for buttons and keys, and calls onChange with
+//   the new state at once, before the animation ends, so a role="status" line can say what happened.
+// - three.js loads when the stage mounts. If it cannot (blocked CDN, no WebGL, the GPU lost later), the stage has
+//   ok: false, its wrapper gets data-stage="off", and every part still keeps its state and calls onChange.
+//   Build models inside if (stage.ok), with stage.THREE.
+// - Nothing is drawn while nothing moves. A still object costs no frames, and a hidden or off-screen stage stops.
+// - Reduced motion lands every movement at once. The pause button (html[data-motion="paused"]) stops idle hints.
+// - An idle hint stops for good at the first touch, click or key.
+// Read references/motion-3d.md before using it.
+
+let T3 = null;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+const motionOff = () => document.documentElement.dataset.motion === 'paused';
+const TURN = Math.PI * 2;
+
+/* ---------- the stage: renderer, camera, light, frames on demand, pointer, pins ---------- */
+
+/**
+ * const stage = await mountStage(canvas, { view: [0, 0.4, 1], fit: 1.6 })
+ * canvas  <canvas aria-label="what it shows, and that the buttons below do the same">, alone in a wrapper with
+ *         position: relative. The wrapper gets data-stage="on" or "off" (show a still picture for "off").
+ * view    the direction the camera looks from, toward target
+ * fit     radius in world units that must stay in frame, at any shape of canvas. stage.fit(r) changes it
+ * light   'studio': a soft room that real materials reflect (MeshStandardMaterial). 'flat': no light, page colours exact
+ * sky, ground  colours of the studio room. They tint reflections, so take them from the palette
+ * swipe   which finger swipes the stage uses on touch screens: 'x' (default, vertical swipes still scroll the page),
+ *         'y' (keep the stage under half the screen height, so there is room to scroll past), or 'any'
+ * shift   [x, y] moves the picture by a fraction of the canvas, to leave room for text beside it
+ */
+async function mountStage(canvas, opts = {}) {
+  const host = canvas.parentElement;
+  const { view = [0, 0.35, 1], target = [0, 0, 0], fov = 30, light = 'studio', sky = '#ffffff', ground = '#8a8a8a',
+    swipe = 'x', shift = [0, 0], maxRatio = 2, exposure = 1 } = opts;
+  let radius = opts.fit ?? 1.5, renderer;
+  try {
+    T3 ??= await import('three');
+    renderer = new T3.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  } catch {
+    return offStage(canvas, host, swipe);
+  }
+  host.dataset.stage = 'on';
+  let ok = true;
+  const scene = new T3.Scene(), camera = new T3.PerspectiveCamera(fov, 1, 0.05, 200);
+  const aim = new T3.Vector3(...target), dir = new T3.Vector3(...view).normalize();
+  if (light === 'studio') {
+    renderer.toneMapping = T3.NeutralToneMapping; renderer.toneMappingExposure = exposure;
+    scene.environment = studioRoom(renderer, sky, ground);
+    const key = new T3.DirectionalLight('#ffffff', 1.2);
+    key.position.set(-3, 6, 4); scene.add(key);
+  }
+
+  function place() {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, a = w / h;
+    const v = T3.MathUtils.degToRad(fov) / 2, side = Math.atan(Math.tan(v) * a);
+    camera.aspect = a;
+    camera.position.copy(dir).multiplyScalar(radius / Math.sin(Math.min(v, side))).add(aim);
+    camera.lookAt(aim);
+    camera.setViewOffset(w, h, -shift[0] * w, -shift[1] * h, w, h); // also updates the projection
+  }
+  function resize() {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
+    renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
+    place(); wake();
+  }
+
+  // Frames only while a part asks for them.
+  const tickers = new Set();
+  let raf = 0, last = 0, seen = true, dirty = true;
+  const can = () => ok && seen && !document.hidden;
+  function frame(now) {
+    raf = 0;
+    const dt = lim((now - last) / 1000, 0.001, 0.05); last = now;
+    for (const f of [...tickers]) if (!f(dt)) tickers.delete(f);
+    draw();
+    if (tickers.size) schedule();
+  }
+  function schedule() {
+    if (raf) return;
+    if (!can()) { dirty = true; return; }
+    last = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  function draw() { dirty = false; renderer.render(scene, camera); placePins(); }
+  function wake() { schedule(); }
+  function tick(fn) { tickers.add(fn); schedule(); return () => tickers.delete(fn); }
+  const resume = () => { if (dirty || tickers.size) schedule(); };
+
+  // First touch ends hints.
+  let touched = false;
+  const touchers = new Set();
+  function touch() { if (touched) return; touched = true; touchers.forEach((f) => f()); }
+
+  /** Every few seconds, until the first touch, run(): start a small nudge that shows what can be moved. */
+  function hint(run, { every = 4200, first = 1400 } = {}) {
+    let timer = 0;
+    const go = () => {
+      timer = 0; if (touched) return;
+      if (!calm.matches && !motionOff() && seen && !document.hidden) run();
+      timer = setTimeout(go, every);
+    };
+    if (!calm.matches) timer = setTimeout(go, first);
+    const stop = () => clearTimeout(timer);
+    touchers.add(stop);
+    return stop;
+  }
+
+  /** A spring stepped by the stage's own frames. Same numbers as motion.js: snappy 520/26, bouncy 260/12, soft 90/18. */
+  function spring({ value = 0, stiffness = 170, damping = 20, rest = 0.001, onUpdate, done } = {}) {
+    let x = value, v = 0, goal = value, run = null;
+    const end = () => { run = null; x = goal; v = 0; onUpdate?.(x, 0); done?.(x); };
+    return {
+      get value() { return x; }, get goal() { return goal; }, get velocity() { return v; }, get moving() { return !!run; },
+      to(g, { velocity } = {}) {
+        goal = g; if (velocity !== undefined) v = velocity;
+        if (instant()) { if (run) run.off = true; end(); wake(); return; }
+        if (run) return;
+        const me = run = { off: false };
+        tick((dt) => {
+          if (me.off) return false;
+          for (let t = dt; t > 1e-6; t -= 1 / 240) { const h = Math.min(t, 1 / 240); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+          if (Math.abs(v) < rest * 20 && Math.abs(goal - x) < rest) { end(); return false; }
+          onUpdate?.(x, v); return true;
+        });
+      },
+      set(g) { if (run) run.off = true; run = null; x = goal = g; v = 0; onUpdate?.(x, 0); wake(); },
+    };
+  }
+  const instant = () => calm.matches || !ok;
+
+  // Pointer: a drag goes to the first gesture that accepts it, a short press with no drag is a tap.
+  const gestures = [], pickers = [];
+  const ray = new T3.Raycaster(), ndc = new T3.Vector2();
+  ray.params.Line.threshold = 0.02;
+  canvas.style.touchAction = swipe === 'y' ? 'pan-x' : swipe === 'any' ? 'none' : 'pan-y';
+  function raycast(cx, cy, objects) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2);
+    ray.setFromCamera(ndc, camera);
+    return ray.intersectObjects([objects].flat().filter(Boolean), true).find((h) => h.object.visible && !h.object.userData.noPick) ?? null;
+  }
+  const owner = (hit, list) => { for (let o = hit?.object; o; o = o.parent) { const i = list.indexOf(o); if (i >= 0) return i; } return -1; };
+  function findPick(e) {
+    for (const p of pickers) {
+      const hit = raycast(e.clientX, e.clientY, p.objects), i = owner(hit, p.objects);
+      if (i >= 0) return { p, i };
+    }
+    return null;
+  }
+  let down = null, active = null, hovered = null;
+  const info = (e) => ({ x: e.clientX - down.x0, y: e.clientY - down.y0, vx: down.vx, vy: down.vy, x0: down.x0, y0: down.y0,
+    type: down.type, width: canvas.clientWidth, height: canvas.clientHeight, event: e });
+  const on = {
+    pointerdown(e) {
+      if (e.button > 0 || down) return;
+      touch();
+      down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, px: e.clientX, py: e.clientY, t: e.timeStamp, pt: e.timeStamp, vx: 0, vy: 0, type: e.pointerType };
+      canvas.setPointerCapture?.(e.pointerId);
+    },
+    pointermove(e) {
+      if (!down) { if (e.pointerType === 'mouse') hover(e); return; }
+      if (e.pointerId !== down.id) return;
+      const dt = Math.max(1, e.timeStamp - down.pt) / 1000;
+      down.vx = down.vx * 0.4 + ((e.clientX - down.px) / dt) * 0.6; down.vy = down.vy * 0.4 + ((e.clientY - down.py) / dt) * 0.6;
+      down.px = e.clientX; down.py = e.clientY; down.pt = e.timeStamp;
+      const i = info(e);
+      if (!active && Math.hypot(i.x, i.y) > 6) {
+        active = gestures.find((g) => g.start?.(i) !== false) ?? 'none';
+        if (active !== 'none') canvas.style.cursor = 'grabbing';
+      }
+      if (active && active !== 'none') active.move?.(i);
+    },
+    pointerup(e) {
+      if (!down || e.pointerId !== down.id) return;
+      if (e.timeStamp - down.pt > 90) down.vx = down.vy = 0; // held still before letting go
+      const i = info(e); i.cancelled = e.type === 'pointercancel';
+      if (active && active !== 'none') active.end?.(i);
+      else if (!active && !i.cancelled && e.timeStamp - down.t < 600) { const f = findPick(e); f?.p.onPick(f.i, e); }
+      down = null; active = null; canvas.style.cursor = '';
+    },
+  };
+  on.pointercancel = on.pointerup;
+  function hover(e) {
+    const f = findPick(e), key = f ? f.p.objects[f.i] : null;
+    canvas.style.cursor = f ? 'pointer' : gestures.length ? 'grab' : '';
+    if (key === hovered) return;
+    for (const p of pickers) p.onHover?.(f?.p === p ? f.i : -1);
+    hovered = key;
+  }
+  const leave = () => { if (hovered) { hovered = null; for (const p of pickers) p.onHover?.(-1); } };
+  for (const [n, f] of Object.entries(on)) canvas.addEventListener(n, f);
+  canvas.addEventListener('pointerleave', leave);
+
+  // Pins: HTML elements that follow a point on an object. The page styles them with --x and --y.
+  const pins = new Set(), v3 = new T3.Vector3();
+  function placePins() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const p of pins) {
+      p.obj.updateWorldMatrix(true, false);
+      v3.set(...p.offset); p.obj.localToWorld(v3); v3.project(camera);
+      p.el.style.setProperty('--x', (((v3.x + 1) / 2) * w).toFixed(1) + 'px');
+      p.el.style.setProperty('--y', (((1 - v3.y) / 2) * h).toFixed(1) + 'px');
+      p.el.toggleAttribute('data-off', !(v3.z < 1 && (p.when?.() ?? true)));
+    }
+  }
+
+  const ro = new ResizeObserver(resize);
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; resume(); });
+  const mo = new MutationObserver(() => { if (!motionOff()) resume(); });
+  const lost = (e) => { e.preventDefault(); ok = false; tickers.clear(); cancelAnimationFrame(raf); raf = 0; host.dataset.stage = 'off'; };
+  ro.observe(canvas); io.observe(canvas);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
+  document.addEventListener('visibilitychange', resume);
+  canvas.addEventListener('webglcontextlost', lost);
+  resize();
+
+  return {
+    get ok() { return ok; }, THREE: T3, scene, camera, renderer, canvas, host, swipe,
+    get touched() { return touched; },
+    add(...o) { scene.add(...o); wake(); },
+    wake, tick, hint, spring, touch, instant, raycast,
+    onTouch(f) { touchers.add(f); },
+    /** Reframe: radius to keep in view, and optionally a new point to look at. Cheap enough to call every frame. */
+    fit(r, to) { radius = r; if (to) aim.set(...to); place(); wake(); },
+    /** { start(info) => false to refuse, move(info), end(info) }. info: x, y (pixels from the start), vx, vy (pixels a second), type */
+    gesture(g) { gestures.push(g); return () => gestures.splice(gestures.indexOf(g), 1); },
+    /** Tap or click on one of objects calls onPick(index). onHover(index or -1) for a mouse. */
+    pickable(objects, onPick, { onHover } = {}) { const p = { objects, onPick, onHover }; pickers.push(p); return () => pickers.splice(pickers.indexOf(p), 1); },
+    pin(el, obj, { offset = [0, 0, 0], when } = {}) { const p = { el, obj, offset, when }; pins.add(p); wake(); return () => pins.delete(p); },
+    keys: (el, map) => keysOn(el, map, touch),
+    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames: renderer.info.render.frame }),
+    destroy() {
+      tickers.clear(); cancelAnimationFrame(raf);
+      ro.disconnect(); io.disconnect(); mo.disconnect();
+      document.removeEventListener('visibilitychange', resume);
+      canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointerleave', leave);
+      for (const [n, f] of Object.entries(on)) canvas.removeEventListener(n, f);
+      scene.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => { m?.map?.dispose(); m?.alphaMap?.dispose(); m?.dispose(); }); });
+      scene.environment?.dispose(); renderer.dispose();
+    },
+  };
+}
+
+/** The stand-in when three.js or WebGL is missing: same methods, no drawing, every movement lands at once. */
+function offStage(canvas, host, swipe) {
+  if (host) host.dataset.stage = 'off';
+  const none = () => () => {};
+  return {
+    ok: false, THREE: null, scene: null, camera: null, renderer: null, canvas, host, swipe, touched: true,
+    add() {}, wake() {}, tick: none, hint: none, touch() {}, instant: () => true, raycast: () => null, onTouch() {}, fit() {},
+    gesture: none, pickable: none, pin: none, keys: (el, map) => keysOn(el, map, () => {}), info: () => ({}), destroy() {},
+    spring({ value = 0, onUpdate, done } = {}) {
+      let x = value;
+      return { get value() { return x; }, get goal() { return x; }, velocity: 0, moving: false,
+        to(g) { x = g; onUpdate?.(x, 0); done?.(x); }, set(g) { x = g; onUpdate?.(x, 0); } };
+    },
+  };
+}
+
+/** stage.keys(el, { ArrowLeft: () => part.prev(), ' ': () => part.toggle() }). Counts as a touch. */
+function keysOn(el, map, touch) {
+  el.addEventListener('keydown', (e) => {
+    const f = map[e.key];
+    if (!f || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); touch(); f(e);
+  });
+}
+
+/** A small out-and-back movement for hints: fn(k) gets 0 > 1 > 0. Stops at once on a touch or the pause button. */
+function nudge(stage, seconds, fn) {
+  let t = 0;
+  stage.tick((dt) => {
+    t += dt;
+    if (stage.touched || motionOff() || t >= seconds) { fn(0); return false; }
+    fn(Math.sin((Math.PI * t) / seconds)); return true;
+  });
+}
+
+/** A soft room rendered into an environment map, so metal, glaze and plastic have something to reflect. */
+function studioRoom(renderer, sky, ground) {
+  const room = new T3.Scene(), geo = new T3.SphereGeometry(10, 32, 16), pos = geo.attributes.position, col = [];
+  const a = new T3.Color(sky), b = new T3.Color(ground), c = new T3.Color();
+  for (let i = 0; i < pos.count; i++) { c.copy(b).lerp(a, lim(pos.getY(i) / 10 + 0.55, 0, 1)); col.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new T3.Float32BufferAttribute(col, 3));
+  room.add(new T3.Mesh(geo, new T3.MeshBasicMaterial({ side: T3.BackSide, vertexColors: true })));
+  for (const [x, y, z, w, h, k] of [[-5, 6, 4, 6, 4, 3], [6, 3, 3, 3, 6, 1.6], [0, 1, -7, 9, 2, 0.9]]) {
+    const box = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: new T3.Color(k, k, k), side: T3.DoubleSide }));
+    box.position.set(x, y, z); box.lookAt(0, 0, 0); room.add(box);
+  }
+  const pm = new T3.PMREMGenerator(renderer), map = pm.fromScene(room, 0.04).texture;
+  pm.dispose(); room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  return map;
+}
+
+/* ---------- shapes for modelling ---------- */
+
+/** A box with rounded edges and corners, centred. For dice, cases, buttons, phones. */
+function roundedBox(w, h, d, r = 0.08, smooth = 3) {
+  const s = new T3.Shape(), e = 1e-5, q = r - e, x = w - r * 2, y = h - r * 2;
+  s.absarc(e, e, e, -Math.PI / 2, -Math.PI, true);
+  s.absarc(e, y, e, Math.PI, Math.PI / 2, true);
+  s.absarc(x, y, e, Math.PI / 2, 0, true);
+  s.absarc(x, e, e, 0, -Math.PI / 2, true);
+  const g = new T3.ExtrudeGeometry(s, { depth: d - r * 2, bevelEnabled: true, bevelSegments: smooth * 2, steps: 1, bevelSize: q, bevelThickness: r, curveSegments: smooth });
+  g.center();
+  return g;
+}
+
+/** Turns a side profile [[radius, height], ...] into a round object: jars, bowls, knobs, bottles. */
+const lathe = (profile, segments = 48) => new T3.LatheGeometry(profile.map(([r, y]) => new T3.Vector2(r, y)), segments);
+
+/** Draws on a 2D canvas and returns a texture. For labels as pictures, patterns, die faces. Keep words in HTML. */
+function canvasTexture(w, h, draw, { srgb = true } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new T3.CanvasTexture(c);
+  t.colorSpace = srgb ? T3.SRGBColorSpace : T3.NoColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+/** A soft round shadow on the floor. Cheaper and calmer than real shadows. */
+function blobShadow(radius = 1, { opacity = 0.3, color = '#000000' } = {}) {
+  const alpha = canvasTexture(128, 128, (c, w) => {
+    const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#777'); g.addColorStop(1, '#000');
+    c.fillStyle = g; c.fillRect(0, 0, w, w);
+  }, { srgb: false });
+  const m = new T3.Mesh(new T3.PlaneGeometry(radius * 2, radius * 2), new T3.MeshBasicMaterial({ color, alphaMap: alpha, transparent: true, opacity, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.002; m.userData.noPick = true; m.renderOrder = -1;
+  return m;
+}
+
+/** Thin lines on every hard edge inside object: technical drawings, blueprints. */
+function edges(object, color, { angle = 25, opacity = 1 } = {}) {
+  const list = [];
+  object.traverse((o) => o.isMesh && !o.userData.noPick && list.push(o));
+  for (const m of list) {
+    const l = new T3.LineSegments(new T3.EdgesGeometry(m.geometry, angle), new T3.LineBasicMaterial({ color, transparent: opacity < 1, opacity }));
+    l.userData.noPick = true; m.add(l);
+  }
+  return object;
+}
+
+/** A thick outline drawn behind a smooth mesh, like an ink line around a sticker. width in world units. */
+function outline(mesh, color, width = 0.03) {
+  const m = new T3.MeshBasicMaterial({ color, side: T3.BackSide });
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${width.toFixed(4)};`); };
+  const shell = new T3.Mesh(mesh.geometry, m);
+  shell.userData.noPick = true; mesh.add(shell);
+  return mesh;
+}
+
+/* ---------- the parts ---------- */
+
+/**
+ * Turn an object round its axis by dragging, with weight, and stop facing one of `steps` sides.
+ * const t = turntable(stage, tray, { steps: 6, onChange: (i) => ..., onFront: (i) => ... })
+ * t.next(), t.prev(), t.turnTo(i), t.index. onFront follows the drag live (for highlights); onChange is the settled choice.
+ * Item i of the object should sit at angle i * 360 / steps round the axis, so turnTo(i) brings it to the front.
+ */
+function turntable(stage, obj, { steps = 6, start = 0, axis = 'y', drag = true, sway = 0.32, onChange, onFront } = {}) {
+  const step = TURN / steps, wrap = (i) => ((i % steps) + steps) % steps, frontOf = (a) => wrap(Math.round(-a / step));
+  let index = wrap(start), front = index, off = 0;
+  const apply = () => { if (obj) obj.rotation[axis] = s.value + off; const f = frontOf(s.value); if (f !== front) { front = f; onFront?.(f); } };
+  const s = stage.spring({ value: -index * step, stiffness: 90, damping: 15, rest: 0.0005, onUpdate: apply });
+  const near = (g) => g + Math.round((s.value - g) / TURN) * TURN;
+  function turnTo(i, velocity) {
+    i = wrap(i); const changed = i !== index; index = i;
+    if (changed) onChange?.(i);
+    s.to(near(-i * step), { velocity });
+  }
+  if (drag) {
+    let a0 = 0;
+    const k = () => (Math.PI * 1.1) / Math.max(320, stage.canvas.clientWidth);
+    stage.gesture({
+      start: (i) => Math.abs(i.x) >= Math.abs(i.y) * 0.8 && ((a0 = s.value), true),
+      move: (i) => s.set(a0 + i.x * k()),
+      end: (i) => {
+        const v = i.vx * k(), land = s.value + v * 0.3;
+        const n = Math.round(-land / step), cur = Math.round(-s.value / step);
+        turnTo(lim(n, cur - steps, cur + steps), v);
+      },
+    });
+  }
+  if (sway) stage.hint(() => nudge(stage, 1.4, (k) => { off = k * sway; apply(); }));
+  apply();
+  return {
+    get index() { return index; }, get front() { return front; },
+    turnTo: (i) => { stage.touch(); turnTo(i); }, next: () => { stage.touch(); turnTo(index + 1); }, prev: () => { stage.touch(); turnTo(index - 1); },
+  };
+}
+
+/**
+ * A lid, door or cover on a hinge. Drag it up (or sideways on a phone) to open; it bounces as it lands.
+ * Put the lid inside a pivot group whose origin is the hinge line.
+ * const h = hinge(stage, pivot, { axis: 'x', open: -1.9, grab: lidMesh, onChange: (isOpen) => ... })
+ * h.open(), h.close(), h.toggle(), h.isOpen. onMove(p) gets 0 (shut) to 1 (open) while it moves.
+ */
+function hinge(stage, pivot, { axis = 'x', shut = 0, open = -1.9, grab, peek = 0.14, onChange, onMove } = {}) {
+  let isOpen = false, off = 0;
+  const apply = (p) => { const q = Math.max(0, p + off); if (pivot) pivot.rotation[axis] = shut + (open - shut) * q; onMove?.(q); };
+  const s = stage.spring({ value: 0, stiffness: 150, damping: 12, rest: 0.001, onUpdate: apply });
+  const set = (o, velocity) => { const changed = o !== isOpen; isOpen = o; if (changed) onChange?.(o); s.to(o ? 1 : 0, { velocity }); };
+  let p0 = 0;
+  const along = (i) => (i.type === 'touch' && stage.swipe === 'x' ? i.x / (i.width * 0.45) : -i.y / (i.height * 0.45));
+  stage.gesture({
+    start: (i) => (!grab || !!stage.raycast(i.x0, i.y0, grab)) && ((p0 = s.value), true),
+    move: (i) => s.set(lim(p0 + along(i), 0, 1.08)),
+    end: (i) => {
+      const v = along({ ...i, x: i.vx, y: i.vy }); // the same mapping turns pixels a second into opening a second
+      set(s.value + v * 0.15 > 0.5, v);
+    },
+  });
+  if (peek) stage.hint(() => nudge(stage, 1.1, (k) => { off = k * peek; apply(s.value); }));
+  return {
+    get isOpen() { return isOpen; }, get value() { return s.value; },
+    open: () => { stage.touch(); set(true); }, close: () => { stage.touch(); set(false); }, toggle: () => { stage.touch(); set(!isOpen); },
+  };
+}
+
+/**
+ * An exploded view: parts slide apart along their own paths, one after another, and back together.
+ * const x = explode(stage, [{ object: lid, move: [0, 1.2, 0] }, { object: blade, move: [0, 0.6, 0], turn: [0, 1, 0] }], { onChange, onMove })
+ * x.open(), x.close(), x.toggle(), x.set(0..1) for a slider, x.focus(i or [i, j]) dims every other part (-1 for none).
+ * Drag on the stage pulls it apart: up with a mouse, and on a phone along stage.swipe.
+ */
+function explode(stage, parts, { stagger = 0.5, drag = true, peek = 0.1, onChange, onMove } = {}) {
+  const n = parts.length, base = parts.map(({ object }) => object && { p: object.position.clone(), r: object.rotation.clone() });
+  let isOpen = false, off = 0, focused = -1;
+  const apply = (v) => {
+    const t = Math.max(0, v + off);
+    parts.forEach(({ object, move = [0, 0, 0], turn = [0, 0, 0] }, i) => {
+      if (!object) return;
+      const d = n > 1 ? (i / (n - 1)) * stagger : 0, q = lim(t * (1 + stagger) - d, 0, Math.max(1, t));
+      object.position.set(base[i].p.x + move[0] * q, base[i].p.y + move[1] * q, base[i].p.z + move[2] * q);
+      object.rotation.set(base[i].r.x + turn[0] * q, base[i].r.y + turn[1] * q, base[i].r.z + turn[2] * q);
+    });
+    onMove?.(t);
+  };
+  const s = stage.spring({ value: 0, stiffness: 120, damping: 14, rest: 0.001, onUpdate: apply });
+  const snap = (o, velocity) => { const changed = o !== isOpen; isOpen = o; if (changed) onChange?.(o); s.to(o ? 1 : 0, { velocity }); };
+
+  // Each part fades on its own when another is in focus.
+  const looks = parts.map(({ object }) => {
+    const mats = [];
+    object?.traverse((o) => { if (o.material && !o.userData.noFade) { o.material = o.material.clone(); o.material.transparent = true; mats.push([o.material, o.material.opacity, o.material.depthWrite]); } });
+    return stage.spring({ value: 1, stiffness: 260, damping: 26, onUpdate: (k) => mats.forEach(([m, a, w]) => { m.opacity = a * k; m.depthWrite = w && k > 0.6; }) });
+  });
+
+  if (drag) {
+    let v0 = 0;
+    const along = (i) => (i.type === 'touch' && stage.swipe === 'x' ? Math.abs(i.x) / (i.width * 0.5) : -i.y / (i.height * 0.5));
+    stage.gesture({
+      start: (i) => ((v0 = s.value), true),
+      move: (i) => { const v = lim(v0 + along(i), 0, 1.05); s.set(v); const o = v > 0.5; if (o !== isOpen) { isOpen = o; onChange?.(o); } },
+      end: (i) => { const v = i.type === 'touch' && stage.swipe === 'x' ? 0 : -i.vy / (i.height * 0.5); snap(s.value + v * 0.12 > 0.5, v); },
+    });
+  }
+  if (peek) stage.hint(() => nudge(stage, 1.2, (k) => { off = k * peek; apply(s.value); }));
+  apply(0);
+  return {
+    get isOpen() { return isOpen; }, get value() { return s.value; }, get focused() { return focused; },
+    open: () => { stage.touch(); snap(true); }, close: () => { stage.touch(); snap(false); }, toggle: () => { stage.touch(); snap(!isOpen); },
+    set: (v) => { stage.touch(); const o = v > 0.5; if (o !== isOpen) { isOpen = o; onChange?.(o); } s.to(lim(v, 0, 1)); },
+    focus: (i) => { const keep = [i].flat(); focused = i; looks.forEach((l, k) => l.to(keep[0] < 0 || keep.includes(k) ? 1 : 0.16)); },
+  };
+}
+
+/**
+ * A die (or any block with six faces) thrown onto the floor: it tumbles, bounces and settles with a chosen face up.
+ * The result is picked first, so a test, a button and a screen reader all know it straight away.
+ * const r = roll(stage, die, { labels: ['A', 'B', 'C', 'D', 'E', 'F'], onThrow: (label) => ..., onRest: (label) => ... })
+ * labels follow BoxGeometry's face order: +x, -x, +y, -y, +z, -z. r.toss() or r.toss({ face: 2, power: 1.2 }).
+ * Flick the stage or tap the die to throw. The die's position when roll() is called is where it lands.
+ * onMove(die) runs on every frame of a throw, for a shadow or a sound that follows the die.
+ * hop is the height of the first bounce. It is cut short when the canvas has no room above the die, so the die never leaves the picture.
+ */
+function roll(stage, die, { labels = ['1', '6', '2', '5', '3', '4'], ups, size = 1, hop = 2.2, onThrow, onRest, onMove } = {}) {
+  const T = stage.THREE, N = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const U = ups ?? [[0, 1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0], [0, 1, 0]]; // which way is "up" on each face's picture
+  let face = 2, rolling = false, lastFace = -1;
+  const home = die?.position.clone();
+  // The turn that puts face f on top, with its picture upright for a camera in front.
+  function rest(f, jitter = 0) {
+    const up = new T.Vector3(0, 1, 0), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(...N[f]), up);
+    const u = new T.Vector3(...U[f]).applyQuaternion(q);
+    return new T.Quaternion().setFromAxisAngle(up, Math.PI - Math.atan2(u.x, u.z) + jitter).multiply(q);
+  }
+  if (die) die.quaternion.copy(rest(face));
+
+  // how high the die may hop before its top corner leaves the picture: a short canvas gets a short hop
+  const probe = new T.Vector3();
+  function headroom(d, wander) {
+    const r = size * 0.87; let lo = 0, hi = hop * 1.5;
+    for (let i = 0; i < 18; i++) {
+      const m = (lo + hi) / 2;
+      probe.set(home.x + d.x * wander, home.y + m + r, home.z + d.z * wander).project(stage.camera);
+      if (probe.y < 0.9) lo = m; else hi = m;
+    }
+    return lo;
+  }
+
+  function toss({ face: f, power = 1, dir = [Math.random() - 0.5, 1] } = {}) {
+    if (rolling) return;
+    stage.touch();
+    if (f == null) f = Math.floor(Math.random() * 6);
+    face = f; lastFace = f;
+    onThrow?.(labels[f], f);
+    if (!die || stage.instant()) { if (die) { die.quaternion.copy(rest(f)); stage.wake(); } onRest?.(labels[f], f); return; }
+    rolling = true;
+    const p = lim(power, 0.5, 1.5), d = new T.Vector3(dir[0], 0, -dir[1]).normalize();
+    const h = Math.min(hop * p, headroom(d, 0.45 * p * size)), heights = [h, h * 0.32, h * 0.1];
+    const durs = heights.map((x) => 0.42 * Math.sqrt(Math.max(x, 0.05) / size)), D = durs.reduce((a, b) => a + b, 0) + 0.12;
+    const axis = new T.Vector3(0, 1, 0).cross(d).normalize().negate();
+    const end = rest(f, (Math.random() - 0.5) * 0.4), from = die.quaternion.clone(), spins = TURN * (2 + Math.round(p * 1.5));
+    const q = new T.Quaternion(), turn = new T.Quaternion();
+    let t = 0;
+    stage.tick((dt) => {
+      t += dt;
+      const u = Math.min(1, t / D);
+      let k = t, y = 0, squash = 0;
+      for (let i = 0; i < 3; i++) { // which hop are we in
+        if (k < durs[i]) { const s = k / durs[i]; y = heights[i] * 4 * s * (1 - s); break; }
+        k -= durs[i];
+        if (i === 2) y = 0;
+      }
+      let c = 0; for (const x of durs) { c += x; squash = Math.max(squash, Math.exp(-(((t - c) / 0.05) ** 2))); }
+      const wander = Math.sin(Math.PI * u) * 0.45 * p * size;
+      die.position.set(home.x + d.x * wander, home.y + y, home.z + d.z * wander);
+      die.scale.set(1 + squash * 0.06, 1 - squash * 0.1, 1 + squash * 0.06);
+      turn.setFromAxisAngle(axis, spins * Math.pow(1 - u, 2.2));
+      q.copy(turn).multiply(end);
+      die.quaternion.slerpQuaternions(from, q, Math.min(1, t / (D * 0.12)) ** 0.5);
+      if (u >= 1) { die.position.copy(home); die.scale.set(1, 1, 1); die.quaternion.copy(end); rolling = false; onMove?.(die); onRest?.(labels[f], f); return false; }
+      onMove?.(die);
+      return true;
+    });
+  }
+
+  if (die) {
+    stage.pickable([die], () => toss());
+    stage.gesture({
+      start: () => !rolling,
+      move: () => {},
+      end: (i) => { const sp = Math.hypot(i.vx, i.vy); if (sp > 250) toss({ power: sp / 1400, dir: [i.vx / sp, -i.vy / sp || 1] }); },
+    });
+    stage.hint(() => {
+      let y = home.y;
+      nudge(stage, 0.5, (k) => { die.position.y = y + k * 0.18 * size; });
+    }, { every: 5200, first: 1800 });
+  }
+  return { toss, get face() { return labels[face]; }, get index() { return face; }, get rolling() { return rolling; }, get thrown() { return lastFace >= 0; } };
+}
+
+/**
+ * Leans an object toward a mouse pointer over the stage, and back when it leaves. Touch and reduced motion leave it still.
+ * Give tilt its own group around the object, so it does not fight a turntable or a hinge.
+ */
+function tilt(stage, group, { max = 0.22, el = stage.canvas } = {}) {
+  const rx = stage.spring({ stiffness: 120, damping: 16, onUpdate: (v) => { if (group) group.rotation.x = v; } });
+  const ry = stage.spring({ stiffness: 120, damping: 16, onUpdate: (v) => { if (group) group.rotation.y = v; } });
+  const onMove = (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons || calm.matches || !group) return;
+    const r = el.getBoundingClientRect();
+    ry.to((((e.clientX - r.left) / r.width) * 2 - 1) * max);
+    rx.to((((e.clientY - r.top) / r.height) * 2 - 1) * max * 0.6);
+  };
+  const back = () => { rx.to(0); ry.to(0); };
+  el.addEventListener('pointermove', onMove); el.addEventListener('pointerleave', back);
+  return { reset: back, destroy() { el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', back); } };
+}
+
+/**
+ * A card, tile or coin with two sides. Drag sideways to turn it over, or call flip().
+ * const f = flip(stage, card, { onChange: (side) => ... }). f.flip(), f.show(0 or 1), f.side. The back faces away at side 0.
+ */
+function flip(stage, obj, { axis = 'y', drag = true, wobble = 0.3, onChange } = {}) {
+  let turns = 0, off = 0;
+  const side = () => ((turns % 2) + 2) % 2;
+  const apply = (a) => { if (obj) obj.rotation[axis] = a + off; };
+  const s = stage.spring({ value: 0, stiffness: 160, damping: 15, rest: 0.0008, onUpdate: apply });
+  const go = (n, velocity) => { const was = side(); turns = n; if (side() !== was) onChange?.(side()); s.to(turns * Math.PI, { velocity }); };
+  if (drag) {
+    let a0 = 0;
+    const k = () => Math.PI / Math.max(240, stage.canvas.clientWidth * 0.6);
+    stage.gesture({
+      start: (i) => Math.abs(i.x) >= Math.abs(i.y) * 0.8 && ((a0 = s.value), true),
+      move: (i) => s.set(a0 + i.x * k()),
+      end: (i) => go(Math.round((s.value + i.vx * k() * 0.15) / Math.PI), i.vx * k()),
+    });
+  }
+  if (wobble) stage.hint(() => nudge(stage, 1, (k) => { off = k * wobble; apply(s.value); }));
+  return {
+    get side() { return side(); },
+    flip: () => { stage.touch(); go(turns + 1); },
+    show: (n) => { stage.touch(); if (side() !== n) go(turns + 1); },
+  };
+}
+
+const $ = (s) => document.querySelector(s);
+const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+
+// The parts. To make it a real shop, edit this list and the prices.
+const ITEMS = [
+  { name: 'Lid', wrong: 'Cracked or lost. A loose lid sprays.', price: 120 },
+  { name: 'Jar, 1 litre', wrong: 'A cracked base, or a dented wall that rubs the blades.', price: 650 },
+  { name: 'Jar gasket', wrong: 'Leaks from under the jar.', price: 60 },
+  { name: 'Blade assembly', wrong: 'Blunt blades, a grinding noise, or a wobble.', price: 480 },
+  { name: 'Motor coupler', wrong: 'The motor hums but the blades do not turn.', price: 90 },
+  { name: 'Speed knob', wrong: 'Cracked, or spins without clicking into place.', price: 70 },
+  { name: 'Carbon brushes, pair', wrong: 'Sparks through the vents, and a weak motor.', price: 150 },
+  { name: 'Rubber feet, set of 4', wrong: 'The grinder walks across the counter.', price: 80 },
+];
+const slip = new Set();
+let picked = -1;
+
+/* ---------- the parts list and the slip ---------- */
+const bom = $('#bom');
+ITEMS.forEach((it, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="no">${i + 1}</td><td><strong>${it.name}</strong></td><td class="wrong">${it.wrong}</td><td class="money">${rupees(it.price)}</td><td class="add"><button class="btn" type="button" aria-pressed="false">Add<span class="vh"> ${it.name.toLowerCase()}</span> to slip</button></td>`;
+  tr.querySelector('.add').firstChild.addEventListener('click', () => toggleSlip(i));
+  bom.append(tr);
+});
+const rows = [...bom.rows];
+const keys = ITEMS.map((it, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<button class="keybtn" type="button" aria-pressed="false"><span class="n" aria-hidden="true">${i + 1}</span>${it.name}</button>`;
+  li.firstChild.addEventListener('click', () => pick(i));
+  $('#key').append(li);
+  return li.firstChild;
+});
+function toggleSlip(i) {
+  slip.has(i) ? slip.delete(i) : slip.add(i);
+  drawSlip();
+  const n = slip.size, sum = [...slip].reduce((s, k) => s + ITEMS[k].price, 0);
+  say(`${ITEMS[i].name} ${slip.has(i) ? 'added to' : 'taken off'} your slip. ${n} part${n === 1 ? '' : 's'}, ${rupees(sum)}.`);
+}
+function drawSlip() {
+  const list = [...slip].sort((a, b) => a - b), sum = list.reduce((s, k) => s + ITEMS[k].price, 0);
+  $('#slip-list').innerHTML = list.map((k) => `<li><span>${k + 1}. ${ITEMS[k].name}</span><span>${rupees(ITEMS[k].price)}</span></li>`).join('');
+  $('#slip-empty').hidden = list.length > 0;
+  $('#slip-total').hidden = !list.length;
+  $('#slip-sum').textContent = rupees(sum);
+  rows.forEach((tr, k) => { const b = tr.querySelector('.add .btn'), n = ITEMS[k].name.toLowerCase(); b.setAttribute('aria-pressed', slip.has(k)); b.innerHTML = slip.has(k) ? `On slip<span class="vh">: ${n}</span>, remove` : `Add<span class="vh"> ${n}</span> to slip`; });
+  if (picked >= 0) { const b = $('#card-add'); b.setAttribute('aria-pressed', slip.has(picked)); b.textContent = slip.has(picked) ? 'On slip, remove' : 'Add to slip'; }
+}
+$('#card-add').addEventListener('click', () => picked >= 0 && toggleSlip(picked));
+const say = (t) => { $('#status').textContent = t; };
+
+/* ---------- the 3D drawing ---------- */
+const stage = await mountStage($('#grinder'), { view: [0.72, 0.5, 1], fov: 22, fit: 1.45, target: [0, 1.15, 0], light: 'flat', swipe: 'y' });
+const T = stage.THREE;
+const LINE = '#FFFFFF', FILL = '#5B93E8', PICK = '#FFE15A';
+// Which drawn piece belongs to which item. The carbon brushes are two pieces, one item.
+const PIECE_ITEM = [0, 1, 2, 3, 4, 5, 6, 6, 7];
+let pieces = PIECE_ITEM.map(() => ({ object: null })), turnGroup = null;
+
+function drawn(geo, { lineGeo = geo, angle = 20, fill = 0.22, side } = {}) {
+  const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: FILL, transparent: true, opacity: fill, depthWrite: false, side: side ?? T.FrontSide }));
+  const l = new T.LineSegments(new T.EdgesGeometry(lineGeo, angle), new T.LineBasicMaterial({ color: LINE, transparent: true }));
+  l.userData.noPick = true; m.add(l);
+  return m;
+}
+const turned = (profile, segs = 48) => [lathe(profile, segs), lathe(profile, 16)]; // smooth fill, 16 drawn lines round it
+function star(teeth, r1, r2, h) {
+  const s = new T.Shape();
+  for (let i = 0; i <= teeth * 2; i++) { const a = (i / (teeth * 2)) * Math.PI * 2, r = i % 2 ? r2 : r1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  const g = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g;
+}
+
+if (stage.ok) {
+  const all = new T.Group(); turnGroup = new T.Group(); turnGroup.add(all);
+  // base with the motor: drawn, not sold
+  const base = drawn(roundedBox(1.5, 0.85, 1.2, 0.12, 1), { angle: 30, fill: 0.16 });
+  base.position.y = 0.485; all.add(base);
+  const seat = drawn(new T.CylinderGeometry(0.5, 0.54, 0.05, 48), { lineGeo: new T.CylinderGeometry(0.5, 0.54, 0.05, 16) }); seat.position.y = 0.935; all.add(seat);
+  // 1 lid
+  const [lidG, lidL] = turned([[0, 2.16], [0.5, 2.16], [0.55, 2.19], [0.5, 2.24], [0.14, 2.25], [0.11, 2.33], [0, 2.34]]);
+  const lid = drawn(lidG, { lineGeo: lidL });
+  // 2 jar with handle
+  const [jarG, jarL] = turned([[0.001, 1.06], [0.4, 1.06], [0.41, 1.12], [0.52, 2.12], [0.54, 2.15]]);
+  const jar = drawn(jarG, { lineGeo: jarL, side: T.DoubleSide });
+  const handle = drawn(new T.TorusGeometry(0.3, 0.05, 8, 18, Math.PI), { angle: 35 });
+  handle.rotation.z = -Math.PI / 2; handle.position.set(0.56, 1.62, 0); jar.add(handle);
+  // 3 gasket
+  const gasket = drawn(new T.TorusGeometry(0.34, 0.03, 8, 40), { lineGeo: new T.TorusGeometry(0.34, 0.03, 4, 16), angle: 35 });
+  gasket.rotation.x = Math.PI / 2; gasket.position.y = 1.075;
+  // 4 blade assembly: hub, four blades, the small coupler under it
+  const blades = new T.Group();
+  const hub = drawn(new T.CylinderGeometry(0.1, 0.13, 0.16, 24), { lineGeo: new T.CylinderGeometry(0.1, 0.13, 0.16, 8) }); hub.position.y = 1.15; blades.add(hub);
+  [[0, 0.35], [Math.PI / 2, -0.35], [Math.PI, 0.2], [Math.PI * 1.5, -0.2]].forEach(([a, tip]) => {
+    const b = drawn(new T.BoxGeometry(0.62, 0.015, 0.09), { angle: 30, fill: 0.35 });
+    b.position.y = 1.2 + tip * 0.08; b.rotation.set(0, a, tip); blades.add(b);
+  });
+  const small = drawn(star(6, 0.12, 0.08, 0.06), { angle: 30 }); small.position.y = 0.975; blades.add(small);
+  // 5 motor coupler
+  const coupler = drawn(star(6, 0.17, 0.11, 0.08), { angle: 30 }); coupler.position.y = 0.94;
+  // 6 speed knob, on the front
+  const knob = drawn(new T.CylinderGeometry(0.17, 0.17, 0.09, 32), { lineGeo: new T.CylinderGeometry(0.17, 0.17, 0.09, 12), fill: 0.3 });
+  knob.rotation.x = Math.PI / 2; knob.position.set(0, 0.5, 0.65);
+  const tick = drawn(new T.BoxGeometry(0.03, 0.11, 0.03), { angle: 30 }); tick.position.set(0, 0.06, 0.0); knob.add(tick);
+  // 7 carbon brushes, one each side of the motor
+  const brush = (x) => { const b = drawn(roundedBox(0.26, 0.11, 0.13, 0.02, 1), { angle: 30, fill: 0.35 }); b.position.set(x, 0.5, 0); return b; };
+  const brushL = brush(-0.6), brushR = brush(0.6);
+  // 8 feet
+  const feet = new T.Group();
+  for (const [x, z] of [[-0.55, -0.42], [0.55, -0.42], [-0.55, 0.42], [0.55, 0.42]]) { const f = drawn(new T.CylinderGeometry(0.1, 0.11, 0.06, 20), { lineGeo: new T.CylinderGeometry(0.1, 0.11, 0.06, 8) }); f.position.set(x, 0.03, z); feet.add(f); }
+  base.position.y += 0.06; seat.position.y += 0.06; coupler.position.y += 0.06; small.position.y += 0.06;
+
+  const objs = [lid, jar, gasket, blades, coupler, knob, brushL, brushR, feet];
+  all.add(...objs);
+  stage.add(turnGroup);
+  const moves = [[0, 1.75, 0], [0, 1.15, 0], [0, 0.74, 0], [0, 0.38, 0], [0, 0.2, 0], [0, 0, 0.75], [-0.9, 0, 0], [0.9, 0, 0], [0, -0.42, 0]];
+  const turns = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 1.4, 0], [0, -1, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  pieces = objs.map((object, i) => ({ object, move: moves[i], turn: turns[i] }));
+}
+
+/* the balloons: one numbered circle per item, pinned to the right edge of its piece */
+const balloons = ITEMS.map((it, i) => { const b = document.createElement('span'); b.className = 'balloon'; b.textContent = i + 1; b.dataset.off = ''; $('#balloons').append(b); return b; });
+if (stage.ok) {
+  const box = new T.Box3(), at = new T.Vector3();
+  const pinPiece = [0, 1, 2, 3, 4, 5, 7, 8]; // the right-hand brush carries balloon 7
+  const LEFT = new Set([3]); // the gasket, blades and coupler sit close together: the blades' balloon goes on the left
+  pinPiece.forEach((p, i) => {
+    const o = pieces[p].object; box.setFromObject(o); box.getCenter(at);
+    const left = LEFT.has(i); balloons[i].classList.toggle('left', left);
+    const local = o.worldToLocal(new T.Vector3(left ? box.min.x - 0.04 : box.max.x + 0.04, at.y, at.z));
+    // a piece that spins as it moves would carry its balloon round to the front: undo the spin it ends with
+    local.applyAxisAngle(new T.Vector3(0, 1, 0), -pieces[p].turn[1]);
+    stage.pin(balloons[i], o, { offset: [local.x, local.y, local.z], when: () => apart.value > 0.86 });
+  });
+}
+
+let sliding = false;
+const apart = explode(stage, pieces, {
+  stagger: 0.55,
+  onMove(v) {
+    if (stage.ok) stage.fit(1.45 + (2.42 - 1.45) * v, [0, 1.15 + (1.8 - 1.15) * v, 0]);
+    if (!sliding) $('#gap').value = Math.round(Math.min(1, v) * 100);
+    $('#gap').setAttribute('aria-valuetext', v < 0.05 ? 'Together' : v > 0.95 ? 'All the way apart' : `${Math.round(v * 100)} percent apart`);
+  },
+  onChange(open) {
+    $('#apart').textContent = open ? 'Put it together' : 'Pull it apart';
+    $('#hint').textContent = open ? 'TAP A PART TO PICK IT' : 'DRAG UP TO PULL APART';
+    say(open ? 'Pulled apart. Eight parts. Tap one, or pick it from the list.' : 'Put back together.');
+    apart.focus(open && picked >= 0 ? PIECE_ITEM.flatMap((it, p) => (it === picked ? [p] : [])) : -1);
+  },
+});
+$('#apart').addEventListener('click', () => apart.toggle());
+const gap = $('#gap');
+gap.addEventListener('input', () => { sliding = true; apart.set(gap.value / 100); });
+gap.addEventListener('change', () => { sliding = false; });
+
+stage.pickable(pieces.map((p) => p.object), (i) => pick(PIECE_ITEM[i]), {
+  onHover: (i) => keys.forEach((b, k) => b.classList.toggle('hover', i >= 0 && PIECE_ITEM[i] === k)),
+});
+
+function paint(item) {
+  if (!stage.ok) return;
+  pieces.forEach(({ object }, p) => {
+    const on = PIECE_ITEM[p] === item;
+    object.traverse((o) => { if (o.isLineSegments) o.material.color.set(on ? PICK : LINE); else if (o.isMesh) o.material.color.set(on ? PICK : FILL); });
+  });
+  stage.wake();
+}
+function pick(i) {
+  picked = i;
+  if (!apart.isOpen && stage.ok) apart.open();
+  apart.focus(PIECE_ITEM.flatMap((it, p) => (it === i ? [p] : [])));
+  paint(i);
+  rows.forEach((tr, k) => tr.classList.toggle('on', k === i));
+  balloons.forEach((b, k) => b.classList.toggle('on', k === i));
+  keys.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const it = ITEMS[i];
+  $('#card').classList.remove('empty');
+  $('#card-no').textContent = i + 1;
+  $('#card-name').textContent = it.name;
+  $('#card-wrong').textContent = it.wrong;
+  $('#card-price').textContent = rupees(it.price);
+  $('#card-row').hidden = false;
+  drawSlip();
+  say(`Item ${i + 1}, ${it.name.toLowerCase()}, picked. Example price ${rupees(it.price)}.`);
+}
+// tilt toward the mouse, in its own group
+tilt(stage, turnGroup, { max: 0.12 });
+motionToggle($('#motion'));
+
+/* ---------- the slip form ---------- */
+const RULES = {
+  model: [(v) => v.trim().length >= 3 || 'Type the model number from the plate under the base.', (v) => /^[A-Za-z0-9 ./-]{3,24}$/.test(v.trim()) || 'Letters, numbers and dashes only.'],
+  pin: [(v) => /^[1-9][0-9]{5}$/.test(v.trim()) || 'A pincode has 6 digits and does not start with 0.'],
+  phone: [(v) => /^(\+?91[ -]?|0)?[6-9][0-9]{4}[ -]?[0-9]{5}$/.test(v.trim()) || 'A 10-digit mobile number starting with 6, 7, 8 or 9.'],
+};
+const fields = { model: $('#f-model'), pin: $('#f-pin'), phone: $('#f-phone') };
+function check(name) {
+  const input = fields[name], field = input.closest('.field'), err = field.querySelector('.err');
+  const bad = RULES[name].map((r) => r(input.value)).find((r) => r !== true);
+  field.toggleAttribute('data-bad', !!bad); input.setAttribute('aria-invalid', !!bad);
+  err.hidden = !bad; err.textContent = bad || '';
+  return !bad;
+}
+for (const [name, input] of Object.entries(fields)) input.addEventListener('input', () => input.closest('.field').hasAttribute('data-bad') && check(name));
+$('#slip').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const done = $('#done');
+  if (!slip.size) { done.hidden = false; done.innerHTML = '<strong>The slip is empty.</strong><span>Add a part from the drawing or the list first.</span>'; done.focus(); return; }
+  const bad = Object.keys(fields).filter((n) => !check(n));
+  if (bad.length) { fields[bad[0]].focus(); say(`${bad.length} box${bad.length > 1 ? 'es need' : ' needs'} fixing on the slip.`); done.hidden = true; return; }
+  const sum = [...slip].reduce((s, k) => s + ITEMS[k].price, 0), ref = 'PZ-' + String(1000 + ((sum * 7 + fields.pin.value.slice(-3) * 3) % 9000));
+  done.hidden = false;
+  done.innerHTML = `<strong>Slip ${ref} is ready: ${slip.size} part${slip.size > 1 ? 's' : ''}, ${rupees(sum)}.</strong><span>A real Purza would now check model ${fields.model.value.trim().toUpperCase()} and call ${fields.phone.value.trim()} before shipping to ${fields.pin.value.trim()}. This one is a demo, so nothing was sent.</span>`;
+  done.focus();
+  say(`Slip ${ref} ready.`);
+});
+</script>
+</body>
+</html>

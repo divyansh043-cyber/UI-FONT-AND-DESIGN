@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pehla Round: boxing for beginners in Lucknow, first round free</title>
+<meta name="description" content="A concept page for a beginners' boxing gym in Aliganj, Lucknow. See your first class panel by panel, then book it free.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='42' cy='24' r='18' fill='%23121212'/><path d='M2 50 14 63 40 27Z' fill='%23C8201E'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Archivo+Narrow:wght@400;700&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band, .k-range { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation-play-state: paused !important; } /* set by motionToggle() in motion.js */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll, .k-range):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Slider: <input type="range" class="k-range" style="--v:.4" aria-label="…">. Set --v (0 to 1) on every input event, and show the value in words. */
+.k-range { --knob: 32px; --rail: 10px; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.k-range::-webkit-slider-runnable-track { height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-moz-range-track { box-sizing: border-box; height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((var(--rail) - var(--knob)) / 2 - var(--lift, 2px)); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+/* CONSTRUCTIVISM: red, black and cream. Buttons are wedges that drive forward, amounts are angled blocks, headings are
+   condensed capitals. A wrong value is struck through, as with an editor's red pen. No curves anywhere. */
+:root {
+  --r: 0px; --font-head: 'Oswald', 'Archivo Narrow', sans-serif; --font-body: 'Archivo Narrow', system-ui; --head-wt: 600;
+  --block: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='24'><path d='M8 0h18l-8 24H0Z'/></svg>");
+  --wedge: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%, 10px 50%);
+}
+.k-card h3, .k-table caption, .k-bars caption { text-transform: uppercase; letter-spacing: .02em; }
+
+/* The wedge is drawn behind the label, so the focus ring is not clipped with it. Hover drives it forward. */
+.k-btn, .k-btn:hover, .k-btn:active { background: transparent; }
+.k-btn { isolation: isolate; padding: 10px 34px 10px 26px; text-transform: uppercase; letter-spacing: .04em; transition: transform .1s steps(2); }
+.k-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--primary); clip-path: var(--wedge); }
+.k-btn:hover { transform: translateX(4px); } .k-btn:hover::before { background: var(--primary-hover); }
+.k-btn:active { transform: translateX(8px); } .k-btn:active::before { background: var(--primary-press); }
+.k-btn--quiet::before { background: transparent; clip-path: none; border-bottom: 5px solid var(--ink); }
+.k-btn--quiet:hover::before, .k-btn--quiet:active::before { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.k-btn:disabled { background: transparent; transform: none; } .k-btn:disabled::before { background: var(--line); }
+
+/* A slab with a heavy rule down the left and a red wedge cut into the top right corner. */
+.k-card { border-left: 10px solid var(--ink); }
+.k-card::before { content: ''; position: absolute; top: 0; right: 0; width: 64px; height: 64px; background: var(--primary); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.k-card > :first-child { padding-right: 52px; }
+
+.k-field :is(input, select, textarea) { border: 2px solid var(--ink); border-bottom-width: 6px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); text-decoration: line-through 3px var(--error); }
+.k-field :is(input, select, textarea)[aria-invalid="true"]:focus { text-decoration: none; } /* struck until you start to fix it */
+.k-field .k-error { width: fit-content; padding: 5px 12px 5px 10px; background: var(--error); color: var(--bg); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.k-error::before { content: ''; width: 1em; height: 1em; border: 0; border-radius: 0; background: currentColor; clip-path: polygon(0 12%, 12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%); }
+.k-check input { border-width: 3px; }
+.k-badge { border-width: 2px; text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; }
+.k-badge::before { width: 12px; height: 10px; border: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.k-range { --rail: 12px; --knob-r: 0; --knob-edge: 0; --knob-fill: var(--primary); --knob: 30px; --lift: 0px; }
+
+.k-table thead th { background: var(--ink); color: var(--bg); text-transform: uppercase; letter-spacing: .04em; font-family: var(--font-head); font-weight: 500; }
+.k-table tbody tr { border-top: 2px solid var(--ink); }
+
+/* Amounts are angled blocks, like bricks laid on a slope. */
+.k-progress { --unit: 28px; height: 24px; }
+.k-progress::before { background: color-mix(in oklab, var(--ink) 18%, var(--bg)); mask: var(--block) 0 0 / 28px 24px repeat-x; }
+.k-progress::after { background: var(--primary); mask: var(--block) 0 0 / 28px 24px repeat-x; transition-timing-function: steps(5); }
+.k-bars i { --unit: 20px; height: 24px; min-width: 20px; background: var(--primary); mask: var(--block) 0 0 / 20px 24px repeat-x; }
+
+/* The red wedge drives into the black circle. */
+.k-empty::before { background: conic-gradient(from 252deg at 62% 50%, var(--primary) 0 36deg, transparent 0), radial-gradient(circle at 62% 50%, var(--ink) 0 34%, transparent 34.6%); }
+.k-divider { height: 12px; background: linear-gradient(100deg, var(--primary) 0 120px, transparent 120px), var(--ink); }
+.k-band { min-height: 92px; background:
+  radial-gradient(circle at 74% 50%, var(--ink) 0 24px, var(--bg) 24.5px 31px, transparent 31.5px),
+  linear-gradient(100deg, var(--primary) 0 34%, transparent 34%),
+  repeating-linear-gradient(-62deg, var(--ink) 0 12px, transparent 12px 36px), var(--surface); }
+
+@media (prefers-reduced-motion: reduce) { .k-btn { transition: none; } }
+@media (forced-colors: active) { .k-btn::before { background: ButtonText; } .k-btn { color: ButtonFace; forced-color-adjust: none; } }
+
+/* ---------- Pehla Round ---------- */
+:root {
+  color-scheme: light;
+  --bg: #F1E9DA; --surface: #FBF6EC; --ink: #121212; --primary: #C8201E; --on-primary: #FFFFFF; --secondary: #2A2A2A; --accent: #6C2A0C;
+  --state: var(--ink);
+  --rule: 4px;                              /* every panel border */
+  --gut: clamp(12px, 1.6vw, 20px);          /* the white gutter between panels */
+  --tone: radial-gradient(circle, var(--ink) 0 1.25px, transparent 1.6px) 0 0 / 8px 8px;   /* screentone */
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 12px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1.55 var(--font-body); overflow-x: clip; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 1.35rem + 2.4vw, 3.3rem); }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+:is(a, button, [tabindex]):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 30; background: var(--ink); color: var(--surface); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 12px; }
+.wrap { width: min(1280px, 100% - 2 * clamp(12px, 3vw, 40px)); margin-inline: auto; }
+.small { font-size: .95rem; color: var(--muted); }
+
+/* ---------- top bar ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; padding-block: 10px 12px; }
+.name { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-right: auto; text-decoration: none; }
+.name svg { width: 40px; height: 40px; flex: none; }
+.name b { display: block; font: 700 1.75rem/1 var(--font-head); text-transform: uppercase; letter-spacing: .02em; }
+.name small { display: block; margin-top: 4px; font-size: .95rem; color: var(--muted); }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 20px; flex-basis: 100%; }
+@media (min-width: 1000px) { .top nav { flex-basis: auto; } }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: none; border-bottom: 4px solid transparent; }
+.top nav a:hover { border-bottom-color: var(--primary); }
+.pause { min-height: 44px; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 0; background: var(--surface); color: var(--ink); font: 700 .9rem/1 var(--font-body); cursor: pointer; }
+.pause:hover { background: var(--ink); color: var(--surface); }
+
+/* ---------- the splash page: one big panel, insets laid on a slope ---------- */
+.splash {
+  --pd: 92px; --ang: -18deg; --pad-in: 38px;
+  --wl: calc(var(--pd) * 2.6); --wh: calc(var(--pd) * .9); --travel: calc(var(--pd) * 2.4); --stop: calc(var(--pd) * .12);
+  --reach: 0; --speed: 0;
+  position: relative; isolation: isolate; overflow: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "art";
+  row-gap: var(--gut); padding: clamp(14px, 2.2vw, 30px); background: var(--bg); border: var(--rule) solid var(--ink);
+}
+.lines { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: calc(.2 + var(--reach) * .32); transition: opacity .3s; }
+.lines path { fill: var(--ink); }
+.splash.hit .lines { opacity: .9; }
+.inset { position: relative; background: var(--surface); border: var(--rule) solid var(--ink); padding: clamp(18px, 2.4vw, 32px); }
+.inset-head { grid-area: head; z-index: 2; }
+.cap { display: inline-block; border: 3px solid var(--ink); padding: 5px 12px; font-weight: 700; font-size: 1rem; background: var(--surface); }
+h1 { margin: 1.45em 0 .3em; font-size: clamp(2.75rem, 1.5rem + 4.4vw, 6rem); line-height: .95; rotate: -15deg; transform-origin: 0 0; width: fit-content; }
+h1 span { display: block; }
+h1 span + span { margin-left: .9em; }
+h1::after { content: ''; display: block; height: .14em; width: 78%; margin: .16em 0 0 .9em; background: var(--primary); }
+.lede { max-width: 31em; font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); }
+.lede b { font-weight: 700; }
+.jump { margin-top: 20px; width: 100%; min-height: 54px; }
+
+/* The coach's pad sits on the corner where the two insets meet. The wedge is a jab, on the same axis. */
+.pad { position: absolute; right: var(--pad-in); bottom: 0; width: var(--pd); height: var(--pd); translate: 50% 50%; z-index: 4; pointer-events: none; }
+/* The pad sits on the form's corner, next to the button that throws the punch. */
+.disc { position: absolute; inset: 0; border-radius: 50%; background: var(--ink); }
+.axis { position: absolute; left: 50%; top: 50%; width: 0; height: 0; rotate: var(--ang); }
+.wedge, .trail { position: absolute; top: calc(var(--wh) * -.5); height: var(--wh); translate: calc((var(--reach) - 1) * var(--travel) - var(--stop)) 0; }
+.wedge { right: 0; width: var(--wl); background: var(--primary); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.trail { right: var(--wl); width: calc(var(--pd) * 2.2); background: repeating-linear-gradient(to bottom, transparent 0 7px, var(--ink) 7px 9px); mask: linear-gradient(to right, transparent, #000 80%); opacity: calc(var(--speed) * .9); }
+.whiff { position: absolute; right: calc(var(--travel) * .5); bottom: calc(var(--wh) * .5 + 6px); white-space: nowrap; font: 700 clamp(1.8rem, 1.2rem + 1.6vw, 2.8rem)/1 var(--font-head); color: var(--surface); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; letter-spacing: .06em; opacity: 0; transition: opacity .15s; }
+.splash.missed .whiff { opacity: 1; }
+
+.art { grid-area: art; position: relative; display: grid; align-items: end; justify-items: end; min-height: clamp(178px, 31vw, 300px); padding: 14px 4px 10px; }
+.art::before, .launch::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tone); mask: linear-gradient(30deg, #000, transparent 62%); opacity: .5; }
+.moves { display: flex; align-items: center; gap: 12px; }
+.moves b { font: 700 clamp(5.2rem, 3.2rem + 6vw, 10.5rem)/.78 var(--font-head); font-variant-numeric: tabular-nums; }
+.moves span { padding: 6px 10px 7px; background: var(--primary); color: var(--on-primary); font: 600 clamp(1.05rem, .85rem + .7vw, 1.5rem)/1.05 var(--font-head); text-transform: uppercase; letter-spacing: .03em; }
+.splash.hit .moves { display: none; }
+.pak { position: relative; display: grid; place-items: center; width: min(100%, 330px); aspect-ratio: 32 / 21; rotate: -8deg; }
+.pak svg, .shout svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pak polygon { fill: var(--primary); stroke: var(--ink); stroke-width: 5px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.pak span { position: relative; font: 700 clamp(3.2rem, 2.2rem + 3vw, 5.4rem)/1 var(--font-head); color: var(--surface); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; letter-spacing: .03em; }
+.launch { display: none; position: relative; }
+
+.inset-form { grid-area: form; z-index: 3; padding-bottom: max(clamp(18px, 2.4vw, 32px), calc(var(--pd) * .5 + 8px)); }
+.inset-form h2 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.7rem); }
+.inset-form > div > .small { margin-top: 8px; }
+.fields { display: grid; gap: 16px; align-items: start; margin: 20px 0 24px; }
+.k-field label { font-weight: 700; }
+.k-field select { appearance: none; padding-right: 46px; background: var(--surface) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='12'><path d='M0 0h16L8 12Z' fill='%23121212'/></svg>") right 16px center / 16px 12px no-repeat; }
+.inset-form .k-btn { width: 100%; min-height: 56px; font-size: 1.1rem; }
+.status { min-height: 1.55em; margin-top: 12px; font-weight: 700; }
+.splash.hit .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* the ticket says it; screen readers still hear it */
+.booked:focus { outline: none; }
+.booked h2 { font-size: clamp(2.4rem, 1.8rem + 2vw, 3.6rem); }
+.when { margin-top: 10px; font: 600 clamp(1.3rem, 1.1rem + .8vw, 1.8rem)/1.15 var(--font-head); text-transform: uppercase; }
+.ticket { display: grid; gap: 0; margin: 18px 0; border-top: 3px solid var(--ink); }
+.ticket div { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; padding: 8px 0; border-bottom: 2px solid var(--ink); }
+.ticket dt { font-weight: 700; }
+.booked p + p { margin-top: 8px; }
+.booked .k-btn { margin-top: 18px; width: auto; }
+
+@media (min-width: 700px) {
+  .splash { --pd: 108px; }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .fields .wide { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) {
+  /* Head on the left; the form steps down the slope on the right, overlapping it; the jab flies in below the head. */
+  .splash { --pd: clamp(118px, 10vw, 140px); --ang: -20deg;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(96px, auto); grid-template-areas: none; }
+  .splash { row-gap: 0; }
+  .inset-head { grid-area: 1 / 1 / 3 / 2; align-self: start; padding-right: calc(clamp(18px, 2.4vw, 32px) + 40px); }
+  h1 { margin-top: 1.05em; }
+  .jump { display: none; }
+  .launch { display: block; grid-area: 2 / 1 / 4 / 2; z-index: -1; }
+  .fields { margin-bottom: 44px; }
+  .art { grid-area: 1 / 2 / 2 / 3; align-items: center; justify-items: end; min-height: 0; padding: 4px 6px 14px 30px; }
+  .moves b { font-size: clamp(5rem, 2.6rem + 5vw, 8.6rem); }
+  .inset-form { grid-area: 2 / 2 / 3 / 3; margin-left: -40px; padding-bottom: clamp(18px, 2.4vw, 32px); }
+  .pad { left: 0; right: auto; bottom: 104px; translate: -50% 50%; }
+  .inset-form :is(.k-btn, .status), .booked > p:not(.when) { margin-left: calc(var(--pd) * .5 + 12px); }
+  .inset-form .k-btn { width: auto; }
+}
+
+/* ---------- section heads: narration boxes ---------- */
+section + section { margin-top: clamp(40px, 6vw, 84px); }
+.box { display: inline-block; max-width: 44rem; padding: 16px 22px 18px; background: var(--surface); border: var(--rule) solid var(--ink); }
+.box p { margin-top: 10px; }
+
+/* ---------- the first class, six panels that lean ---------- */
+.panels { list-style: none; display: grid; gap: var(--gut); margin: var(--gut) 0 0; padding: 0 30px; /* room for the lean */ grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.panel { background: var(--surface); border: var(--rule) solid var(--ink); transform: skewX(-6deg); }
+.panel > div { transform: skewX(6deg); display: grid; gap: 12px; padding: 18px 26px 22px; }
+.pic-wrap { position: relative; }
+.pic { display: block; width: 100%; height: auto; }
+.pic .i { fill: var(--ink); } .pic .r { fill: var(--primary); } .pic .c { fill: var(--surface); } .pic .t { fill: url(#tone); }
+.pic .o { stroke: var(--ink); stroke-width: 4; stroke-linejoin: miter; }
+.pic .s { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: square; }
+.pic .sl { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: square; }
+.pic .ch { fill: none; stroke: var(--surface); stroke-width: 3; stroke-dasharray: 10 8; }
+.sfx { font: 700 44px/1 var(--font-head); fill: var(--primary); stroke: var(--ink); stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; letter-spacing: 2px; }
+.no { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 40px; height: 40px; background: var(--ink); color: var(--surface); font: 700 1.4rem/1 var(--font-head); }
+.say { position: absolute; top: 6px; max-width: 58%; padding: 7px 11px 8px; background: var(--surface); border: 3px solid var(--ink); font-weight: 700; font-size: 1.02rem; line-height: 1.25; }
+.say.l { left: 50px; } .say.r { right: 4px; }
+.say::before, .say::after { content: ''; position: absolute; clip-path: polygon(0 0, 100% 0, 25% 100%); }
+.say::before { left: 18px; bottom: -19px; width: 24px; height: 19px; background: var(--ink); }
+.say::after { left: 21px; bottom: -13px; width: 16px; height: 13px; background: var(--surface); }
+.when-tag { font: 600 1.25rem/1.1 var(--font-head); text-transform: uppercase; }
+.when-tag span { display: inline-block; margin-right: 8px; padding: 2px 8px; background: var(--ink); color: var(--surface); }
+.panel p { line-height: 1.45; }
+
+/* ---------- timetable slab ---------- */
+.slab { position: relative; overflow: clip; padding: clamp(18px, 3vw, 40px); background: var(--surface); border: var(--rule) solid var(--ink); }
+.slab::before { content: ''; position: absolute; top: -6px; right: -40px; width: min(40%, 260px); height: 30px; background: var(--primary); rotate: -24deg; transform-origin: 100% 0; }
+.slab::after { content: ''; position: absolute; top: 40px; right: -40px; width: min(26%, 170px); height: 12px; background: var(--ink); rotate: -24deg; transform-origin: 100% 0; }
+.slab > * { position: relative; z-index: 1; }
+.slab-head { max-width: min(36rem, 62%); }
+.slab-head p { margin-top: 10px; }
+.slab .k-scroll { margin: 22px 0 0; padding: 0; }
+.k-table { min-width: 300px; }
+.k-table th[scope="row"] { font-family: var(--font-head); font-weight: 600; font-size: 1.2rem; text-transform: uppercase; }
+.k-table th[scope="row"] small { display: block; margin-top: 4px; font: 400 1rem/1.35 var(--font-body); text-transform: none; color: var(--muted); }
+.k-table td { white-space: nowrap; }
+.k-table :is(th, td):first-child { width: 58%; }
+@media (max-width: 520px) { .k-table :is(th, td) { padding-inline: 8px; } .k-table td { white-space: normal; } }
+.prices { display: grid; gap: var(--gut); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 26px; }
+.prices .k-card { border: 3px solid var(--ink); border-left-width: 10px; }
+.price { font: 700 clamp(2.4rem, 1.8rem + 2vw, 3.6rem)/1 var(--font-head); margin: 2px 0 10px !important; }
+.price small { font-size: .45em; text-transform: uppercase; }
+.note { margin-top: 16px; }
+
+/* ---------- questions, as balloons ---------- */
+.talk-grid { display: grid; gap: var(--gut); margin-top: var(--gut); grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.qa { display: grid; gap: 30px; padding: 20px 20px 28px; background: var(--surface); border: var(--rule) solid var(--ink); }
+.b { position: relative; max-width: 90%; padding: 12px 16px 13px; border: 3px solid var(--ink); background: var(--surface); line-height: 1.4; }
+.b::before, .b::after { content: ''; position: absolute; }
+.b.you { justify-self: start; font-weight: 700; }
+.b.you::before { left: 22px; bottom: -21px; width: 26px; height: 21px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.b.you::after { left: 25px; bottom: -14px; width: 18px; height: 14px; background: var(--surface); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.b.coach { justify-self: end; background: var(--ink); color: var(--surface); }
+.b.coach::before { right: 22px; bottom: -21px; width: 26px; height: 21px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.who { display: inline-block; margin-right: 8px; padding: 0 7px; background: var(--primary); color: var(--on-primary); font: 600 .95rem/1.5 var(--font-head); text-transform: uppercase; letter-spacing: .03em; }
+.b.you .who { background: var(--ink); color: var(--surface); }
+.shout { position: relative; justify-self: start; display: grid; place-items: center; width: min(100%, 420px); aspect-ratio: 42 / 19; padding: 0 16%; text-align: center; }
+.shout polygon { fill: var(--surface); stroke: var(--ink); stroke-width: 3px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.shout span:last-child { position: relative; font: 700 clamp(1.25rem, 1rem + .8vw, 1.6rem)/1.1 var(--font-head); text-transform: uppercase; }
+.shout .who { position: relative; margin: 0 0 4px; background: var(--ink); color: var(--surface); }
+
+/* ---------- find us, and the last poster ---------- */
+.end { display: grid; gap: var(--gut); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.find { padding: clamp(20px, 3vw, 36px); background: var(--surface); border: var(--rule) solid var(--ink); }
+.find p { margin-top: 12px; }
+.find .addr { font: 600 1.4rem/1.2 var(--font-head); text-transform: uppercase; margin-top: 16px; }
+.poster { position: relative; isolation: isolate; overflow: clip; display: grid; align-content: space-between; gap: 34px; min-height: 360px; padding: clamp(22px, 3vw, 40px); background: var(--ink); color: var(--surface); border: var(--rule) solid var(--ink); }
+.poster::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--primary); clip-path: polygon(100% 14%, 100% 52%, 50% 86%); }
+.poster p { max-width: 11ch; font: 700 clamp(2.6rem, 1.8rem + 3vw, 4.4rem)/.95 var(--font-head); text-transform: uppercase; }
+.poster .k-btn { justify-self: start; }
+.poster :is(a, button):focus-visible { outline-color: var(--surface); }
+
+footer { margin-top: clamp(40px, 6vw, 80px); padding-block: 26px 56px; border-top: var(--rule) solid var(--ink); color: var(--muted); font-size: 1rem; }
+footer p + p { margin-top: 10px; }
+footer b { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { .lines, .whiff { transition: none; } }
+@media (forced-colors: active) { .wedge, .disc { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#book">Skip to the booking form</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="tone" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="#121212"/></pattern>
+</defs></svg>
+
+<header class="top wrap">
+  <a class="name" href="#main">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="42" cy="24" r="18" fill="#121212"/><path d="M2 50 14 63 40 27Z" fill="#C8201E"/></svg>
+    <span><b>Pehla Round</b><small>Beginners' boxing, Lucknow</small></span>
+  </a>
+  <button class="pause" id="motion" type="button">Pause motion</button>
+  <nav aria-label="On this page">
+    <a href="#first-class">Your first class</a>
+    <a href="#timetable">Timetable</a>
+    <a href="#questions">Questions</a>
+    <a href="#find-us">Find us</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="splash wrap" id="splash" aria-labelledby="h1">
+  <svg class="lines" id="lines" aria-hidden="true" focusable="false"><path id="linesPath"/></svg>
+
+  <div class="inset inset-head">
+    <p class="cap">For people who have never boxed</p>
+    <h1 id="h1"><span>First round</span> <span>free.</span></h1>
+    <p class="lede">One hour with a coach, gloves on loan, and <b>nobody hits you back</b>: not in your first class, and never unless you ask.</p>
+    <a class="k-btn jump" href="#book">Book my first round</a>
+  </div>
+
+  <div class="art" aria-hidden="true">
+    <p class="moves"><b id="movesN">3</b><span id="movesL">moves<br>to book</span></p>
+    <div class="pak" id="pak" hidden><svg viewBox="0 0 320 210" preserveAspectRatio="none"><polygon data-burst-shape="320 210 15 7 .64"/></svg><span>Pak!</span></div>
+  </div>
+  <div class="launch" aria-hidden="true"></div>
+
+  <form class="inset inset-form" id="book" novalidate aria-labelledby="book-h">
+    <div id="formBody">
+      <h2 id="book-h">Book your first round</h2>
+      <p class="small">Free. Three boxes, then the punch.</p>
+      <div class="fields">
+        <div class="k-field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" autocomplete="name" aria-describedby="e-name">
+          <span class="k-error" id="e-name" hidden></span>
+        </div>
+        <div class="k-field">
+          <label for="f-phone">Mobile number</label>
+          <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" aria-describedby="h-phone e-phone">
+          <small id="h-phone">The coach texts you the evening before.</small>
+          <span class="k-error" id="e-phone" hidden></span>
+        </div>
+        <div class="k-field wide">
+          <label for="f-class">Which class?</label>
+          <select id="f-class" name="class" aria-describedby="h-class e-class">
+            <option value="">Pick one</option>
+            <option value="beg">Beginners: Mon, Wed, Fri at 7 pm</option>
+            <option value="women">Women only: Tue, Thu at 7 am</option>
+            <option value="teen">Teens 12 to 16: Sat at 10 am</option>
+          </select>
+          <small id="h-class">Pick one to see the date of your first round.</small>
+          <span class="k-error" id="e-class" hidden></span>
+        </div>
+      </div>
+      <button class="k-btn" type="submit">Book my first round</button>
+    </div>
+    <div class="booked" id="booked" tabindex="-1" hidden>
+      <h2>Booked.</h2>
+      <p class="when" id="bWhen"></p>
+      <dl class="ticket">
+        <div><dt>Class</dt><dd id="bClass"></dd></div>
+        <div><dt>Name</dt><dd id="bName"></dd></div>
+        <div><dt>We text</dt><dd id="bPhone"></dd></div>
+      </dl>
+      <p>Bring water, a towel and clean indoor shoes. Wraps and gloves are on us for the first month.</p>
+      <p class="small">This is a demo page: nothing was sent, and nobody will call.</p>
+      <button class="k-btn k-btn--quiet" type="button" id="again">Book someone else</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="pad" id="pad" aria-hidden="true">
+      <div class="disc" id="disc"></div>
+      <div class="axis"><div class="trail"></div><div class="wedge"></div><span class="whiff">Fwish</span></div>
+    </div>
+  </form>
+</section>
+
+<section class="story wrap" id="first-class" aria-labelledby="story-h">
+  <div class="box">
+    <h2 id="story-h">Your first class, in six panels</h2>
+    <p>Read left to right, 1 to 6. Times are for the 7 pm beginners' class.</p>
+  </div>
+  <ol class="panels">
+    <li class="panel"><div>
+      <div class="pic-wrap">
+        <svg class="pic" viewBox="0 0 320 200" aria-hidden="true">
+          <rect class="t" x="0" y="176" width="320" height="24"/><path class="sl" d="M0 176H320"/>
+          <rect class="i" x="40" y="34" width="80" height="142"/>
+          <polygon class="c o" points="120,34 156,48 156,164 120,176"/><rect class="r" x="144" y="100" width="7" height="18"/>
+          <rect class="r" x="164" y="166" width="128" height="10"/>
+          <polygon class="i" points="176,166 178,154 194,156 204,166"/><polygon class="i" points="210,166 212,154 228,156 238,166"/>
+          <circle class="c o" cx="258" cy="70" r="34"/><path class="s" d="M258 70 236.5 57.6M258 70 250.8 85.4"/><circle class="r" cx="258" cy="70" r="5"/>
+        </svg>
+        <p class="say l">First time? Come in.</p>
+      </div>
+      <p class="when-tag"><span>6:50 pm</span>Arrive</p>
+      <p>Come ten minutes early. Bring water and a towel, and leave your shoes by the mat.</p>
+      <span class="no" aria-hidden="true">1</span>
+    </div></li>
+
+    <li class="panel"><div>
+      <div class="pic-wrap">
+        <svg class="pic" viewBox="0 0 320 200" aria-hidden="true">
+          <rect class="t" x="0" y="0" width="320" height="200" opacity=".35"/>
+          <rect class="i" x="56" y="60" width="124" height="96"/><rect class="i" x="34" y="98" width="30" height="46"/>
+          <polygon class="c o" points="52,72 184,100 184,122 52,94"/><polygon class="c o" points="52,112 184,140 184,160 52,132"/>
+          <polygon class="c o" points="184,100 258,132 258,152 184,122"/>
+          <circle class="c o" cx="272" cy="146" r="24"/><circle class="i" cx="272" cy="146" r="8"/>
+          <path class="sl" d="M214 82l20-10M232 96l24-8M250 110l22-4"/>
+          <text class="sfx" x="170" y="56" transform="rotate(-10 170 56)" font-size="40">SHRRK</text>
+        </svg>
+      </div>
+      <p class="when-tag"><span>7:00</span>Wraps on</p>
+      <p>A coach shows you how to wrap your hands. Wraps and gloves are on loan for your first month.</p>
+      <span class="no" aria-hidden="true">2</span>
+    </div></li>
+
+    <li class="panel"><div>
+      <div class="pic-wrap">
+        <svg class="pic" viewBox="0 0 320 200" aria-hidden="true">
+          <rect class="t" x="0" y="176" width="320" height="24"/><path class="sl" d="M0 176H320"/>
+          <path class="s" d="M70 164C70 -14 250 -14 250 164"/>
+          <rect class="r" x="62" y="150" width="16" height="26"/><rect class="r" x="242" y="150" width="16" height="26"/>
+          <rect class="i" x="132" y="138" width="22" height="12"/><rect class="i" x="166" y="138" width="22" height="12"/>
+          <path class="sl" d="M138 158h12M172 158h12M40 66l-18-8M38 96l-22-2M282 66l18-8M284 96l22-2"/>
+          <text class="sfx" x="104" y="104" transform="rotate(-8 104 104)">TAK TAK</text>
+        </svg>
+      </div>
+      <p class="when-tag"><span>7:05</span>Warm up</p>
+      <p>Ten minutes of skipping and loosening up. Stop when you need to. Nobody counts.</p>
+      <span class="no" aria-hidden="true">3</span>
+    </div></li>
+
+    <li class="panel"><div>
+      <div class="pic-wrap">
+        <svg class="pic" viewBox="0 0 320 200" aria-hidden="true">
+          <rect class="t" x="0" y="0" width="320" height="200"/>
+          <path class="ch" d="M20 120H300M20 160H300M100 40V196M220 40V196"/>
+          <polygon class="i" points="112,74 150,60 160,84 122,100"/>
+          <polygon class="i" points="196,128 226,104 244,124 214,150"/>
+          <polygon class="r" points="190,112 156,96 162,88 140,92 150,110 156,104 186,120"/>
+          <text x="120" y="122" font-family="Oswald, sans-serif" font-weight="700" font-size="22" fill="#FBF6EC">L</text>
+          <text x="232" y="168" font-family="Oswald, sans-serif" font-weight="700" font-size="22" fill="#FBF6EC">R</text>
+        </svg>
+        <p class="say r">Left foot forward. Chin down.</p>
+      </div>
+      <p class="when-tag"><span>7:15</span>Stance and jab</p>
+      <p>Twenty minutes at the mirror: how to stand, how to move, how to throw a straight jab.</p>
+      <span class="no" aria-hidden="true">4</span>
+    </div></li>
+
+    <li class="panel"><div>
+      <div class="pic-wrap">
+        <svg class="pic" viewBox="0 0 320 200" aria-hidden="true">
+          <path class="i" data-burst="222 92 52 150 26"/>
+          <circle class="i" cx="222" cy="92" r="44"/>
+          <polygon class="r" points="12,150 40,188 206,104"/>
+          <path class="sl" d="M8 128l60-22M2 172l40-14M60 196l50-18"/>
+          <text class="sfx" x="30" y="70" transform="rotate(-12 30 70)" font-size="58">PAK!</text>
+        </svg>
+      </div>
+      <p class="when-tag"><span>7:35</span>Pads</p>
+      <p>Fifteen minutes hitting pads that a coach holds up for you. This is the part people remember.</p>
+      <span class="no" aria-hidden="true">5</span>
+    </div></li>
+
+    <li class="panel"><div>
+      <div class="pic-wrap">
+        <svg class="pic" viewBox="0 0 320 200" aria-hidden="true">
+          <path class="i" data-burst="160 98 74 160 22"/>
+          <rect class="i" x="150" y="22" width="20" height="26"/>
+          <path class="i" d="M110 118A50 50 0 0 1 210 118Z"/><rect class="i" x="100" y="116" width="120" height="12"/>
+          <polygon class="r" points="216,124 262,98 270,110 224,136"/>
+          <text class="sfx" x="18" y="62" transform="rotate(-10 18 62)" font-size="54">DING!</text>
+        </svg>
+      </div>
+      <p class="when-tag"><span>7:50</span>The bell</p>
+      <p>Stretch, drink water, done. Nobody spars in a first class, and nobody has to later.</p>
+      <span class="no" aria-hidden="true">6</span>
+    </div></li>
+  </ol>
+</section>
+
+<section class="slab wrap" id="timetable" aria-labelledby="tt-h">
+  <div class="slab-head">
+    <h2 id="tt-h">Timetable</h2>
+    <p>Six days a week. Every class is one hour and starts on the bell.</p>
+  </div>
+  <div class="k-scroll" tabindex="0" role="region" aria-label="Weekly classes">
+    <table class="k-table">
+      <thead><tr><th scope="col">Class</th><th scope="col">Days</th><th scope="col">Time</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Beginners <small>Adults who have never boxed</small></th><td>Mon, Wed, Fri</td><td>7–8 pm</td></tr>
+        <tr><th scope="row">Women only <small>Women at any level, with a woman coach</small></th><td>Tue, Thu</td><td>7–8 am</td></tr>
+        <tr><th scope="row">Teens <small>Ages 12 to 16, with a parent's signature</small></th><td>Sat</td><td>10–11 am</td></tr>
+        <tr><th scope="row">Sparring <small>Optional, after three months, only if you want to</small></th><td>Sat</td><td>5–6:30 pm</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prices">
+    <article class="k-card"><h3>First class</h3><p class="price">Free</p><p>Gloves and wraps on loan. No card, no deposit.</p></article>
+    <article class="k-card"><h3>After that</h3><p class="price">₹2,000 <small>a month</small></p><p>Up to 12 classes a month, or ₹300 for a single class.</p></article>
+  </div>
+  <p class="note small">Prices and times are examples for this concept page.</p>
+</section>
+
+<section class="talk wrap" id="questions" aria-labelledby="q-h">
+  <div class="box"><h2 id="q-h">Questions people ask at the door</h2></div>
+  <div class="talk-grid">
+    <div class="qa">
+      <p class="b you"><span class="who">You</span>I'm not fit. Can I still come?</p>
+      <p class="b coach"><span class="who">Coach</span>Yes. Most people who walk in aren't. The first month is technique, at your own pace.</p>
+    </div>
+    <div class="qa">
+      <p class="shout"><svg viewBox="0 0 420 190" preserveAspectRatio="none" aria-hidden="true"><polygon data-burst-shape="420 190 22 11 .8"/></svg><span><span class="who">You</span><br>Will I have to fight someone?!</span></p>
+      <p class="b coach"><span class="who">Coach</span>No. Sparring is a separate Saturday class, after three months, and only if you ask for it.</p>
+    </div>
+    <div class="qa">
+      <p class="b you"><span class="who">You</span>Do I need to buy gloves?</p>
+      <p class="b coach"><span class="who">Coach</span>Not for the first month. We lend gloves and hand wraps. After that, buy a pair when you know you're staying.</p>
+    </div>
+    <div class="qa">
+      <p class="b you"><span class="who">You</span>I'm 41. Am I too old?</p>
+      <p class="b coach"><span class="who">Coach</span>No. Adults of every age train here. Tell your coach about old injuries before you start.</p>
+    </div>
+  </div>
+</section>
+
+<section class="end wrap" id="find-us" aria-labelledby="f-h">
+  <div class="find">
+    <h2 id="f-h">Find us</h2>
+    <p class="addr">First floor, above a cycle shop. Aliganj, Lucknow.</p>
+    <p>Open Monday to Saturday, 6:30 to 9:30 am and 5 to 9 pm. Closed on Sunday.</p>
+    <p>Walk in any evening and watch a class first. Nobody will push you to join.</p>
+  </div>
+  <div class="poster">
+    <p>Your first round is still free.</p>
+    <a class="k-btn" href="#book" id="toBook">Book my first round</a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p><b>Pehla Round</b> is a made-up gym, drawn for a design study. The address, prices and times are examples, and the form sends nothing.</p>
+  <p>The look borrows from two traditions. The red wedge comes from El Lissitzky's Constructivist poster of 1919, used here as a shape only. The panels, balloons, screentone and sound words come from Japanese manga. Every drawing on this page is our own. Type: Oswald and Archivo Narrow.</p>
+</footer>
+
+<script type="module">
+// Motion parts with no dependencies. Each one answers something a person did, or runs a quiet loop that can be paused.
+// Three rules are built in: loops stop when hidden, paused or reduced; springs jump straight to the end for people who
+// asked for reduced motion; and every gesture returns a handle, so a button or a key can do the same thing.
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => still.matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- loops and the pause button ---------- */
+
+let paused = false;
+const loops = new Set();
+const sync = () => loops.forEach((l) => l());
+
+/** Runs fn(seconds since last frame, total seconds) while el is on screen and motion is allowed. Returns a stop function. */
+function loop(el, fn) {
+  let raf = 0, last = 0, total = 0, seen = true;
+  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; total += dt; fn(dt, total); };
+  const check = () => {
+    const run = seen && !paused && !document.hidden && !still.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
+  io.observe(el); loops.add(check); check();
+  return () => { seen = false; check(); io.disconnect(); loops.delete(check); };
+}
+document.addEventListener('visibilitychange', sync); still.addEventListener('change', sync);
+
+/** Turns a button into the page's pause button. Stops every loop, and CSS animations through [data-motion="paused"]. */
+function motionToggle(button, { pause = 'Pause motion', play = 'Play motion' } = {}) {
+  const show = () => { button.textContent = paused ? play : pause; button.hidden = still.matches; };
+  button.addEventListener('click', () => { paused = !paused; document.documentElement.dataset.motion = paused ? 'paused' : 'on'; show(); sync(); });
+  still.addEventListener('change', show); show();
+}
+
+/* ---------- the spring that everything else moves on ---------- */
+
+/** const s = spring((v) => ..., { stiffness, damping, value }); s.to(1); s.to(0, { velocity: 900 }); s.set(5)
+ *  Snappy: 520 / 26. Bouncy: 260 / 12. Soft: 90 / 18. */
+function spring(update, { stiffness = 300, damping = 22, value = 0, rest = 0.01, done } = {}) {
+  let x = value, v = 0, goal = value, raf = 0, last = 0;
+  const frame = (now) => {
+    let dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (; dt > 0; dt -= 0.004) { const h = Math.min(dt, 0.004); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+    if (Math.abs(v) < rest * 10 && Math.abs(goal - x) < rest) { x = goal; v = 0; raf = 0; update(x, v); done?.(x); return; }
+    update(x, v); raf = requestAnimationFrame(frame);
+  };
+  return {
+    get value() { return x; }, get velocity() { return v; }, get goal() { return goal; },
+    to(g, { velocity = v } = {}) { goal = g; v = velocity; if (still.matches) return this.set(g); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    set(g) { cancelAnimationFrame(raf); raf = 0; x = goal = g; v = 0; update(x, 0); done?.(x); },
+  };
+}
+
+/* ---------- gestures ---------- */
+
+/** Follows a pointer and measures its speed. move and end get { x, y, vx, vy, event }: pixels from where it started, pixels per second. */
+function drag(el, { start, move, end, axis } = {}) {
+  el.style.touchAction = axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none';
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || (e.target !== el && e.target.closest('button, a, input, select, textarea'))) return;
+    if (start?.(e) === false) return;
+    const x0 = e.clientX, y0 = e.clientY; let px = x0, py = y0, pt = e.timeStamp, vx = 0, vy = 0;
+    el.setPointerCapture(e.pointerId);
+    const info = (event) => ({ x: event.clientX - x0, y: event.clientY - y0, vx, vy, event });
+    const onMove = (m) => {
+      const dt = Math.max(1, m.timeStamp - pt) / 1000, k = 0.6;
+      vx = vx * (1 - k) + ((m.clientX - px) / dt) * k; vy = vy * (1 - k) + ((m.clientY - py) / dt) * k;
+      px = m.clientX; py = m.clientY; pt = m.timeStamp; move?.(info(m));
+    };
+    const onEnd = (u) => {
+      if (u.timeStamp - pt > 90) vx = vy = 0; // held still before letting go
+      for (const [n, f] of Object.entries(on)) el.removeEventListener(n, f);
+      end?.({ ...info(u), x: px - x0, y: py - y0, cancelled: u.type === 'pointercancel' });
+    };
+    const on = { pointermove: onMove, pointerup: onEnd, pointercancel: onEnd };
+    for (const [n, f] of Object.entries(on)) el.addEventListener(n, f);
+  });
+}
+
+/** A card that can be thrown left or right. onMove(share from -1 to 1), onThrow(-1 or 1).
+ *  Always offer two buttons as well, and call handle.throw(-1 or 1) from them. */
+function throwable(el, { reach = 110, tilt = 14, onMove, onThrow } = {}) {
+  let gone = false;
+  const paint = (x) => { el.style.transform = `translateX(${x}px) rotate(${clamp(x / reach, -2, 2) * tilt * 0.5}deg)`; onMove?.(clamp(x / reach, -1, 1)); };
+  const s = spring(paint, { stiffness: 420, damping: 24, rest: 0.2 });
+  const go = (dir, speed = 1500) => {
+    if (gone) return; gone = true; onMove?.(dir);
+    const from = s.value; s.set(from);
+    const fly = el.animate([{ transform: el.style.transform || 'none' }, { transform: `translateX(${dir * (innerWidth * 0.6 + 300)}px) rotate(${dir * tilt * 2.2}deg)` }],
+      { duration: still.matches ? 1 : clamp(520000 / Math.max(900, Math.abs(speed)), 220, 520), easing: 'cubic-bezier(.3, 0, .8, .6)', fill: 'forwards' });
+    fly.finished.then(() => onThrow?.(dir), () => {});
+  };
+  drag(el, { axis: 'x', start: () => !gone, move: ({ x }) => s.set(x), end: ({ x, vx, cancelled }) => {
+    const aim = x + vx * 0.16;
+    if (!cancelled && Math.abs(aim) > reach && Math.sign(aim) === Math.sign(x)) go(Math.sign(aim), vx); else s.to(0, { velocity: vx });
+  } });
+  return { throw: go };
+}
+
+/** A round knob. Turn it with a pointer, the arrow keys, Page Up and Down, Home and End. Gives el the slider role.
+ *  turn: [first, last] angle in degrees, 0 = straight up. onChange(value, angle). */
+function dial(el, { min = 0, max = 100, step = 1, value = min, label, format = String, turn = [-140, 140], onChange } = {}) {
+  let now = value;
+  const angle = (v) => turn[0] + ((v - min) / (max - min)) * (turn[1] - turn[0]);
+  const s = spring((a) => el.style.setProperty('--turn', `${a}deg`), { stiffness: 380, damping: 26, value: angle(now), rest: 0.05 });
+  const set = (v, tell = true) => {
+    now = clamp(Math.round((v - min) / step) * step + min, min, max);
+    el.setAttribute('aria-valuenow', now); el.setAttribute('aria-valuetext', format(now)); s.to(angle(now)); if (tell) onChange?.(now, angle(now));
+  };
+  Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemin': min, 'aria-valuemax': max, ...(label && { 'aria-label': label }) }).forEach(([k, v]) => el.setAttribute(k, v));
+  let held = 0, raw = 0;
+  const at = (e) => { const r = el.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI; };
+  drag(el, { start: (e) => { held = at(e); raw = now; }, move: ({ event }) => {
+    const a = at(event); let d = a - held; if (d > 180) d -= 360; if (d < -180) d += 360; held = a;
+    raw = clamp(raw + (d / (turn[1] - turn[0])) * (max - min), min, max); set(raw);
+  } });
+  el.addEventListener('keydown', (e) => {
+    const big = Math.max(step, (max - min) / 10), by = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: big, PageDown: -big }[e.key];
+    if (by) set(now + by); else if (e.key === 'Home') set(min); else if (e.key === 'End') set(max); else return;
+    e.preventDefault();
+  });
+  set(value, false);
+  return { set, get value() { return now; } };
+}
+
+/* ---------- things that happen once ---------- */
+
+/** Comes down hard, like a stamp. */
+const slam = (el, { turn = -8, from = 2.6 } = {}) => el.animate(
+  [{ transform: `rotate(${turn * 2}deg) scale(${from})`, opacity: 0 }, { transform: `rotate(${turn}deg) scale(.92)`, opacity: 1, offset: 0.55 }, { transform: `rotate(${turn}deg) scale(1.05)`, offset: 0.75 }, { transform: `rotate(${turn}deg) scale(1)`, opacity: 1 }],
+  { duration: still.matches ? 1 : 300, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' });
+
+/** A short knock. Keep it for moments that matter. */
+const shake = (el, size = 5) => still.matches || el.animate([0, -1, 0.8, -0.5, 0.3, 0].map((k) => ({ transform: `translate(${k * size}px, ${Math.abs(k) * size * 0.6}px)` })), { duration: 260 });
+
+/** Squashes while pressed and springs back. Volume is kept: wider means shorter. */
+function squash(el, { by = 0.12, stiffness = 320, damping = 11 } = {}) {
+  const s = spring((k) => { el.style.scale = `${1 + k * by} ${1 - k * by}`; }, { stiffness, damping, rest: 0.002 });
+  el.addEventListener('pointerdown', () => s.to(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => el.addEventListener(n, () => s.goal && s.to(0)));
+  el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && s.to(0, { velocity: 14 }));
+  return { hit: (v = 14) => s.to(0, { velocity: v }) };
+}
+
+/** Moves children to new places. Change the page inside change(), and everything glides from where it was. */
+function glide(parent, change, { duration = 380, easing = 'cubic-bezier(.3, 1.45, .5, 1)' } = {}) {
+  const was = new Map([...parent.querySelectorAll('[data-glide]')].map((e) => [e, e.getBoundingClientRect()]));
+  change();
+  if (still.matches) return;
+  parent.querySelectorAll('[data-glide]').forEach((e) => {
+    const a = was.get(e), b = e.getBoundingClientRect();
+    if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration, easing });
+  });
+}
+
+/** Rolls a number to its new value. The real value goes in at once for screen readers through aria-label. */
+function count(el, to, { format = (n) => Math.round(n).toLocaleString(), ms = 500 } = {}) {
+  const from = Number(el.dataset.n ?? to), t0 = performance.now(); el.dataset.n = to; cancelAnimationFrame(el._roll);
+  if (still.matches || from === to) { el.textContent = format(to); return; }
+  const frame = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = format(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) el._roll = requestAnimationFrame(frame); };
+  el._roll = requestAnimationFrame(frame);
+}
+
+/* ---------- surfaces ---------- */
+
+/** An endless strip. el holds one row of items. Scrolling the page pushes it faster. Returns { refresh } for when the items change. */
+function marquee(el, { speed = 50, push = 0.25 } = {}) {
+  const row = el.firstElementChild; let x = 0, width = 1, boost = 0, lastY = scrollY;
+  const refresh = () => {
+    [...el.children].slice(1).forEach((c) => c.remove());
+    width = Math.max(1, row.getBoundingClientRect().width);
+    for (let n = Math.ceil(el.clientWidth / width) + 1; n > 0; n--) { const c = row.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); el.append(c); }
+  };
+  addEventListener('scroll', () => { boost = clamp(boost + Math.abs(scrollY - lastY) * push, 0, 14); lastY = scrollY; }, { passive: true });
+  addEventListener('resize', refresh); document.fonts?.ready.then(refresh); refresh();
+  loop(el, (dt) => { boost *= 0.94; x = (x + speed * (1 + boost) * dt) % width; for (const c of el.children) c.style.transform = `translateX(${-x}px)`; });
+  return { refresh };
+}
+
+/** A layer that can be wiped away: fog, dust, scratch film. paint(ctx, w, h) draws the full layer.
+ *  grow: how much comes back each second, 0 to 1. Handle: wipe(x, y) in shares of the size, amount(0..1) sets its strength, reset(). */
+function wipe(canvas, { paint, radius = 46, grow = 0, onWipe } = {}) {
+  const ctx = canvas.getContext('2d'), layer = document.createElement('canvas'), mask = document.createElement('canvas'), m = mask.getContext('2d');
+  let w = 1, h = 1, strength = 1, dirty = true, back = grow;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 1.5); w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
+    for (const c of [canvas, layer, mask]) { c.width = w * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    paint(layer.getContext('2d'), w, h); dirty = true; draw();
+  };
+  const draw = () => {
+    if (!dirty) return; dirty = false; ctx.clearRect(0, 0, w, h); ctx.globalAlpha = strength; ctx.drawImage(layer, 0, 0, w, h);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, 0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
+  };
+  const rub = (x, y, r = radius) => { const g = m.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); dirty = true; };
+  let from = null;
+  const along = (x, y) => { if (from) { const n = Math.ceil(Math.hypot(x - from[0], y - from[1]) / (radius * 0.35)); for (let i = 1; i <= n; i++) rub(from[0] + ((x - from[0]) * i) / n, from[1] + ((y - from[1]) * i) / n); } else rub(x, y); from = [x, y]; draw(); onWipe?.(x / w, y / h); };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = canvas.getBoundingClientRect(); along(e.clientX - r.left, e.clientY - r.top); });
+  canvas.addEventListener('pointerleave', () => { from = null; });
+  canvas.addEventListener('touchmove', (e) => { const r = canvas.getBoundingClientRect(), t = e.touches[0]; along(t.clientX - r.left, t.clientY - r.top); }, { passive: true });
+  canvas.addEventListener('touchend', () => { from = null; });
+  let wait = 0;
+  loop(canvas, (dt) => { // the layer creeps back
+    if ((wait += dt) < 0.1) return; const k = back * wait; wait = 0; if (!k) return;
+    m.save(); m.globalCompositeOperation = 'destination-out'; m.globalAlpha = clamp(k, 0.004, 1); m.fillRect(0, 0, w, h); m.restore(); dirty = true; draw();
+  });
+  new ResizeObserver(size).observe(canvas);
+  return { wipe: (x, y, r) => { rub(x * w, y * h, r); draw(); }, amount(v) { strength = v; dirty = true; draw(); }, grow(v) { back = v; }, reset() { m.clearRect(0, 0, w, h); dirty = true; draw(); } };
+}
+
+const $ = (s, el = document) => el.querySelector(s);
+const splash = $('#splash'), pad = $('#pad'), disc = $('#disc'), pak = $('#pak'), statusEl = $('#status');
+const form = $('#book'), formBody = $('#formBody'), booked = $('#booked'), movesN = $('#movesN'), movesL = $('#movesL');
+const fields = { name: $('#f-name'), phone: $('#f-phone'), klass: $('#f-class') };
+let touched = false, done = false, lastCount = -1, missT = 0;
+
+/* Seeded random, so the focus lines are the same on every visit. */
+const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+/* ---------- drawings made once ---------- */
+document.querySelectorAll('[data-burst-shape]').forEach((p, j) => {
+  const [w, h, n, seed, low] = p.dataset.burstShape.split(' ').map(Number), r = rng(seed + j), pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2, k = i % 2 ? low + r() * .1 : .95 + r() * .05;
+    pts.push(`${(w / 2 + Math.cos(a) * w / 2 * k).toFixed(1)},${(h / 2 + Math.sin(a) * h / 2 * k).toFixed(1)}`);
+  }
+  p.setAttribute('points', pts.join(' '));
+});
+const rays = (cx, cy, r0, r1, n, r, spread = 1) => {
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + r() * .18, w = (1 + r() * 3.2) * spread, a0 = r0 + r() * r0 * .4, ox = Math.cos(a), oy = Math.sin(a);
+    d += `M${(cx + ox * a0).toFixed(1)} ${(cy + oy * a0).toFixed(1)}L${(cx + ox * r1 - oy * w).toFixed(1)} ${(cy + oy * r1 + ox * w).toFixed(1)}L${(cx + ox * r1 + oy * w).toFixed(1)} ${(cy + oy * r1 - ox * w).toFixed(1)}Z`;
+  }
+  return d;
+};
+document.querySelectorAll('path[data-burst]').forEach((p, j) => { const [cx, cy, r0, r1, n] = p.dataset.burst.split(' ').map(Number); p.setAttribute('d', rays(cx, cy, r0, r1, n, rng(40 + j))); });
+
+/* Manga focus lines, all pointing at the pad. Redrawn when the splash changes size. */
+const linesSvg = $('#lines'), linesPath = $('#linesPath');
+function drawLines() {
+  const s = splash.getBoundingClientRect(), p = pad.getBoundingClientRect();
+  const W = splash.clientWidth, H = splash.clientHeight;
+  const cx = p.left + p.width / 2 - s.left - splash.clientLeft, cy = p.top + p.height / 2 - s.top - splash.clientTop;
+  const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 40;
+  linesSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  linesPath.setAttribute('d', rays(cx, cy, p.width * 1.15, far, 132, rng(3361), 1.6));
+}
+new ResizeObserver(drawLines).observe(splash);
+document.fonts?.ready.then(drawLines);
+
+/* ---------- one number: how far the jab has travelled ---------- */
+const reach = spring((x, v) => {
+  splash.style.setProperty('--reach', x.toFixed(4));
+  splash.style.setProperty('--speed', Math.min(1, Math.abs(v) / 3).toFixed(3));
+}, { stiffness: 520, damping: 26 });
+const REACH = [0, .3, .55, .8];
+
+/* ---------- the three boxes ---------- */
+const CLASSES = {
+  beg: { name: 'Beginners', days: [1, 3, 5], h: 19, time: '7:00 pm' },
+  women: { name: 'Women only', days: [2, 4], h: 7, time: '7:00 am' },
+  teen: { name: 'Teens 12 to 16', days: [6], h: 10, time: '10:00 am' },
+};
+const digits = (v) => { let d = v.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const RULES = {
+  name: [(v) => /\p{L}.*\p{L}/su.test(v.trim()), 'Write the name the coach should call you: at least two letters.'],
+  phone: [(v) => /^[6-9]\d{9}$/.test(digits(v)), 'Enter a 10-digit mobile number, like 98765 43210.'],
+  klass: [(v) => v in CLASSES, 'Pick a class, so the right coach expects you.'],
+};
+const valid = (k) => RULES[k][0](fields[k].value);
+const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function nextSession(c, now = new Date()) {
+  for (let i = 0; i < 9; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, c.h, 0);
+    if (c.days.includes(d.getDay()) && d - now > 2 * 3600e3) return d;
+  }
+}
+const dateWords = (d) => `${DAY[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`;
+const say = (t) => { statusEl.textContent = ''; requestAnimationFrame(() => { statusEl.textContent = t; }); };
+
+function showError(k, on) {
+  const el = fields[k], err = $(`#e-${k === 'klass' ? 'class' : k}`);
+  if (on) { el.setAttribute('aria-invalid', 'true'); err.textContent = RULES[k][1]; err.hidden = false; }
+  else { el.removeAttribute('aria-invalid'); err.hidden = true; err.textContent = ''; }
+}
+function showWhen() {
+  const c = CLASSES[fields.klass.value];
+  $('#h-class').textContent = c ? `Your first round: ${dateWords(nextSession(c))}, ${c.time}.` : 'Pick one to see the date of your first round.';
+}
+
+/* Every finished box is one step nearer the pad. */
+function update(fromPerson) {
+  const n = Object.keys(RULES).filter(valid).length;
+  if (!done) reach.to(REACH[n]);
+  movesN.textContent = 3 - n;
+  movesL.innerHTML = n === 3 ? 'now<br>book it' : `${3 - n === 1 ? 'move' : 'moves'}<br>to book`;
+  if (n !== lastCount && lastCount !== -1) {
+    if (fromPerson) say(n === 3 ? 'All three done. Book it to land the punch.' : `${n} of 3 done.`);
+    slam(movesN, { turn: -6, from: 1.8 });
+  }
+  lastCount = n;
+}
+
+function firstTouch() { if (!touched) { touched = true; clearInterval(feint); } }
+
+for (const [k, el] of Object.entries(fields)) {
+  const on = () => { firstTouch(); if (el.hasAttribute('aria-invalid') && valid(k)) showError(k, false); if (k === 'klass') showWhen(); update(true); };
+  el.addEventListener('input', on);
+  el.addEventListener('change', on);
+  el.addEventListener('focus', firstTouch);
+  el.addEventListener('blur', () => { if (el.value.trim() && !valid(k)) showError(k, true); });
+}
+
+/* A booking with mistakes is a miss: the jab lunges and falls short. */
+function miss(bad) {
+  const r = REACH[3 - bad.length];
+  splash.classList.remove('missed'); void splash.offsetWidth; splash.classList.add('missed');
+  clearTimeout(missT); missT = setTimeout(() => splash.classList.remove('missed'), 1100);
+  reach.to(r + .17, { velocity: 6 }); setTimeout(() => reach.to(r), 170);
+  say(`Missed. ${bad.length === 1 ? 'One box needs' : `${bad.length} boxes need`} fixing.`);
+  fields[bad[0]].focus();
+}
+
+/* A booking that is right lands the punch. */
+function hit() {
+  done = true;
+  const c = CLASSES[fields.klass.value], d = nextSession(c), ph = digits(fields.phone.value);
+  $('#bWhen').textContent = `${dateWords(d)}, ${c.time}`;
+  $('#bClass').textContent = c.name;
+  $('#bName').textContent = fields.name.value.trim();
+  $('#bPhone').textContent = `${ph.slice(0, 5)} ${ph.slice(5)}`;
+  reach.to(1, { velocity: 9 });
+  setTimeout(() => {
+    splash.classList.add('hit'); pak.hidden = false;
+    slam(pak, { turn: -8, from: 2.2 }); shake(splash, 6);
+    if (!reduced()) disc.animate([{ scale: '1' }, { scale: '.84 1.12' }, { scale: '1.06 .95' }, { scale: '1' }], { duration: 380, easing: 'ease-out' });
+    form.style.minHeight = `${form.offsetHeight}px`;
+    formBody.hidden = true; booked.hidden = false; booked.focus();
+    say(`Booked: ${c.name}, ${dateWords(d)} at ${c.time}.`);
+  }, reduced() ? 0 : 150);
+}
+
+$('#book').addEventListener('submit', (e) => {
+  e.preventDefault(); firstTouch();
+  if (done) return;
+  const bad = Object.keys(RULES).filter((k) => !valid(k));
+  Object.keys(RULES).forEach((k) => showError(k, bad.includes(k)));
+  if (bad.length) miss(bad); else hit();
+});
+
+$('#again').addEventListener('click', () => {
+  done = false; $('#book').reset();
+  Object.keys(RULES).forEach((k) => showError(k, false)); showWhen();
+  splash.classList.remove('hit'); pak.hidden = true; booked.hidden = true; formBody.hidden = false; form.style.minHeight = '';
+  lastCount = -1; update(false); fields.name.focus(); say('The form is empty again.');
+});
+
+document.querySelectorAll('a[href="#book"]:not(.skip)').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  form.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  (done ? booked : fields.name).focus({ preventScroll: true });
+}));
+
+/* Until the first touch the jab feints now and then, so people see it can move. The pause button stops it. */
+const feint = setInterval(() => {
+  if (touched || done || reduced() || document.hidden || document.documentElement.dataset.motion === 'paused') return;
+  reach.to(.13, { velocity: 2.4 }); setTimeout(() => { if (!touched) reach.to(0); }, 260);
+}, 3800);
+
+motionToggle($('#motion'));
+showWhen(); update(false);
+addEventListener('pageshow', () => { showWhen(); update(false); });
+</script>
+</body>
+</html>

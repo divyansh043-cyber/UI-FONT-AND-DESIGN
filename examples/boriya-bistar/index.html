@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boriya Bistar: share the truck, split the fare</title>
+<meta name="description" content="A concept for sharing a truck when you move home. Load your things into the truck on the page and pay only for the space they fill.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><circle r='49' fill='%231C0B3A'/><path fill='%23FFC400' d='M-3-12L-13-36Q0-50 13-36L3-12ZM12-3L36-13Q50 0 36 13L12 3ZM3 12L13 36Q0 50-13 36L-3 12ZM-12 3L-36 13Q-50 0-36-13L-12-3Z'/><circle r='9' fill='%23FF82B2'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Modak&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+/* TRUCK ART: the back of a painted lorry. Thick ink, a white line inside it, lettering with a painted shade,
+   flower wheels and bunting. Symmetrical, always. The display font is for a few words at a time. */
+:root {
+  --r: 8px; --font-head: 'Modak', system-ui; --font-body: 'Baloo 2', system-ui;
+  --paint: #FFFFFF;                              /* the sign painter's white */
+  --edge: light-dark(var(--ink), color-mix(in oklab, var(--bg) 55%, black)); /* outlines stay dark in dark palettes */
+  --petal4: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M-3-12L-13-36Q0-56 13-36L3-12ZM12-3L36-13Q56 0 36 13L12 3ZM3 12L13 36Q0 56-13 36L-3 12ZM-12 3L-36 13Q-56 0-36-13L-12-3Z'/></svg>");
+  --petal4x: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path transform='rotate(45)' d='M-3-12L-13-36Q0-56 13-36L3-12ZM12-3L36-13Q56 0 36 13L12 3ZM3 12L13 36Q0 56-13 36L-3 12ZM-12 3L-36 13Q-56 0-36-13L-12-3Z'/></svg>");
+  --flag: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='30'><path d='M1 0h26L14 28Z'/></svg>");
+}
+/* .k-sign: big painted lettering, for one or two words */
+.k-sign { font-family: var(--font-head); font-weight: 400; line-height: 1.05; color: var(--paint); -webkit-text-stroke: .09em var(--edge); paint-order: stroke fill; text-shadow: .035em .05em 0 var(--edge), .07em .1em 0 var(--secondary), .085em .125em 0 var(--edge); }
+
+.k-btn { padding-inline: 42px; border: 3px solid var(--edge); box-shadow: inset 0 0 0 2.5px var(--paint), 0 5px 0 var(--edge); font-weight: 800; }
+.k-btn::before, .k-btn::after { content: ''; position: absolute; top: calc(50% - 5px); width: 10px; height: 10px; background: currentColor; transform: rotate(45deg); transition: transform .25s; }
+.k-btn::before { left: 17px; } .k-btn::after { right: 17px; }
+.k-btn:hover::before, .k-btn:hover::after { transform: rotate(225deg) scale(1.25); }
+.k-btn:active { transform: translateY(5px); box-shadow: inset 0 0 0 2.5px var(--paint), 0 0 0 var(--edge); }
+.k-btn--quiet { background: var(--surface); } .k-btn--quiet:hover { background: color-mix(in oklab, var(--surface) 86%, var(--ink)); } .k-btn--quiet:active { background: color-mix(in oklab, var(--surface) 74%, var(--ink)); }
+.k-btn:disabled { background: var(--line); border-color: var(--muted); box-shadow: inset 0 0 0 2.5px var(--bg); transform: none; } .k-btn:disabled::before, .k-btn:disabled::after { display: none; }
+
+/* A painted panel with a lozenge board along the top. */
+.k-card { padding: 50px calc(var(--u) * 4) calc(var(--u) * 4); border: 4px solid var(--edge); box-shadow: inset 0 0 0 4px var(--paint), inset 0 0 0 6px var(--edge); }
+.k-card::before { content: ''; position: absolute; inset: 6px 6px auto; height: 24px; border-bottom: 3px solid var(--edge);
+  background: repeating-linear-gradient(90deg, var(--primary) 0 24px, var(--secondary) 24px 48px, var(--accent) 48px 72px); }
+.k-card::after { content: ''; position: absolute; inset: 6px 6px auto; height: 21px; background: radial-gradient(circle, var(--paint) 4px, transparent 4.5px) 0 0 / 24px 100%; }
+
+.k-field :is(input, select, textarea) { border: 3px solid var(--edge); box-shadow: inset 0 0 0 2px var(--paint); }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-width: 3px; border-color: var(--edge); box-shadow: inset 0 0 0 2px var(--paint), 0 0 0 4px var(--error); }
+.k-check input { width: 30px; height: 30px; border: 3px solid var(--edge); box-shadow: inset 0 0 0 2px var(--paint); border-radius: 6px; }
+.k-badge { padding-inline: 8px 10px; border: 2.5px solid var(--edge); border-radius: 6px; background: var(--surface); }
+.k-badge::before { transform: rotate(45deg); border-color: var(--edge); margin: 0 2px 0 3px; }
+
+.k-table { border: 4px solid var(--edge); border-collapse: separate; border-spacing: 0; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.k-table caption { padding: 0 0 10px 5px; font-size: 1.5rem; } .k-bars caption { font-size: 1.5rem; }
+.k-table thead th { background: var(--ink); color: var(--bg); }
+.k-table tbody tr:nth-child(even) { background: color-mix(in oklab, var(--ink) 7%, var(--surface)); }
+.k-progress { height: 32px; border: 3px solid var(--edge); border-radius: 8px; overflow: hidden; }
+.k-progress::before { background: var(--surface); }
+.k-progress::after { box-sizing: border-box; border-right: 3px solid var(--edge); background: repeating-linear-gradient(115deg, var(--primary) 0 18px, var(--paint) 18px 22px); }
+.k-bars i { height: 26px; min-width: 14px; border: 3px solid var(--edge); border-radius: 5px; box-shadow: inset 0 0 0 2px var(--paint); }
+.k-empty::before { width: 140px; border-radius: 50%; background: radial-gradient(circle, var(--accent) 9px, var(--edge) 9.5px 13px, transparent 13.5px), var(--wheel-fill, conic-gradient(from -22.5deg, var(--primary) 45deg, var(--secondary) 0 90deg, var(--primary) 0 135deg, var(--secondary) 0 180deg, var(--primary) 0 225deg, var(--secondary) 0 270deg, var(--primary) 0 315deg, var(--secondary) 0)); mask: var(--petal4) center / contain no-repeat, var(--petal4x) center / contain no-repeat, radial-gradient(circle, #000 13px, transparent 13.5px); }
+.k-divider { height: 30px; background: repeating-linear-gradient(90deg, var(--primary) 0 28px, var(--secondary) 28px 56px, var(--accent) 56px 84px); mask: var(--flag) 0 0 / 28px 30px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 3px no-repeat; }
+.k-band { position: relative; height: 76px; border-block: 5px solid var(--edge); background: repeating-linear-gradient(90deg, var(--primary) 0 66px, var(--secondary) 66px 132px, var(--accent) 132px 198px); }
+.k-band::before { content: ''; position: absolute; inset: 0; background: var(--paint); mask: var(--petal4) 0 0 / 66px 66px repeat-x, var(--petal4x) 0 0 / 66px 66px repeat-x; }
+.k-band::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, var(--edge) 5px, transparent 5.5px) 0 0 / 66px 66px repeat-x; }
+
+/* ---------- Boriya Bistar ---------- */
+:root {
+  color-scheme: light;
+  --bg: #FF82B2; --surface: #FFF1C2; --ink: #1C0B3A; --primary: #1B3FBF; --on-primary: #FFFFFF; --secondary: #FFC400; --accent: #0A7A42;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1.0625rem/1.5 var(--font-body); }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 { font: 800 clamp(1.9rem, 1.4rem + 2vw, 3rem)/1.1 var(--font-body); letter-spacing: -.01em; text-align: center; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; }
+a:focus-visible, .load:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.skip { position: absolute; left: 8px; top: -90px; z-index: 9; background: var(--ink); color: var(--surface); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 8px; }
+.painted { border: 4px solid var(--edge); border-radius: 14px; box-shadow: inset 0 0 0 4px var(--paint), inset 0 0 0 6px var(--edge); }
+
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 28px; padding: 6px clamp(14px, 4vw, 48px); background: var(--secondary); border-bottom: 4px solid var(--edge); } /* the name in the middle, two links each side */
+.top a { display: inline-grid; place-items: center; min-height: 48px; min-width: 44px; font-weight: 800; }
+.top .name { font: 400 1.9rem/1 var(--font-head); text-decoration: none; padding-top: 6px; }
+.top div { display: flex; gap: 28px; } .top div:first-child { justify-content: flex-end; }
+
+/* ---------- the back of the truck ---------- */
+.hero { position: relative; isolation: isolate; padding: 26px 16px 34px; overflow: hidden; }
+.wheels { position: absolute; inset: 0; z-index: -1; }
+.wheels canvas { width: 100%; height: 100%; display: block; }
+.wheels::before, .wheels::after { content: ''; position: absolute; bottom: 8%; width: 210px; aspect-ratio: 1; background: radial-gradient(circle, var(--accent) 16px, var(--edge) 16.5px 23px, transparent 23.5px), conic-gradient(from -22.5deg, var(--primary) 45deg, var(--secondary) 0 90deg, var(--primary) 0 135deg, var(--secondary) 0 180deg, var(--primary) 0 225deg, var(--secondary) 0 270deg, var(--primary) 0 315deg, var(--secondary) 0); mask: var(--petal4) center / contain no-repeat, var(--petal4x) center / contain no-repeat, radial-gradient(circle, #000 23px, transparent 23.5px); } /* still wheels, for when 3D is not there */
+.wheels::before { left: 3%; } .wheels::after { right: 3%; } .wheels.live::before, .wheels.live::after { display: none; }
+#motion { position: absolute; right: 18px; top: 18px; }
+.truck { width: min(860px, 100%); margin: auto; }
+.board { position: relative; padding: 20px 128px 18px; text-align: center; background: var(--primary); color: var(--on-primary); border-radius: 22px 22px 0 0; }
+.board h1 { font-size: clamp(2.6rem, 1.2rem + 4vw, 4.4rem); } .board h1 span { display: block; }
+.board p { font-weight: 700; font-size: 1.1rem; margin-top: 10px; }
+.board::before, .board::after { content: ''; position: absolute; top: calc(50% - 46px); width: 92px; height: 92px; background: radial-gradient(circle, var(--edge) 8px, transparent 8.5px), var(--secondary); mask: var(--petal4) center / contain no-repeat, var(--petal4x) center / contain no-repeat; }
+.board::before { left: 30px; } .board::after { right: 30px; }
+.tail { --c: 46px; display: grid; grid-template-columns: 1fr auto 1fr; border: solid var(--edge); border-width: 0 4px; background: var(--edge); gap: 4px; }
+.door { display: grid; justify-items: center; align-content: space-between; padding: 14px 4px; background: var(--secondary); box-shadow: inset 0 0 0 4px var(--paint), inset 0 0 0 6px var(--edge); overflow: hidden; }
+.door b { font: 400 1.7rem/1 var(--font-head); padding-top: 4px; }
+.door i { width: min(92px, 80%); aspect-ratio: 1; background: radial-gradient(circle, var(--secondary) 7px, transparent 7.5px), var(--accent); mask: var(--petal4) center / contain no-repeat, var(--petal4x) center / contain no-repeat; } .door i:nth-of-type(2) { background: radial-gradient(circle, var(--secondary) 7px, transparent 7.5px), var(--primary); }
+.cargo { position: relative; display: grid; grid-template: repeat(6, var(--c)) / repeat(12, var(--c)); background-color: var(--surface);
+  background-image: linear-gradient(color-mix(in oklab, var(--ink) 20%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--ink) 20%, transparent) 1px, transparent 1px); background-size: var(--c) var(--c); }
+.tarp { grid-row: 1 / -1; display: grid; place-items: center; background: repeating-linear-gradient(45deg, color-mix(in oklab, var(--accent) 82%, var(--ink)) 0 10px, var(--accent) 10px 20px); border-inline: 3px solid var(--edge); }
+.tarp span { writing-mode: vertical-rl; background: var(--surface); border: 3px solid var(--edge); border-radius: 6px; padding: 12px 3px; font-weight: 800; font-size: .95rem; line-height: 1.3; }
+.tarp:first-child { grid-column: 1 / 3; border-left: 0; } .tarp:nth-child(2) { grid-column: 11 / 13; border-right: 0; }
+.load { position: relative; padding: 0; border: 0; background: none; cursor: pointer; animation: drop .28s cubic-bezier(.4, 0, .7, 1); touch-action: manipulation; }
+.load svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .load:hover svg { transform: translateY(-4px); transition: transform .12s; }
+.load:focus-visible { outline-offset: -2px; z-index: 2; border-radius: 4px; }
+@keyframes drop { from { transform: translateY(-70px); opacity: 0; } }
+.shelf { border: 4px solid var(--edge); border-bottom: 0; background: var(--surface); padding: 12px 14px 14px; }
+.shelf p { text-align: center; font-weight: 700; }
+.things { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.things button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 10px; border: 3px solid var(--edge); border-radius: 8px; background: var(--bg); color: var(--ink); font: 700 1rem/1.1 var(--font-body); text-align: left; cursor: pointer; box-shadow: inset 0 0 0 2px var(--paint); touch-action: manipulation; }
+.things button:hover { background: color-mix(in oklab, var(--bg) 60%, var(--surface)); } .things button:active { transform: translateY(3px); }
+.things button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.things svg { flex: none; width: 44px; height: 34px; } .things small { display: block; font-weight: 500; font-size: .875rem; }
+.bumper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px 22px; align-items: center; padding: 16px 20px 20px; background: var(--ink); color: var(--surface); border-radius: 0 0 14px 14px; position: relative; line-height: 1.25; }
+.bumper::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; background: repeating-linear-gradient(115deg, var(--secondary) 0 18px, var(--ink) 18px 36px); }
+.bumper > div { padding-top: 8px; } .bumper > div:last-child { text-align: right; }
+.bumper strong { display: block; font: 800 1.9rem/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
+.bumper .k-btn { margin: 8px 0 5px; box-shadow: inset 0 0 0 2.5px var(--ink), 0 5px 0 var(--paint); border-color: var(--paint); background: var(--secondary); color: var(--ink); } /* on the dark bumper the action is yellow */
+.bumper .k-btn:hover { background: color-mix(in oklab, var(--secondary) 80%, var(--paint)); } .bumper .k-btn:active { box-shadow: inset 0 0 0 2.5px var(--ink), 0 0 0 var(--paint); } .bumper .k-btn:focus-visible { outline-color: var(--paint); outline-offset: 8px; }
+.say { text-align: center; font-weight: 700; min-height: 1.5em; margin-top: 12px; } .say:not(:empty) { background: var(--surface); border: 3px solid var(--edge); border-radius: 8px; padding: 8px 14px; width: fit-content; margin-inline: auto; }
+
+/* ---------- the rest of the page ---------- */
+.k-divider { margin: 0; }
+.block { max-width: 1060px; margin: auto; padding: 72px 20px 0; display: grid; gap: 26px; }
+.lead { text-align: center; font-size: 1.15rem; max-width: 56ch; margin: -12px auto 0; }
+.sheet { padding: 28px clamp(18px, 4vw, 44px); background: var(--surface); display: grid; gap: 20px; }
+.route { max-width: 420px; width: 100%; margin: auto; }
+.k-bars th { font-weight: 700; } .k-bars i { transition: width .35s; } .k-bars td { font-size: 1.1rem; } .k-bars i { width: calc(var(--v) * (100% - 8ch)); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.pair ul { margin: 0; padding-left: 1.2em; } .pair li { margin: 6px 0; } .pair li::marker { content: '◆  '; font-size: .7em; }
+.pair .k-card h3 { font-size: 1.9rem; margin-bottom: 12px; text-align: center; }
+form { display: grid; gap: 22px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; align-items: start; } form .k-btn { justify-self: center; } form .say { margin-top: -6px; border: 0; padding: 0; background: none; }
+.k-band { margin-top: 80px; }
+.story { text-align: center; max-width: 62ch; margin: auto; display: grid; gap: 14px; }
+footer { text-align: center; padding: 44px 20px 40px; display: grid; gap: 6px; font-size: 1rem; }
+
+@media (max-width: 1290px) { .hero { padding-bottom: 92px; } #motion { top: auto; bottom: 22px; right: 50%; translate: 50% 0; } .wheels::before, .wheels::after { width: 130px; } } /* the truck would cover the button */
+@media (max-width: 900px) { /* no room beside the truck, so the wheels get their own strip */
+  .hero { padding: 16px 10px 28px; }
+  .tail { --c: calc((100vw - 28px) / 12); }
+  .wheels { position: relative; inset: auto; height: 170px; margin: 0 -10px; overflow: hidden; } .wheels::before, .wheels::after { bottom: 10%; width: 140px; }
+  #motion { right: 50%; translate: 50% 0; top: auto; bottom: 14px; }
+  .truck { display: grid; } .board { border-radius: 18px; padding-inline: 18px; } .board::before, .board::after { display: none; }
+  .tail { grid-template-columns: 1fr; border-top-width: 4px; border-radius: 14px 14px 0 0; overflow: hidden; justify-items: center; } .door { display: none; }
+  .things { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .top { grid-template-columns: 1fr 1fr; } .top .name { grid-column: 1 / -1; grid-row: 1; justify-self: center; } .top div { justify-content: space-evenly; gap: 10px; } .top div:first-child { justify-content: space-evenly; }
+  .board h1 { font-size: min(3.2rem, 10.7vw); }
+  .tail { --c: calc((100vw - 28px) / 8); } .cargo { grid-template: repeat(6, 44px) / repeat(8, var(--c)); background-size: var(--c) 44px; } .tarp { display: none; } /* only your side of the truck */
+  .bumper { grid-template-columns: 1fr 1fr; padding-inline: 16px; } .bumper .k-btn { grid-column: 1 / -1; grid-row: 2; } .bumper strong { font-size: 1.6rem; }
+  .pair, .two { grid-template-columns: none; }
+  .k-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .k-table tbody tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 14px; } .k-table tbody :is(th, td) { padding: 0; } .k-table tbody td:nth-child(2) { grid-row: 2; grid-column: 1 / -1; } .k-table tbody td:nth-child(4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .load, .k-bars i { animation: none; transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#truck">Skip to the truck</a>
+<header class="top">
+  <div><a href="#truck">Load</a><a href="#cost">Cost</a></div>
+  <a class="name" href="#top">Boriya Bistar</a>
+  <div><a href="#rides">What rides</a><a href="#book">Book</a></div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h">
+    <div class="truck" id="truck">
+      <div class="board painted">
+        <h1 class="k-sign" id="h"><span>Share the truck, </span><span>split the fare</span></h1>
+        <p>Moving home? Load your things, and pay only for the squares they fill.</p>
+      </div>
+      <div class="wheels" id="wheels">
+        <canvas id="bg" aria-hidden="true"></canvas>
+        <button class="k-btn k-btn--quiet" id="motion" type="button" hidden>Pause motion</button>
+      </div>
+      <div class="tail">
+        <div class="door" aria-hidden="true"><b>Horn</b><i></i><i></i><b>OK</b></div>
+        <div class="cargo" id="cargo" role="group" aria-label="Inside the truck. Choose a thing to take it off.">
+          <div class="tarp" aria-hidden="true"><span>Another family</span></div>
+          <div class="tarp" aria-hidden="true"><span>Another family</span></div>
+        </div>
+        <div class="door" aria-hidden="true"><b>Please</b><i></i><i></i><b>OK</b></div>
+      </div>
+      <div class="shelf">
+        <p>Tap to load. Tap it in the truck to take it off.</p>
+        <div class="things" id="things"></div>
+      </div>
+      <div class="bumper">
+        <div><strong id="price"></strong><span id="used"></span></div>
+        <a class="k-btn" href="#book">Book my squares</a>
+        <div><strong id="togo"></strong><span id="when"></span></div>
+      </div>
+      <p class="say" id="say" role="status"></p>
+    </div>
+  </section>
+
+  <hr class="k-divider">
+
+  <section class="block" id="cost" aria-labelledby="ch">
+    <h2 id="ch">What sharing saves you</h2>
+    <p class="lead">A truck has 72 squares. Another family has taken 24. When 60 are full, it leaves.</p>
+    <div class="sheet painted">
+      <label class="k-field route">Your route <select id="route"></select></label>
+      <table class="k-bars"><caption>What you pay</caption>
+        <tr><th scope="row">Whole truck</th><td><i style="--v:1"></i><span id="whole"></span></td></tr>
+        <tr><th scope="row">Your squares</th><td><i id="bar" style="--v:.3"></i><span id="part"></span></td></tr></table>
+    </div>
+    <div class="k-scroll" tabindex="0" role="region" aria-label="Routes and sample prices"><table class="k-table">
+      <thead><tr><th scope="col">Route</th><th scope="col">On the road</th><th scope="col" class="num">One square</th><th scope="col" class="num">Whole truck</th></tr></thead>
+      <tbody id="routes"></tbody></table></div>
+  </section>
+
+  <section class="block" id="rides" aria-labelledby="rh">
+    <h2 id="rh">What rides, and what stays</h2>
+    <div class="pair">
+      <article class="k-card"><h3>Comes along</h3><ul><li>Furniture, taken apart if it unscrews</li><li>Fridge, empty and off since the night before</li><li>Scooter, with an almost empty tank</li><li>Kitchen things in sealed cartons</li></ul></article>
+      <article class="k-card"><h3>Stays with you</h3><ul><li>Gas cylinders and anything that burns</li><li>Cash, jewellery and house papers</li><li>Medicines you need this week</li><li>Pets and plants</li></ul></article>
+    </div>
+  </section>
+
+  <section class="block" id="book" aria-labelledby="bh">
+    <h2 id="bh">Book my squares</h2>
+    <p class="lead" id="recap"></p>
+    <form class="sheet painted" id="form" novalidate>
+      <div class="two">
+        <label class="k-field">Mobile number <input id="tel" name="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" aria-describedby="tel-e"><small>10 digits. The driver calls this number.</small><span class="k-error" id="tel-e" hidden></span></label>
+        <label class="k-field">Earliest day you can leave <input id="day" name="day" type="date" aria-describedby="day-e"><small>The truck will not come before this.</small><span class="k-error" id="day-e" hidden></span></label>
+      </div>
+      <label class="k-check"><input type="checkbox" name="lift"> There is no lift at my building</label>
+      <button class="k-btn" type="submit">Book my squares</button>
+      <p class="say" id="done" role="status"></p>
+    </form>
+  </section>
+
+  <div class="k-band" aria-hidden="true"></div>
+
+  <section class="block" aria-labelledby="th">
+    <h2 id="th">Painted like the highway</h2>
+    <div class="story">
+      <p>Truck painting belongs to the highways of India and Pakistan. Painters work by hand on the cab, the tailgate and the bumper: flowers, birds, bunting, short rhymes, and a request to sound the horn before you overtake.</p>
+      <p>This page was drawn in code for a concept. For a real truck, hire a real truck painter.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Boriya Bistar is a design concept. No trucks run, and every price is a sample.</p>
+    <p>The name is Hindi for bag and bedding, as in packing up everything you own. Inspired by South Asian truck art.</p>
+  </footer>
+</main>
+
+<script>
+/* Loading the truck works without the 3D. */
+(() => {
+  const $ = (id) => document.getElementById(id), V = (n) => `var(--${n})`, rupees = (n) => '₹' + n.toLocaleString('en-IN');
+  // every thing is drawn with the same rule: thick outline, flat colour, white line inside
+  const R = (x, y, w, h, f, r = 5, line = true) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${V(f)}"/>` + (line ? `<rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="${Math.max(0, r - 2)}" fill="none" stroke="#fff" stroke-width="2"/>` : '');
+  const C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${V(f)}"/>`;
+  const wheel = (x, y, r) => C(x, y, r, 'surface') + `<circle cx="${x}" cy="${y}" r="${r - 6}" fill="none" stroke-width="1.5"/>` + C(x, y, 5, 'secondary');
+  const bloom = (x, y, s, f) => [0, 45, 90, 135].map((a) => `<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s * 0.36}" transform="rotate(${a} ${x} ${y})" fill="${V(f)}" stroke="none"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${s * 0.28}" fill="${V('ink')}" stroke="none"/>`;
+  const THINGS = [ // name, width and height in squares, drawing
+    { id: 'bed', name: 'Bed', w: 4, h: 2, art: R(4, 6, 24, 78, 'primary') + R(148, 36, 24, 48, 'primary') + R(28, 50, 120, 22, 'surface', 3, false) + R(34, 36, 36, 18, 'paint', 6, false) + `<path d="M76 40h72v32H76Z" fill="${V('secondary')}"/>` + bloom(112, 56, 13, 'bg') },
+    { id: 'almirah', name: 'Almirah', w: 2, h: 4, art: R(10, 162, 12, 11, 'ink', 1, false) + R(66, 162, 12, 11, 'ink', 1, false) + R(5, 4, 78, 160, 'accent', 6) + `<path d="M44 4v160"/>` + R(14, 18, 22, 62, 'surface', 3, false) + `<path d="M19 66 31 34" stroke="#fff"/>` + bloom(63, 48, 14, 'secondary') + bloom(63, 126, 14, 'bg') + bloom(25, 126, 14, 'bg') + C(38, 94, 3.5, 'secondary') + C(50, 94, 3.5, 'secondary') },
+    { id: 'fridge', name: 'Fridge', w: 2, h: 3, art: R(8, 4, 72, 122, 'secondary', 10) + `<path d="M8 46h72"/>` + R(16, 20, 7, 18, 'ink', 3, false) + R(16, 56, 7, 32, 'ink', 3, false) + bloom(54, 88, 15, 'primary') },
+    { id: 'washer', name: 'Washer', w: 2, h: 2, art: R(5, 5, 78, 78, 'surface', 8) + C(44, 50, 24, 'primary') + C(44, 50, 15, 'surface') + `<path d="M31 53q6-6 13 0t13 0" fill="none"/>` + C(20, 18, 4, 'secondary') + R(42, 14, 30, 8, 'ink', 3, false) },
+    { id: 'sofa', name: 'Sofa', w: 4, h: 2, art: R(18, 10, 140, 52, 'accent', 10) + R(30, 44, 58, 26, 'accent', 6, false) + R(88, 44, 58, 26, 'accent', 6, false) + R(5, 32, 28, 46, 'secondary', 9) + R(143, 32, 28, 46, 'secondary', 9) + `<path d="M14 78v7M162 78v7"/>` + bloom(60, 30, 11, 'bg') + bloom(116, 30, 11, 'bg') },
+    { id: 'scooter', name: 'Scooter', w: 4, h: 3, art: wheel(34, 104, 24) + wheel(142, 104, 24) + `<path d="M120 22 136 18 M126 20l16 78-12 4-10-14H92Q76 60 50 64 18 66 8 92q14-12 34-8 20 4 26 20h44q14 0 16-14" fill="${V('primary')}"/><path d="M112 14h22" stroke-width="5"/>` + R(34, 50, 52, 15, 'ink', 7, false) + C(134, 34, 7, 'secondary') + `<path d="M44 74q22 2 32 22" stroke="#fff" fill="none" stroke-width="2"/>` },
+    { id: 'table', name: 'Table', w: 3, h: 2, art: R(15, 30, 13, 54, 'primary', 2, false) + R(104, 30, 13, 54, 'primary', 2, false) + R(4, 18, 124, 18, 'secondary', 5, false) + `<path d="M10 27h112" stroke="#fff" stroke-width="2"/><path d="M50 18q16-18 32 0" fill="${V('accent')}"/>` },
+    { id: 'cycle', name: 'Cycle', w: 3, h: 2, art: wheel(28, 58, 25) + wheel(104, 58, 25) + `<path d="M28 58 48 26h40l16 32M48 26l18 32 22-32M28 58h38" fill="none" stroke="${V('accent')}" stroke-width="6"/><path d="M40 20h16M84 26l-4-12h14" fill="none" stroke-width="5"/>` },
+    { id: 'trunk', name: 'Trunk', w: 3, h: 1, art: R(4, 5, 124, 34, 'primary', 5) + `<path d="M4 18h124"/>` + R(59, 13, 14, 13, 'secondary', 2, false) + bloom(32, 28, 7, 'secondary') + bloom(100, 28, 7, 'secondary') },
+    { id: 'cartons', name: '2 cartons', w: 2, h: 1, art: R(4, 5, 38, 34, 'surface', 2, false) + R(46, 5, 38, 34, 'surface', 2, false) + `<path d="M23 5v34M65 5v34" stroke="${V('accent')}" stroke-width="6"/>` },
+  ];
+  const draw = (t, fit = 'none') => `<svg viewBox="0 0 ${t.w * 44} ${t.h * 44}" preserveAspectRatio="${fit}" aria-hidden="true" style="stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round">${t.art}</svg>`;
+  const ROUTES = [['Delhi to Jaipur', 'One night', 200], ['Mumbai to Pune', 'One morning', 130], ['Bengaluru to Chennai', 'One night', 230], ['Lucknow to Patna', 'One night', 310]];
+  const WIDE = 8, TALL = 6, ALL = 72, OTHERS = 24, GO = 60;
+
+  // put every thing at the lowest place it fits, trying a few orders. Returns null when there is no way.
+  function pack(list) {
+    const size = (t) => t.w * t.h, orders = [(a, b) => b.h - a.h || b.w - a.w, (a, b) => size(b) - size(a), (a, b) => b.w - a.w || b.h - a.h, () => 0]; // tall things go on the floor first
+    for (const order of orders) {
+      const top = Array(WIDE).fill(0), out = [];
+      const ok = [...list].sort((a, b) => order(a.t, b.t)).every((item) => {
+        const { w, h } = item.t; let best = null;
+        for (let x = 0; x + w <= WIDE; x++) {
+          const span = top.slice(x, x + w), y = Math.max(...span), waste = span.reduce((s, v) => s + y - v, 0);
+          if (y + h <= TALL && (!best || y < best.y || (y === best.y && waste < best.waste))) best = { x, y, waste };
+        }
+        if (!best) return false;
+        for (let x = best.x; x < best.x + w; x++) top[x] = best.y + h;
+        return out.push({ ...item, x: best.x, y: best.y });
+      });
+      if (ok) return out;
+    }
+    return null;
+  }
+
+  let things = [], seq = 0;
+  const say = (text) => { $('say').textContent = text; };
+  function add(t) {
+    const next = [...things, { t, key: ++seq }], placed = pack(next);
+    if (!placed) return say(`The ${t.name.toLowerCase()} does not fit with the rest. Take something off first, or book the whole truck.`);
+    things = next; say(''); show(placed);
+  }
+  function remove(key) {
+    const gone = things.find((i) => i.key === key); things = things.filter((i) => i.key !== key);
+    show(pack(things) ?? []); say(`Took off: ${gone.t.name.toLowerCase()}.`);
+    ($('cargo').querySelector('.load') ?? $('things').firstElementChild).focus({ preventScroll: true });
+  }
+  function show(placed) {
+    const here = new Map([...$('cargo').querySelectorAll('.load')].map((b) => [Number(b.dataset.key), b]));
+    placed.forEach(({ t, key, x, y }) => {
+      let b = here.get(key); here.delete(key);
+      if (!b) {
+        b = document.createElement('button'); b.type = 'button'; b.className = 'load'; b.dataset.key = key; b.innerHTML = draw(t);
+        b.setAttribute('aria-label', `Take off: ${t.name.toLowerCase()}`); b.onclick = () => remove(key); $('cargo').append(b);
+      }
+      const shift = matchMedia('(max-width: 640px)').matches ? 1 : 3;
+      b.style.gridColumn = `${x + shift} / span ${t.w}`; b.style.gridRow = `${TALL - y - t.h + 1} / span ${t.h}`;
+    });
+    here.forEach((b) => b.remove());
+    totals();
+  }
+  function totals() {
+    const used = things.reduce((s, i) => s + i.t.w * i.t.h, 0), [name, , rate] = ROUTES[$('route').value], togo = Math.max(0, GO - OTHERS - used);
+    $('price').textContent = rupees(used * rate); $('used').textContent = used ? `for ${used} squares, ${name}` : 'Nothing loaded yet';
+    $('togo').textContent = togo ? `${togo} to go` : 'Full enough'; $('when').textContent = togo ? 'then it leaves' : 'It can leave tomorrow';
+    $('whole').textContent = rupees(ALL * rate); $('part').textContent = rupees(used * rate); $('bar').style.setProperty('--v', used / ALL);
+    $('recap').textContent = used ? `${used} squares on ${name}, ${rupees(used * rate)}.` : 'Your part of the truck is empty. Load something first.';
+    window.boriya?.((OTHERS + used) / ALL);
+  }
+  window.boriyaNow = totals;
+
+  THINGS.forEach((t) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `${draw(t, 'xMidYMid meet')}<span>${t.name}<small>${t.w * t.h} squares</small></span>`; b.setAttribute('aria-label', `Load: ${t.name.toLowerCase()}, ${t.w * t.h} squares`);
+    b.onclick = () => add(t); $('things').append(b);
+  });
+  ROUTES.forEach(([name, time, rate], i) => {
+    $('route').add(new Option(name, i));
+    $('routes').insertAdjacentHTML('beforeend', `<tr><th scope="row">${name}</th><td>${time}</td><td class="num">${rupees(rate)}</td><td class="num">${rupees(rate * ALL)}</td></tr>`);
+  });
+  $('route').addEventListener('change', totals);
+  matchMedia('(max-width: 640px)').addEventListener('change', () => show(pack(things) ?? []));
+  ['bed', 'almirah', 'trunk'].forEach((id) => { things.push({ t: THINGS.find((t) => t.id === id), key: ++seq }); }); // a small load to start with
+  show(pack(things));
+
+  // booking
+  const wrong = (id, text) => { const i = $(id), e = $(id + '-e'); text ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'); e.textContent = text ?? ''; e.hidden = !text; return !!text; };
+  const digits = (v) => v.replace(/\D/g, ''), today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const check = { tel: (v) => (digits(v).length === 10 ? '' : `A mobile number has 10 digits. This has ${digits(v).length}.`), day: (v) => (!v ? 'Choose a day.' : v < today() ? 'That day has passed. Choose today or later.' : '') };
+  $('day').min = today();
+  ['tel', 'day'].forEach((id) => $(id).addEventListener('input', () => { if ($(id).hasAttribute('aria-invalid')) wrong(id, check[id]($(id).value)); }));
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault(); $('done').textContent = '';
+    const bad = ['tel', 'day'].filter((id) => wrong(id, check[id]($(id).value)));
+    if (bad[0]) return $(bad[0]).focus();
+    $('done').textContent = things.length ? 'This is where payment would open. Boriya Bistar is a concept, so nothing was booked.' : 'Your part of the truck is empty. Load something first, then come back here.';
+  });
+})();
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }</script>
+<script type="module">
+// Shared runtime for every background scene. Handles the parts that go wrong in
+// production: phone heat, hidden tabs, reduced motion, lost GPU, cleanup.
+import * as THREE from 'three';
+
+const IDLE = { ok: false, speed: 1, play() {}, pause() {}, cue() {}, renderAt() {}, info() {}, destroy() {}, get playing() { return false; } };
+
+/**
+ * @param canvas  <canvas aria-hidden="true"> placed behind the content
+ * @param make    a scene function: (ctx) => ({ scene, camera, update(t, pointer), view? })
+ * @param opts    colors  { bg, surface, ink, primary, 'on-primary', secondary, accent } hex strings (required)
+ *                speed   1 = calm default
+ *                focus   [x, y] shifts the composition by a fraction of the canvas, to keep text clear
+ *                focusSmall  same, for canvases under 700px wide
+ *                autoplay  false = draw one frame and wait for play()
+ *                options   passed to the scene untouched: what to swap (see references/3d-scenes.md)
+ */
+function mountBackground(canvas, make, opts) {
+  const { colors, focus = [0, 0], focusSmall = [0, 0.22], autoplay = true, seed = 7, options = {} } = opts;
+  let speed = opts.speed ?? 1;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  } catch {
+    canvas.hidden = true; // the page background colour underneath is the fallback
+    return IDLE;
+  }
+
+  const small = canvas.clientWidth < 700;
+  let s = seed;
+  const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; // same layout on every load
+  const world = make({ colors, small, rand, options });
+  const { scene, camera, update, view = 10 } = world;
+
+  const pointer = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+  const onPointer = (e) => {
+    const r = canvas.getBoundingClientRect();
+    aim.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    aim.y = 1 - ((e.clientY - r.top) / r.height) * 2;
+  };
+
+  function resize() {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // 3x phones would draw 4x the pixels for no visible gain
+    renderer.setSize(w, h, false);
+    const a = w / h;
+    if (camera.isOrthographicCamera) {
+      const half = (view / 2) * Math.max(1, 1.1 / a);
+      Object.assign(camera, { left: -half * a, right: half * a, top: half, bottom: -half });
+    } else {
+      camera.aspect = a;
+    }
+    const [fx, fy] = w < 700 ? focusSmall : focus;
+    camera.setViewOffset(w, h, -fx * w, -fy * h, w, h); // also updates the projection matrix
+    draw();
+  }
+
+  let t = 0, last = 0, raf = 0, wanted = autoplay, visible = true;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const step = small ? 1000 / 30 : 0; // half rate on small screens keeps phones cool
+
+  function draw() {
+    update(t, pointer);
+    renderer.render(scene, camera);
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const ms = now - last;
+    if (ms < step - 2) return;
+    last = now;
+    t += Math.min(ms, 60) / 1000 * speed;
+    pointer.x += (aim.x - pointer.x) * 0.05;
+    pointer.y += (aim.y - pointer.y) * 0.05;
+    draw();
+  }
+  function sync() {
+    const run = wanted && visible && !document.hidden && !reduced.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  const ro = new ResizeObserver(resize);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); });
+  const onLost = (e) => { e.preventDefault(); wanted = false; sync(); canvas.hidden = true; };
+  ro.observe(canvas);
+  io.observe(canvas);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+  addEventListener('pointermove', onPointer, { passive: true });
+  canvas.addEventListener('webglcontextlost', onLost);
+  resize();
+  sync();
+
+  return {
+    ok: true,
+    get playing() { return raf !== 0; },
+    play() { wanted = true; sync(); },
+    pause() { wanted = false; sync(); },
+    renderAt(time) { t = time; draw(); }, // stills: posters, tests, scroll-driven use
+    get speed() { return speed; },
+    set speed(v) { speed = v; }, // safe to change while it runs
+    /** Tell the scene something happened on the page. Each scene documents what it accepts. */
+    cue(value) { world.cue?.(value, t, raf !== 0); if (!raf) draw(); },
+    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+    destroy() {
+      wanted = false; sync();
+      ro.disconnect(); io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      reduced.removeEventListener('change', sync);
+      removeEventListener('pointermove', onPointer);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      scene.traverse((o) => {
+        o.geometry?.dispose();
+        [o.material].flat().forEach((m) => m?.dispose());
+        if (o.isInstancedMesh) o.dispose();
+      });
+      renderer.dispose();
+    },
+  };
+}
+
+/* ---------- helpers shared by the scenes ---------- */
+
+const TAU = Math.PI * 2;
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const flat = (color, extra) => new THREE.MeshBasicMaterial({ color, ...extra }); // exact page colours, no lights
+const darker = (a, b) => (new THREE.Color(a).getHSL({}).l < new THREE.Color(b).getHSL({}).l ? a : b); // shadows stay dark in dark palettes
+const mixHex = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+
+/** One draw call for many copies. place(i, dummy) positions each copy. */
+function many(geo, mat, count, place) {
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  const d = new THREE.Object3D();
+  mesh.frustumCulled = false;
+  mesh.place = (fn) => {
+    for (let i = 0; i < count; i++) {
+      d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1);
+      fn(i, d);
+      d.updateMatrix();
+      mesh.setMatrixAt(i, d.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  mesh.place(place);
+  return mesh;
+}
+
+/** Paints faces in three flat tones by direction, like a screen print. No lights needed. */
+function painted(geo, color, dark, lift = 0.12, drop = 0.35) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.computeVertexNormals();
+  const n = g.attributes.normal, out = new Float32Array(n.count * 3);
+  const tones = [mixHex(color, '#ffffff', lift), new THREE.Color(color), mixHex(color, dark, drop)];
+  for (let i = 0; i < n.count; i++) {
+    const c = n.getY(i) > 0.5 ? tones[0] : n.getX(i) + n.getZ(i) * 0.4 > 0.35 ? tones[1] : tones[2];
+    out.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(out, 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true }));
+}
+
+/** Thick ink outlines. WebGL lines are stuck at 1px, so edges are drawn as thin rods. */
+function inked(mesh, ink, width = 0.05, angle = 30) {
+  const e = new THREE.EdgesGeometry(mesh.geometry, angle).attributes.position;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+  const rods = many(new THREE.CapsuleGeometry(width, 1, 2, 6), flat(ink), e.count / 2, (i, d) => {
+    a.fromBufferAttribute(e, i * 2); b.fromBufferAttribute(e, i * 2 + 1);
+    dir.subVectors(b, a);
+    d.position.copy(a).add(b).multiplyScalar(0.5);
+    d.quaternion.setFromUnitVectors(up, dir.clone().normalize());
+    d.scale.set(1, dir.length(), 1);
+  });
+  mesh.add(rods);
+  return mesh;
+}
+
+function isoCamera() {
+  const c = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 200);
+  c.position.set(30, 26, 30);
+  c.lookAt(0, 0, 0);
+  return c;
+}
+
+/* ---------- drawn shapes: outlines, gaps and hatching in one geometry ---------- */
+
+/** Merges flat parts into one geometry with its own colours, so a whole motif is one draw call with many().
+ *  parts: [{ shape | tris, color, z }]. Use with flat('#ffffff', { vertexColors: true, side: THREE.DoubleSide }). */
+function layered(parts, segments = 10) {
+  const pos = [], col = [];
+  for (const { shape, tris, color, z = 0 } of parts) {
+    const c = new THREE.Color(color);
+    const v = tris ?? (() => {
+      const g = new THREE.ShapeGeometry(shape, segments), a = g.toNonIndexed().attributes.position, out = [];
+      for (let i = 0; i < a.count; i++) out.push(a.getX(i), a.getY(i));
+      return out;
+    })();
+    for (let i = 0; i < v.length; i += 2) { pos.push(v[i], v[i + 1], z); col.push(c.r, c.g, c.b); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+const ownColors = () => flat('#ffffff', { vertexColors: true, side: THREE.DoubleSide });
+
+/** Moves an outline inwards by d. pts: closed loop of [x, y], any direction. */
+function inset(pts, d) {
+  const n = pts.length, area = pts.reduce((s, [x, y], i) => { const [u, v] = pts[(i + 1) % n]; return s + x * v - u * y; }, 0);
+  const side = area > 0 ? 1 : -1;
+  return pts.map(([x, y], i) => {
+    const [ax, ay] = pts[(i + n - 1) % n], [bx, by] = pts[(i + 1) % n];
+    const l1 = Math.hypot(x - ax, y - ay) || 1, l2 = Math.hypot(bx - x, by - y) || 1;
+    let nx = -(y - ay) / l1 - (by - y) / l2, ny = (x - ax) / l1 + (bx - x) / l2;
+    const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+    const miter = Math.min(2.5, 1 / Math.max(0.3, (-(y - ay) / l1) * nx + ((x - ax) / l1) * ny));
+    return [x + nx * d * miter * side, y + ny * d * miter * side];
+  });
+}
+const toShape = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+
+/** Parallel strokes that fill an outline and stop at its edge. Returns flat triangles for layered(). */
+function hatch(pts, gap, width, angle = 0) {
+  const co = Math.cos(-angle), si = Math.sin(-angle), n = pts.length, tris = [];
+  const p = pts.map(([x, y]) => [x * co - y * si, x * si + y * co]);
+  const back = (x, y) => [x * co + y * si, -x * si + y * co];
+  const ys = p.map((q) => q[1]), top = Math.max(...ys);
+  for (let y = Math.min(...ys) + gap * 0.5; y < top; y += gap) {
+    const hits = [];
+    for (let i = 0; i < n; i++) {
+      const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % n];
+      if ((y1 <= y) !== (y2 <= y)) hits.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1));
+    }
+    hits.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < hits.length; k += 2) {
+      const a = hits[k], b = hits[k + 1], w = width / 2;
+      tris.push(...back(a, y - w), ...back(b, y - w), ...back(b, y + w), ...back(a, y - w), ...back(b, y + w), ...back(a, y + w));
+    }
+  }
+  return tris;
+}
+
+/** The Madhubani way of drawing anything: line, gap, line, colour, hatching. */
+function doubleLined(pts, { line, gap, fill, width = 0.03, every = 0.1, angle = 0, z = 0 }) {
+  const inner = inset(pts, width * 2.6), body = inset(pts, width * 3.5);
+  return [
+    { shape: toShape(pts), color: line, z },
+    { shape: toShape(inset(pts, width)), color: gap, z: z + 0.003 },
+    { shape: toShape(inner), color: line, z: z + 0.006 },
+    { shape: toShape(body), color: fill, z: z + 0.009 },
+    ...(every ? [{ tris: hatch(body, every, width * 0.55, angle), color: line, z: z + 0.012 }] : []),
+  ];
+}
+
+
+/**
+ * Truck art: spinning painted wheels and swinging tassels from the back of a lorry.
+ * options.wheels  [{ at: [x, y], r, petals }]: your own wheels. x and y go from -1 to 1 across the canvas, so they stay put at
+ *                 any shape. Wheels left and right of the middle turn in opposite directions. r is about 0.8 to 2, petals an even number.
+ */
+function truckWheels({ colors: c, small, options: o }) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  const wedge = (n, r, depth) => {
+    const s = new THREE.Shape(), a = (TAU / n) * 0.5;
+    s.moveTo(0, 0); s.lineTo(Math.cos(-a) * r * 0.9, Math.sin(-a) * r * 0.9);
+    s.quadraticCurveTo(r * 1.18, 0, Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9);
+    return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 6 });
+  };
+  const dark = darker(c.ink, c.bg);
+  const wheel = (r, n, tones) => {
+    const g = new THREE.Group();
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.2, r * 1.2, 0.12, 48), flat(dark));
+    back.rotation.x = Math.PI / 2; back.position.z = -0.1; g.add(back);
+    [[1.06, 0, 0], [0.72, 0.14, 0.5], [0.42, 0.28, 0]].forEach(([k, z, shift], layer) => {
+      const geo = wedge(n, r * k, 0.12);
+      for (let half = 0; half < 2; half++) {
+        g.add(many(geo, [flat(tones[(layer + half) % tones.length]), flat(dark)], n / 2, (i, d) => {
+          d.rotation.z = ((i * 2 + half + shift) / n) * TAU; d.position.z = z;
+        }));
+      }
+    });
+    const hub = new THREE.Mesh(new THREE.SphereGeometry(r * 0.16, 20, 14), flat(dark)); hub.position.z = 0.38; g.add(hub);
+    scene.add(g);
+    return g;
+  };
+  const white = '#ffffff';
+  const tones = [[c.primary, white, c.secondary], [c.secondary, white, c.accent], [c.accent, white, c.primary]];
+  const wheels = (o.wheels ?? [{ r: 1.9, petals: 16 }, { r: 1.15, petals: 12 }, { r: 0.95, petals: 12 }]).map((w, i) => wheel(w.r, w.petals ?? 12, tones[(o.wheels ? Math.floor(i / 2) : i) % 3])); // your own come in pairs
+  const spots = small ? [[0, 0.3, 0], [1.9, 2.5, -1], [-1.9, -2.2, -0.5]] : [[0.4, 0.1, 0], [3.4, 1.5, -1], [-2.7, -1.4, -0.4]];
+  if (!o.wheels) wheels.forEach((w, i) => w.position.set(...spots[i]));
+
+  const strings = small && !o.wheels ? 9 : 23, beads = 7, hues = [c.primary, c.secondary, c.accent].map((h) => new THREE.Color(h));
+  const tassel = many(new THREE.OctahedronGeometry(0.13), flat(white), strings * beads, () => {});
+  for (let i = 0; i < strings * beads; i++) tassel.setColorAt(i, hues[(Math.floor(i / beads) + i % beads) % 3]);
+  scene.add(tassel);
+  return {
+    scene, camera,
+    update(t, p) {
+      camera.position.set(p.x * 1.5, p.y, camera.aspect < 1 ? 12.5 : 9.5);
+      camera.lookAt(0, 0, 0);
+      const tall = Math.tan(THREE.MathUtils.degToRad(19)) * camera.position.z;
+      wheels.forEach((w, i) => {
+        if (!o.wheels) { w.rotation.z = t * [0.16, -0.26, 0.3][i]; w.rotation.y = -0.45 + Math.sin(t * 0.4 + i) * 0.18; return; }
+        const { at: [x, y], r } = o.wheels[i], side = x < 0 ? 1 : -1;
+        w.position.set(x * tall * camera.aspect, y * tall, 0); w.rotation.z = side * t * 0.3 / r; w.rotation.y = side * (0.3 + Math.sin(t * 0.4) * 0.12);
+      });
+      tassel.place((i, d) => {
+        const s = Math.floor(i / beads), b = i % beads;
+        const sw = Math.sin(t * 1.3 + s * 0.5) * 0.13 * b;
+        d.position.set((s - (strings - 1) / 2) * 0.72 + sw * 0.6, (camera.aspect < 1 ? 7.1 : 3.75) - b * 0.21 - Math.abs(Math.sin(s * 0.5)) * 0.3, -2 + sw);
+        d.scale.setScalar(b === beads - 1 ? 1.7 : 1);
+      });
+    },
+  };
+}
+
+/* ---------- Boriya Bistar: mirrored pairs of wheels, faster as the truck fills ---------- */
+const css = getComputedStyle(document.documentElement), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const colors = Object.fromEntries(['bg', 'surface', 'ink', 'primary', 'on-primary', 'secondary', 'accent'].map((r) => [r, css.getPropertyValue('--' + r).trim()]));
+(window.requestIdleCallback ?? setTimeout)(() => {
+  const strip = innerWidth <= 900, pair = (x, y, r, petals) => [{ at: [-x, y], r, petals }, { at: [x, y], r, petals }];
+  const wheels = strip ? pair(0.72, -0.1, 1.9, 16) : [...pair(0.83, -0.5, 1.15, 16), ...pair(0.8, 0.28, 0.74, 12)];
+  const bg = mountBackground(document.getElementById('bg'), truckWheels, { colors, seed: 5707, focusSmall: [0, 0], options: { wheels } });
+  if (!bg.ok) return;
+  document.getElementById('wheels').classList.add('live');
+  window.boriya = (full) => { bg.speed = 0.4 + full * 4; }; window.boriyaNow();
+  const b = document.getElementById('motion'), label = () => { b.textContent = bg.playing ? 'Pause motion' : 'Play motion'; };
+  const offer = () => { b.hidden = reduce.matches; };
+  b.addEventListener('click', () => { bg.playing ? bg.pause() : bg.play(); label(); });
+  reduce.addEventListener('change', offer); offer();
+});
+</script>
+</body>
+</html>

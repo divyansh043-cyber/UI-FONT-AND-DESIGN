@@ -1,0 +1,38 @@
+/* WARLI: white paint on an earth wall. Triangles, circles, people. Lines are hand-drawn, so no two corners
+   match. Almost everything is ink on bg: the other colours stay tiny. */
+:root {
+  --r: 14px 4px 18px 6px / 5px 16px 6px 14px; --font-head: 'Gotu', serif; --font-body: 'Mukta', system-ui;
+  --person: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='26'><circle cx='10' cy='3.2' r='2.5'/><path d='M4.6 7.2h10.8L10 14.4ZM10 12.6l-4.3 6.2h8.6Z'/><path d='M5 7.6L2.6 11 0 9.4M15 7.6l2.4 3.4L20 9.4M7.4 18.6L6.2 25H4M12.6 18.6l1.2 6.4H16M10 5v3' fill='none' stroke='black' stroke-width='1.4'/></svg>");
+  --peaks: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='10'><path d='M.6 10L6 .6 11.4 10Z'/></svg>");
+  --hut: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 112'><g fill='none' stroke='black' stroke-width='3'><path d='M12 56L60 12l48 44ZM24 56v46h72V56M50 102V74h20v28M6 103h108'/><path stroke-width='1.8' d='M30 56l30-28 30 28M42 56l18-17 18 17M24 64l26 24M24 76l26 24M24 90l12 12M96 64L70 88M96 76L70 100M96 90l-12 12M36 60l14 12M84 60L70 72'/></g></svg>");
+}
+.k-btn { border: 2px solid var(--ink); }
+.k-btn::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -13px; height: 9px; background: var(--ink); mask: var(--peaks) 0 100% / 12px 9px round; transform: scaleY(0); transform-origin: top; transition: transform .18s; }
+.k-btn:is(:hover, :focus-visible)::after { transform: scaleY(-1) translateY(-100%); }
+.k-btn:active { transform: translateY(2px); }
+.k-btn:disabled { border-color: var(--muted); } .k-btn:disabled::after { display: none; }
+
+/* A wall panel: peaks along the top and the bottom, no sides. */
+.k-card { padding-block: 36px; border-radius: 0; }
+.k-card::before, .k-card::after { content: ''; position: absolute; left: 0; right: 0; height: 13px; background: var(--ink); mask: var(--peaks) 0 0 / 12px 10px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% 2px no-repeat; }
+.k-card::before { top: 0; } .k-card::after { bottom: 0; transform: scaleY(-1); }
+
+.k-field :is(input, select, textarea) { background: var(--bg); }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-style: dashed; }
+.k-check input { border-radius: 52% 48% 55% 45% / 48% 54% 46% 52%; }
+.k-badge { border-radius: 10px 5px 12px 4px / 5px 11px 4px 10px; }
+.k-badge::before { width: 13px; height: 12px; border: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--tone, var(--ink)); }
+
+.k-table thead th { padding-bottom: 20px; background: linear-gradient(var(--ink) 0 0) 0 100% / 100% 2px no-repeat, conic-gradient(from 150deg at 50% 0, var(--ink) 0 60deg, transparent 0) 0 calc(100% - 2px) / 12px 9px repeat-x; }
+.k-table tbody tr { border-top: 1.5px solid color-mix(in oklab, var(--ink) 45%, var(--bg)); }
+.k-table tbody tr:first-child { border-top: 0; }
+
+/* People stand for amounts. One figure is one step, and they hold hands. */
+.k-progress { --unit: 20px; height: 28px; border-bottom: 2px solid var(--ink); }
+.k-progress::before, .k-progress::after { mask: var(--person) 0 100% / 20px 26px repeat-x; }
+.k-progress::before { background: color-mix(in oklab, var(--ink) 32%, var(--bg)); }
+.k-progress::after { background: var(--ink); }
+.k-bars i { --unit: 20px; height: 28px; min-width: 20px; background: var(--ink); mask: var(--person) 0 100% / 20px 26px repeat-x; }
+.k-empty::before { width: 150px; aspect-ratio: 120 / 112; background: var(--ink); mask: var(--hut) center / contain no-repeat; }
+.k-divider { height: 28px; mask: var(--person) 50% 0 / 20px 26px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% 1.5px no-repeat; }
+.k-band { min-height: 84px; mask: var(--peaks) 0 0 / 12px 10px repeat-x, var(--person) 50% 26px / 36px 47px repeat-x, linear-gradient(#000 0 0) 0 73px / 100% 2px no-repeat; }

@@ -1,0 +1,60 @@
+/* AJRAKH: block print. Colour goes down, white lines are what the dye could not reach, and the print is never
+   perfectly in line. Printed cloth at the edges, bare cloth for content. */
+:root {
+  --r: 0px; --font-head: 'Eczar', serif; --font-body: 'Mukta', system-ui; --head-wt: 700;
+  --resist: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' width='44' height='44'><g fill='none' stroke='black' stroke-width='1.7'><path d='M22 3l4.6 7.8L35.4 8.6l-2.2 8.8L41 22l-7.8 4.6 2.2 8.8-8.8-2.2L22 41l-4.6-7.8-8.8 2.2 2.2-8.8L3 22l7.8-4.6-2.2-8.8 8.8 2.2Z'/><circle cx='22' cy='22' r='7.6'/><path d='M0 9.5A9.5 9.5 0 0 0 9.5 0M34.5 0A9.5 9.5 0 0 0 44 9.5M44 34.5A9.5 9.5 0 0 0 34.5 44M9.5 44A9.5 9.5 0 0 0 0 34.5'/></g><circle cx='22' cy='17.6' r='1.7'/><circle cx='22' cy='26.4' r='1.7'/><circle cx='17.6' cy='22' r='1.7'/><circle cx='26.4' cy='22' r='1.7'/><circle cx='0' cy='0' r='4'/><circle cx='44' cy='0' r='4'/><circle cx='0' cy='44' r='4'/><circle cx='44' cy='44' r='4'/></svg>");
+  --starfill: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' width='44' height='44'><path fill-rule='evenodd' d='M22 3l4.6 7.8L35.4 8.6l-2.2 8.8L41 22l-7.8 4.6 2.2 8.8-8.8-2.2L22 41l-4.6-7.8-8.8 2.2 2.2-8.8L3 22l7.8-4.6-2.2-8.8 8.8 2.2ZM22 14.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2Z'/></svg>");
+  --small: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'><path fill='none' stroke='black' stroke-width='1.6' d='M12 2.5l3 4.5 5.2-1.2L19 11l4 1-4 1.2 1.2 5L15 17l-3 4.5L9 17l-5.2 1.2L5 13l-4-1 4-1-1.2-5.2L9 7Z'/><circle cx='12' cy='12' r='2.2'/></svg>");
+  --cloth: light-dark(var(--secondary), color-mix(in oklab, var(--bg) 62%, black)); /* the deep ground of the print */
+  --dye: light-dark(var(--primary), var(--secondary));                              /* the second colour of the print */
+  --white: light-dark(var(--bg), var(--ink));                                       /* resist: cloth the dye missed */
+  --star: polygon(50% 0, 61% 18%, 81% 13%, 77% 33%, 100% 50%, 77% 67%, 81% 87%, 61% 82%, 50% 100%, 39% 82%, 19% 87%, 23% 67%, 0 50%, 23% 33%, 19% 13%, 39% 18%);
+}
+/* The outline is printed a little out of line. Pressing the button brings it into register. */
+.k-btn { margin: 0 5px 5px 0; }
+.k-btn::before { content: ''; position: absolute; inset: 0; border: 2px solid var(--ink); transform: translate(5px, 5px); transition: transform .12s; }
+.k-btn:hover::before { transform: translate(3px, 3px); }
+.k-btn:active::before { transform: none; }
+.k-btn--quiet::before { transform: none; }
+.k-btn--quiet:hover::before { transform: translate(-3px, -3px); }
+.k-btn:disabled::before { border-style: dashed; border-color: var(--muted); }
+
+/* Bare cloth with a printed selvedge down one side. */
+.k-card { padding-left: 70px; border: 1px solid color-mix(in oklab, var(--ink) 55%, var(--bg)); }
+.k-card::before, .k-card::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 46px; pointer-events: none; }
+.k-card::before { box-sizing: border-box; background: linear-gradient(90deg, transparent 44px, var(--white) 0), linear-gradient(var(--cloth) 0 0); }
+.k-card::after { width: 44px; background: var(--white); mask: var(--resist) 0 0 / 44px 44px round; }
+
+.k-field :is(input, select, textarea) { border: 1px solid var(--ink); box-shadow: 4px 4px 0 -1px var(--bg), 4px 4px 0 0 var(--ink); }
+.k-field :is(input, select, textarea):focus { box-shadow: none; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-width: 2px; box-shadow: 8px 8px 0 -2px var(--bg), 8px 8px 0 0 var(--error); } /* badly out of register */
+.k-field:has([aria-invalid="true"]) .k-error { margin-top: 8px; }
+.k-check input { width: 34px; height: 34px; border-width: 1px; }
+.k-check input:not(:checked)::after { content: ''; position: absolute; inset: 12px; background: color-mix(in oklab, var(--ink) 55%, var(--surface)); transform: rotate(45deg); } /* chalk mark: a block goes here */
+.k-check input:checked { border: 0; background: none; }
+.k-check input:checked::before { content: ''; position: absolute; inset: 0; background: var(--primary); clip-path: var(--star); animation: k-stamp .18s; }
+.k-check input:checked::after { inset: 9px; }
+@keyframes k-stamp { from { transform: scale(1.6); opacity: .3; } }
+.k-badge { border: 0; border-bottom: 2px solid var(--ink); padding-inline: 2px 6px; }
+.k-badge::before { width: 17px; height: 17px; border: 0; clip-path: var(--star); }
+
+.k-table { border-block: 2px solid var(--ink); }
+.k-table caption { padding-bottom: 14px; }
+.k-table thead th { border-bottom: 2px solid var(--ink); background: linear-gradient(var(--ink) 0 0) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+.k-table tbody tr { border-top: 1px solid color-mix(in oklab, var(--ink) 50%, var(--bg)); }
+
+/* Amounts are tiles printed in a row. Empty places keep their chalk mark. */
+.k-progress { --unit: 44px; height: 44px; }
+.k-progress::before { background: radial-gradient(circle, color-mix(in oklab, var(--ink) 60%, var(--bg)) 2px, transparent 2.6px) 0 0 / 44px 44px, linear-gradient(var(--surface) 0 0); }
+.k-progress::after { background: var(--dye); mask: var(--starfill) 0 0 / 44px 44px repeat-x; }
+.k-bars i { --unit: 24px; height: 24px; min-width: 24px; background: var(--dye); }
+.k-bars i::after { content: ''; position: absolute; inset: 0; background: light-dark(var(--on-primary), var(--bg)); mask: var(--small) 0 0 / 24px 24px repeat-x; }
+.k-empty::before { background: var(--dye); mask: var(--starfill) 0 0 / 44px 44px; }
+.k-divider { position: relative; height: 26px; border-block: 1.5px solid var(--ink); background: var(--cloth); }
+.k-divider::after { content: ''; position: absolute; inset: 0; background: var(--white); mask: var(--small) 0 50% / 24px 24px round; }
+.k-band { position: relative; height: 92px; background: var(--cloth); border-block: 2px solid var(--white); }
+.k-band::before, .k-band::after { content: ''; position: absolute; inset: 0; }
+.k-band::before { background: var(--dye); mask: var(--starfill) 0 0 / 44px 44px; }
+.k-band::after { background: var(--white); mask: var(--resist) 0 0 / 44px 44px; }
+
+@media (prefers-reduced-motion: reduce) { .k-check input:checked::before { animation: none; } }

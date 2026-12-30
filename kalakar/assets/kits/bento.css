@@ -1,0 +1,67 @@
+/* BENTO GRID: tiles of several sizes in one tray. Size says how much a thing matters, so never make them all equal.
+   <div class="k-bento"> holds the tiles. A tile is a k-card, optionally --wide, --tall or --big.
+   Whole tile clickable: put class="k-cover" on the one link inside it. Badges sit in the tile's bottom right corner.
+   Big figures: <p class="k-num">1,284</p>. On narrow screens every tile becomes one column, in DOM order. */
+:root {
+  --r: 22px; --font-head: 'Schibsted Grotesk', system-ui; --font-body: 'Schibsted Grotesk', system-ui; --head-wt: 800;
+  --font-num: 'Geist Mono', ui-monospace, monospace; --gap: 14px;
+  --tray: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='92'><rect x='2' y='8' width='58' height='76' rx='12'/><rect x='66' y='8' width='44' height='34' rx='10'/><rect x='66' y='50' width='44' height='34' rx='10'/><rect x='116' y='8' width='50' height='76' rx='12'/></svg>");
+  --pick: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='504' height='92'><rect x='170' y='8' width='58' height='76' rx='12'/></svg>");
+  --pills: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='8'><rect width='40' height='8' rx='4'/><rect x='46' width='18' height='8' rx='4'/></svg>");
+  --box: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132'><rect x='6' y='6' width='70' height='70' rx='14'/><rect x='84' y='6' width='42' height='70' rx='12'/><rect x='6' y='84' width='42' height='42' rx='12'/><rect x='57' y='85.5' width='67.5' height='39' rx='12' fill='none' stroke='black' stroke-width='3' stroke-dasharray='7 6'/></svg>");
+}
+.k-bento { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); grid-auto-flow: dense; gap: var(--gap); }
+.k-card--wide { grid-column: span 2; } .k-card--tall { grid-row: span 2; } .k-card--big { grid-column: span 2; grid-row: span 2; }
+@container (max-width: 460px) { .k-card--wide, .k-card--tall, .k-card--big { grid-column: auto; grid-row: auto; } }
+.k-num { margin: 0; font: 800 clamp(2.2rem, 5cqi, 3.4rem)/1 var(--font-head); letter-spacing: -.03em; font-variant-numeric: tabular-nums; } /* mono commas spread a big figure apart */
+
+.k-btn { border-radius: 14px; transition: background-color .15s, transform .15s, box-shadow .15s; }
+.k-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--ink) 45%, transparent); }
+.k-btn:active { transform: scale(.97); box-shadow: none; }
+.k-btn--quiet { border: 1.5px solid color-mix(in oklab, var(--ink) 30%, transparent); }
+
+/* A tile: soft radius, a hairline, room at the foot for a corner badge. */
+.k-card { display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 60px; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); transition: transform .18s, box-shadow .18s, border-color .18s; }
+.k-card > .k-badge { position: absolute; right: 16px; bottom: 16px; }
+.k-card .k-cover { color: inherit; text-decoration: none; }
+.k-card .k-cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }   /* the whole tile is the link */
+.k-card .k-cover:focus-visible { outline: none; }
+.k-card:has(.k-cover:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.k-card:has(.k-cover:hover) { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 14px 28px -18px color-mix(in oklab, var(--ink) 60%, transparent); }
+.k-card:has(.k-cover:active) { transform: scale(.99); }
+
+/* Fields: soft boxes. Wrong: the lower left corner squares off and the message hangs from it like a tab. */
+.k-field :is(input, select, textarea) { border: 1.5px solid color-mix(in oklab, var(--ink) 60%, var(--bg)); border-radius: 14px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-width: 2.5px; border-bottom-left-radius: 0; }
+.k-field:has([aria-invalid="true"]) { gap: 0; }
+.k-field:has([aria-invalid="true"]) > :first-child { margin-bottom: 7px; }
+.k-field .k-error { width: fit-content; padding: 6px 12px; border-radius: 0 0 12px 12px; background: color-mix(in oklab, var(--error) 14%, var(--surface)); }
+.k-check input { border-radius: 8px; border-width: 1.5px; }
+.k-badge { border: 0; border-radius: 999px; padding-inline: 10px 12px; background: color-mix(in oklab, var(--tone, var(--secondary)) 20%, var(--surface)); }
+.k-badge::before { border-radius: 50%; border: 0; background: var(--tone, var(--secondary)); }
+.k-range { --rail: 8px; --rail-edge: 0; --rail-fill: color-mix(in oklab, var(--ink) 14%, var(--surface)); --knob-edge: 0; --knob-fill: var(--surface); --knob-shade: 0 1px 6px color-mix(in oklab, var(--ink) 40%, transparent), inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 30%, transparent); --r: 999px; }
+
+.k-table { border-collapse: separate; border-spacing: 0; background: var(--surface); border-radius: 16px; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); overflow: hidden; }
+.k-table caption { padding-left: 4px; }
+.k-table thead th { font-size: .82rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.k-table tbody td { border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); }
+.k-table tbody tr { border-top: 0; }
+.k-table .num { font-family: var(--font-num); }
+
+/* Amounts are smooth capsules. */
+.k-progress { height: 14px; }
+.k-progress::before, .k-progress::after { border-radius: 999px; }
+.k-progress::before { background: color-mix(in oklab, var(--ink) 12%, var(--bg)); }
+.k-bars i { height: 18px; border-radius: 999px; }
+.k-bars td { font-family: var(--font-num); font-weight: 500; }
+
+/* A tray with one compartment still empty. */
+.k-empty { border-radius: var(--r); }
+.k-empty::before { background: var(--primary); mask: var(--box) center / contain no-repeat; }
+.k-divider { height: 8px; background: color-mix(in oklab, var(--ink) 22%, var(--bg)); mask: var(--pills) 0 0 / 72px 8px repeat-x; }
+.k-band { position: relative; min-height: 92px; background: none; }
+.k-band::before, .k-band::after { content: ''; position: absolute; inset: 0; }
+.k-band::before { background: color-mix(in oklab, var(--ink) 9%, var(--bg)); mask: var(--tray) 0 0 / 168px 92px repeat-x; }
+.k-band::after { background: var(--primary); mask: var(--pick) 0 0 / 504px 92px repeat-x; }
+
+@media (prefers-reduced-motion: reduce) { .k-card, .k-btn { transition: none; } .k-card:has(.k-cover:hover) { transform: none; } }

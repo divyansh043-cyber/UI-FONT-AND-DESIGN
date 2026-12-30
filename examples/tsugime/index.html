@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsugime: kintsugi repairs, joined in lacquer, finished in gold</title>
+<meta name="description" content="A concept page for a kintsugi studio in Pune. Step through how a broken bowl is joined with urushi lacquer and finished in gold, see prices, and book a look.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M6 22h52c-1 20-12 32-26 32S7 42 6 22Z' fill='%233A2A22'/><path d='M26 22l4 9-3 8 5 9-1 6' fill='none' stroke='%23D2A93E' stroke-width='3.4' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Zen+Kaku+Gothic+Antique:wght@400;700&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band, .k-range { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation-play-state: paused !important; } /* set by motionToggle() in motion.js */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll, .k-range):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Slider: <input type="range" class="k-range" style="--v:.4" aria-label="…">. Set --v (0 to 1) on every input event, and show the value in words. */
+.k-range { --knob: 32px; --rail: 10px; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.k-range::-webkit-slider-runnable-track { height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-moz-range-track { box-sizing: border-box; height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((var(--rail) - var(--knob)) / 2 - var(--lift, 2px)); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+/* KINTSUGI: glazed pieces with uneven pottery corners. A mistake cracks the part; once it is put right the crack
+   is filled with gold and stays visible. Gold is never a reward for the error itself, only for the repair.
+   Gold reads from `secondary` on light palettes and `primary` on dark ones (both palettes in palettes.md work so). */
+:root {
+  --r: 12px; --font-head: 'Zen Old Mincho', serif; --font-body: 'Zen Kaku Gothic Antique', system-ui; --head-wt: 700;
+  --gold: light-dark(var(--secondary), var(--primary));
+  --glaze: light-dark(color-mix(in oklab, var(--primary) 88%, var(--surface)), var(--secondary));
+  --pot: 14px 11px 15px 10px;   /* hand-thrown: no two corners alike */
+  --seam: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='12'><path d='M0 6l14-2 8 4 13-3 6 4 15-3 10-3 12 4 12-2 11 3 11-4 8 2' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/></svg>");
+  --cracks: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='92'><g fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'><path d='M0 30l30 4 16-10 24 6 18 22 32-6 20 14 30-6 26 16 18-20 26-20'/><path d='M46 24l6-16 14-8M88 52l-4 22 12 18M140 60l10-20 26-10 12-18M196 70l8 22M120 46l6-18'/></g></svg>");
+  --bowl: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132'><path d='M12 50h108c-2 38-24 62-54 62S14 88 12 50Z'/><rect x='48' y='110' width='36' height='9' rx='3'/></svg>");
+  --bowl-seams: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132'><g fill='none' stroke='black' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'><path d='M38 50l7 14-4 12 10 14-2 20'/><path d='M45 64l14 4 6 10'/><path d='M92 50l-5 11 10 13-4 9'/><path d='M12 50h108'/></g></svg>");
+}
+/* A glazed piece. Hovering pours gold along a seam under the label. */
+.k-btn { border-radius: var(--pot); overflow: hidden; transition: background-color .15s, transform .12s; }
+.k-btn::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 7px; background: light-dark(var(--gold), var(--on-primary));
+  mask: var(--seam) 0 0 / 60px 7px repeat-x; transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
+.k-btn:hover::after, .k-btn:focus-visible::after { transform: scaleX(1); }
+.k-btn:active { transform: translateY(1px); }
+.k-btn--quiet { border: 1.5px solid var(--ink); } .k-btn--quiet::after { background: var(--gold); }
+.k-btn:disabled::after { display: none; }
+
+/* A glazed slab. Glaze pools a little darker at the foot. `.k-card--mended` shows where it was repaired. */
+.k-card { border-radius: var(--pot); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 18%, transparent), inset 0 -7px 0 -3px color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-card--mended::after { content: ''; position: absolute; top: 0; right: 0; width: 56px; height: 46px; background: var(--gold); pointer-events: none; /* stays in the corner padding, clear of text */
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 46'><path d='M6 0l7 9 11 4 6 9 9 3 17 3M24 13l3-8' fill='none' stroke='black' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>") 0 0 / 100% 100%; }
+
+/* Fields. Wrong: one corner breaks sharp and a crack runs down from the top edge. Put right (`data-mended` on the
+   input, set by your script once the value is valid): whole again, with the crack filled in gold. */
+.k-field :is(input, select, textarea) { --c: transparent; border-radius: 12px 9px 13px 10px;
+  /* three joined strokes: \ then / then \, running down from the top edge */
+  background: linear-gradient(to bottom left, transparent calc(50% - 1.3px), var(--c) 0 calc(50% + 1.3px), transparent 0) right 52px top 0 / 8px 10px no-repeat,
+    linear-gradient(to bottom right, transparent calc(50% - 1.3px), var(--c) 0 calc(50% + 1.3px), transparent 0) right 52px top 10px / 6px 10px no-repeat,
+    linear-gradient(to bottom left, transparent calc(50% - 1.3px), var(--c) 0 calc(50% + 1.3px), transparent 0) right 53px top 20px / 5px 8px no-repeat,
+    var(--surface); padding-right: 76px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { --c: var(--error); border-top-right-radius: 0; } /* the corner breaks. No clip-path: it would hide the focus ring */
+.k-field :is(input, select, textarea)[data-mended] { --c: var(--gold); border-color: var(--ink); }
+.k-error::before { content: ''; width: 1.1em; border: 0; border-radius: 0; background: currentColor;
+  clip-path: polygon(40% 0, 62% 0, 50% 34%, 72% 48%, 46% 100%, 52% 58%, 30% 46%); } /* a crack, not a warning sign */
+
+.k-check input { border-radius: 8px 6px 9px 7px; }
+.k-check input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--gold); }
+.k-badge { border-width: 1.5px; border-radius: 999px; }
+.k-badge::before { width: 12px; height: 11px; border: 0; clip-path: polygon(0 20%, 60% 0, 100% 45%, 70% 100%, 10% 85%); } /* a shard */
+
+.k-table thead th { border-bottom: 2px solid var(--ink); }
+.k-table tbody tr { border-top-color: color-mix(in oklab, var(--ink) 18%, var(--bg)); }
+
+/* Amounts are shards set side by side, every join filled with gold. */
+.k-progress { --unit: 36px; height: 22px; }
+.k-progress::before, .k-progress::after { border-radius: 11px 7px 12px 8px; }
+.k-progress::before { background: repeating-linear-gradient(100deg, color-mix(in oklab, var(--ink) 16%, var(--bg)) 0 32px, transparent 32px 36px); }
+.k-progress::after { background: repeating-linear-gradient(100deg, var(--glaze) 0 32px, var(--gold) 32px 36px); }
+.k-bars i { --unit: 24px; height: 22px; border-radius: 9px 6px 10px 7px; background: repeating-linear-gradient(100deg, var(--glaze) 0 20.5px, var(--gold) 20.5px 24px); }
+
+/* An empty bowl, mended. */
+.k-empty { position: relative; }
+.k-empty::before { background: var(--glaze); mask: var(--bowl) center / contain no-repeat; }
+.k-empty::after { content: ''; position: absolute; top: 40px; left: 50%; width: 132px; aspect-ratio: 1; translate: -50% 0; background: var(--gold); mask: var(--bowl-seams) center / contain no-repeat; pointer-events: none; }
+.k-divider { height: 12px; background: var(--gold); mask: var(--seam) 0 50% / 120px 12px round; }
+.k-band { min-height: 92px; border-radius: var(--pot); background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 18%, transparent); position: relative; }
+.k-band::after { content: ''; position: absolute; inset: 0; background: var(--gold); mask: var(--cracks) 0 0 / 240px 92px repeat-x; }
+
+@media (prefers-reduced-motion: reduce) { .k-btn::after { transition: none; } }
+@media (forced-colors: active) { .k-field :is(input, select, textarea)[aria-invalid="true"] { border-style: dashed; } }
+
+/* ---------- Tsugime ---------- */
+:root {
+  color-scheme: light;
+  --bg: #E6EEE7; --surface: #F8FBF7; --ink: #1D231F; --primary: #3A2A22; --on-primary: #FFFFFF; --secondary: #8F6A12; --accent: #905230;
+  --state: var(--surface);
+  --celadon: #A7C6B4; --celadon-deep: #82A893; --celadon-in: #6F9682; --leaf: #D4AA3C; --leaf-edge: #6B4D0B; --lacquer: #3A2A22; --bengara: #8E3A24;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.075rem/1.7 var(--font-body); overflow-x: clip; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-family: var(--font-head); font-weight: 700; text-wrap: balance; line-height: 1.2; } p { text-wrap: pretty; }
+h1 { font-size: clamp(2.3rem, 1.3rem + 3.6vw, 4.1rem); letter-spacing: -.01em; }
+h2 { font-size: clamp(1.8rem, 1.2rem + 2vw, 2.7rem); }
+a { color: inherit; text-underline-offset: 4px; } a:focus-visible, summary:focus-visible, .stepbtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 9; background: var(--primary); color: #fff; padding: 12px 18px; border-radius: 10px; } .skip:focus { top: 12px; }
+.wrap { width: min(1200px, 100% - clamp(28px, 6vw, 96px)); margin-inline: auto; }
+.rs { font-family: system-ui, sans-serif; font-weight: 700; }
+[lang="ja"] { font-feature-settings: "palt"; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding-block: 16px 8px; }
+.name { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-right: auto; text-decoration: none; font: 700 1.6rem/1 var(--font-head); }
+.name svg { width: 44px; height: 36px; flex: none; }
+.name small { display: block; font: 400 .82rem/1.2 var(--font-body); color: var(--muted); margin-top: 4px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-decoration-color: var(--secondary); text-decoration-thickness: 3px; }
+
+/* ---------- first screen: the words, and the bowl being mended ---------- */
+.hero { display: grid; gap: clamp(28px, 4vw, 56px); align-items: center; padding-block: clamp(20px, 4vw, 48px) clamp(36px, 5vw, 64px); }
+@media (min-width: 980px) { .hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
+.kicker { font-weight: 700; color: var(--muted); margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.kicker [lang="ja"] { font-family: var(--font-head); font-size: 1.25em; color: var(--ink); }
+.lede { margin-top: 18px; font-size: 1.16rem; max-width: 34em; }
+.acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 26px; padding: 0; list-style: none; font-size: .98rem; color: var(--muted); }
+.facts b { color: var(--ink); }
+
+.mend { position: relative; background: var(--surface); border-radius: 26px 20px 28px 18px; padding: clamp(18px, 3vw, 30px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 16%, transparent), inset 0 -10px 0 -4px color-mix(in oklab, var(--ink) 7%, transparent); }
+.mend-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.mend-top h2 { font-size: 1.25rem; }
+.count { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+#bowl { display: block; width: 100%; max-width: 560px; height: auto; margin: 6px auto 0; overflow: visible; }
+.shard { transform-box: view-box; transform-origin: 200px 170px; transition: transform .9s cubic-bezier(.3, .8, .2, 1); transform: translate(calc(var(--dx) * var(--apart) * 1px), calc(var(--dy) * var(--apart) * 1px)) rotate(calc(var(--rot) * var(--apart) * 1deg)); }
+#bowl { --apart: 1; } #bowl[data-step="1"] { --apart: .45; } #bowl:is([data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"]) { --apart: 0; }
+.crumbs { transition: opacity .5s; } #bowl:not([data-step="0"]):not([data-step="1"]) .crumbs { opacity: 0; }
+.chip { fill: var(--celadon-in); transition: fill .6s; }
+#bowl:is([data-step="3"], [data-step="4"]) .chip { fill: var(--lacquer); }
+#bowl[data-step="5"] .chip { fill: var(--leaf); }
+.seam { fill: none; stroke-linejoin: round; stroke-linecap: round; transition: stroke .6s, stroke-width .6s, opacity .5s; opacity: 0; }
+.seam.base { stroke: var(--lacquer); stroke-width: 2.4; }
+#bowl:is([data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"]) .seam.base { opacity: 1; }
+#bowl:is([data-step="4"], [data-step="5"]) .seam.base { stroke: var(--bengara); stroke-width: 5; }
+#bowl[data-step="5"] .seam.base { stroke: var(--leaf-edge); stroke-width: 6.4; }
+.seam.gold { stroke: var(--leaf); stroke-width: 4; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.4, .1, .2, 1); }
+#bowl[data-step="5"] .seam.gold { stroke-dashoffset: 0; }
+.seam.glint { stroke: #FFF6D8; stroke-width: 2; stroke-dasharray: .05 1.2; stroke-dashoffset: .05; opacity: 0; }
+#bowl.glinting .seam.glint { opacity: .95; animation: glint 1.5s .9s cubic-bezier(.5, 0, .3, 1) forwards; }
+@keyframes glint { from { stroke-dashoffset: .05; } to { stroke-dashoffset: -1.1; opacity: 0; } }
+.bowl-edge { fill: none; stroke: var(--ink); stroke-width: 2; }
+
+.mend-text { min-height: 11.5em; margin-top: 8px; }
+.mend-text h3 { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.term { font: 400 1rem/1.4 var(--font-body); color: var(--muted); }
+.term [lang="ja"] { font: 700 1.1rem var(--font-head); color: var(--ink); margin-right: 6px; }
+.mend-text p { margin-top: 8px; max-width: 40em; }
+.mend-text .time { font-weight: 700; color: var(--accent); }
+.stepper { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 0; list-style: none; }
+.stepbtn { font: 700 .92rem/1 var(--font-body); color: var(--ink); background: transparent; border: 1.5px solid color-mix(in oklab, var(--ink) 40%, var(--surface)); border-radius: 999px; min-height: 44px; padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.stepbtn::before { content: ''; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; }
+.stepbtn.done::before { background: var(--ink); }
+.stepbtn[aria-current="step"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.stepbtn[aria-current="step"]::before { background: var(--leaf); border-color: var(--leaf); }
+.stepbtn:hover { border-color: var(--ink); }
+.mend-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+/* ---------- sections ---------- */
+section { padding-block: clamp(36px, 6vw, 72px); }
+.head { display: grid; gap: 12px; max-width: 46em; margin-bottom: 30px; }
+.head p { color: var(--muted); }
+.cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.k-card h3 { display: flex; align-items: center; gap: 10px; }
+.mark { width: 30px; height: 30px; flex: none; }
+.k-card p { margin-top: 6px; }
+.k-scroll { margin-inline: -5px; }
+.k-table td:first-child { font-weight: 700; }
+.k-table .num { white-space: nowrap; }
+.note { margin-top: 16px; color: var(--muted); max-width: 52em; }
+
+/* booking */
+.book { display: grid; gap: clamp(24px, 4vw, 56px); }
+@media (min-width: 980px) { .book { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } }
+form { display: grid; gap: 22px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+form .wide { grid-column: 1 / -1; }
+fieldset.dayset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 4px; }
+fieldset.dayset legend { padding: 0; margin-bottom: 7px; font-weight: 700; }
+.dayset .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.dayset[data-invalid] .k-check input { border-color: var(--error); border-width: 3px; }
+.radios { display: flex; flex-wrap: wrap; gap: 4px 26px; font-weight: 400; }
+.k-check { font-weight: 400; }
+.hint { font-weight: 400; color: var(--muted); font-size: .95rem; }
+.formfoot { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.formfoot p { color: var(--muted); font-size: .95rem; }
+.done-card h3 { font-size: 1.6rem; }
+.done-card p + p { margin-top: 10px; }
+
+details { border-top: 1px solid color-mix(in oklab, var(--ink) 20%, var(--bg)); padding-block: 6px; }
+details:last-of-type { border-bottom: 1px solid color-mix(in oklab, var(--ink) 20%, var(--bg)); }
+summary { cursor: pointer; font: 700 1.15rem/1.4 var(--font-head); min-height: 52px; display: flex; align-items: center; list-style: none; gap: 14px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; width: 14px; height: 14px; flex: none; background: var(--secondary); clip-path: polygon(0 20%, 60% 0, 100% 45%, 70% 100%, 10% 85%); transition: rotate .2s; }
+details[open] summary::before { rotate: 90deg; }
+details p { padding: 0 0 16px 28px; max-width: 46em; }
+
+footer { padding-block: 34px 56px; color: var(--muted); font-size: .95rem; }
+footer p + p { margin-top: 8px; }
+footer [lang="ja"] { color: var(--ink); font-weight: 700; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.02rem; }
+  .top nav { gap: 0 18px; }
+  .mend-text { min-height: 14em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .shard, .crumbs, .chip, .seam, .seam.gold { transition: none; }
+  #bowl.glinting .seam.glint { animation: none; opacity: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="wrap top">
+  <a class="name" href="#main" aria-label="Tsugime, home">
+    <svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 10h56c-1 22-13 36-28 36S5 32 4 10Z" fill="var(--primary)"/><path d="M27 10l4 10-3 9 5 9-1 8" fill="none" stroke="var(--leaf)" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <span>Tsugime<small>kintsugi repairs, Pune</small></span>
+  </a>
+  <nav aria-label="Sections"><a href="#how">How it goes</a><a href="#prices">Prices</a><a href="#book">Book a look</a></nav>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <div>
+      <p class="kicker"><span lang="ja">金継ぎ</span><span>kintsugi, golden joinery</span></p>
+      <h1>We mend what broke, and leave the line in gold.</h1>
+      <p class="lede">Bring every piece of the bowl, cup or plate. We join it with real urushi lacquer, the way it is done in Japan, and finish the seams in pure gold. It takes weeks, and the piece is safe to eat from again.</p>
+      <div class="acts">
+        <a class="k-btn" href="#book">Book a look</a>
+        <a class="k-btn k-btn--quiet" href="#how">Step through a repair</a>
+      </div>
+      <ul class="facts">
+        <li><b>8 to 12 weeks</b> a piece</li>
+        <li><b>Real urushi</b>, no epoxy</li>
+        <li>From <b><span class="rs">₹</span>1,500</b></li>
+      </ul>
+    </div>
+
+    <section class="mend" id="how" aria-labelledby="mend-h" style="padding-block: clamp(18px, 3vw, 30px)">
+      <div class="mend-top"><h2 id="mend-h">How a bowl is mended</h2><p class="count" id="count">As it arrived</p></div>
+      <svg id="bowl" viewBox="0 0 400 300" data-step="0" role="img" aria-labelledby="bowl-t"><title id="bowl-t">A celadon bowl, broken into four pieces</title></svg>
+      <div class="mend-text" aria-live="polite" id="mend-text"></div>
+      <ol class="stepper" id="stepper" aria-label="Repair steps"></ol>
+      <div class="mend-acts">
+        <button class="k-btn k-btn--quiet" type="button" id="back">Back</button>
+        <button class="k-btn" type="button" id="next">Next step</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap"><hr class="k-divider"></div>
+
+  <section class="wrap" aria-labelledby="what-h">
+    <div class="head"><h2 id="what-h">What we can mend</h2><p>Urushi grips fired clay well. Tell us what it is made of and we will say yes or no before you pay anything.</p></div>
+    <div class="cards">
+      <article class="k-card"><h3><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 10h24c-1 10-6 15-12 15S4 20 3 10Z" fill="var(--celadon-deep)"/><path d="M13 10l2 5-1 4 2 5" fill="none" stroke="var(--secondary)" stroke-width="2.2" stroke-linejoin="round"/></svg>Porcelain and stoneware</h3><p>Bowls, cups, plates, teapots, vases. Clean breaks are quickest. Missing bits can be built up in lacquer.</p><span class="k-badge" style="--tone: var(--secondary)">Yes</span></article>
+      <article class="k-card"><h3><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 26 8 6h14l3 20Z" fill="var(--accent)"/></svg>Unglazed clay</h3><p>Terracotta and raw earthenware drink lacquer, so the seams take longer and look darker. Fine for things you keep, not for cooking.</p><span class="k-badge" style="--tone: var(--accent)">Sometimes</span></article>
+      <article class="k-card"><h3><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="7" y="3" width="16" height="24" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>Glass and plastic</h3><p>Lacquer does not grip them well, and a gold line on glass will not last. We will point you to someone who mends glass.</p><span class="k-badge" style="--tone: var(--ink)">No</span></article>
+    </div>
+  </section>
+
+  <section class="wrap" id="prices" aria-labelledby="price-h">
+    <div class="head"><h2 id="price-h">Prices and waiting times</h2><p>Each coat of urushi has to harden in a warm, damp cabinet before the next one goes on. That is why a mend takes weeks, and why it lasts.</p></div>
+    <div class="k-scroll" tabindex="0" role="region" aria-label="Prices table">
+      <table class="k-table">
+        <caption>What a mend costs, in gold</caption>
+        <thead><tr><th scope="col">The break</th><th scope="col">For example</th><th scope="col" class="num">Price</th><th scope="col" class="num">Time</th></tr></thead>
+        <tbody>
+          <tr><td>A hairline crack</td><td>A cup that leaks a little</td><td class="num"><span class="rs">₹</span>1,500</td><td class="num">8 weeks</td></tr>
+          <tr><td>A clean break</td><td>A bowl in two or three pieces</td><td class="num"><span class="rs">₹</span>3,800</td><td class="num">10 weeks</td></tr>
+          <tr><td>Many pieces</td><td>A plate dropped on stone</td><td class="num">from <span class="rs">₹</span>6,500</td><td class="num">12 weeks</td></tr>
+          <tr><td>A missing piece</td><td>A chip gone from the rim</td><td class="num">add <span class="rs">₹</span>2,000</td><td class="num">add 2 weeks</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Silver seams instead of gold cost <span class="rs">₹</span>800 less. We send a photo after each step, so you can watch it come back.</p>
+  </section>
+
+  <div class="wrap"><hr class="k-divider"></div>
+
+  <section class="wrap book" id="book" aria-labelledby="book-h">
+    <div class="head" style="margin-bottom:0">
+      <h2 id="book-h">Book a look</h2>
+      <p>Bring the pieces to the studio on a weekend. We look at the break with you, give a price and a date, and you decide then.</p>
+      <p>Wrap each piece in a cloth. Put the crumbs in an envelope: they help fill the gaps.</p>
+    </div>
+    <div>
+      <form id="form" novalidate>
+        <label class="k-field">Your name <input name="name" autocomplete="name"></label>
+        <label class="k-field">Phone <input name="phone" type="tel" inputmode="tel" autocomplete="tel"><small>We text you the day before.</small></label>
+        <label class="k-field">What broke
+          <select name="what"><option value="">Choose one</option><option>A bowl</option><option>A cup</option><option>A plate</option><option>A teapot</option><option>A vase</option><option>Something else</option></select>
+        </label>
+        <label class="k-field">How many big pieces <input name="pieces" inputmode="numeric" autocomplete="off"><small>Leave out the crumbs.</small></label>
+        <fieldset class="dayset wide" id="day-field">
+          <legend>Which day will you bring it?</legend>
+          <div class="radios" id="days"></div>
+        </fieldset>
+        <div class="wide"><label class="k-check"><input type="checkbox" name="all" id="all"> I have every piece, even the small ones</label>
+          <p class="hint" id="all-hint" hidden>No matter. We can build missing bits up in lacquer: it adds about two weeks.</p></div>
+        <div class="formfoot wide"><button class="k-btn" type="submit">Book the look</button><p>Nothing is sent: this is a concept page.</p></div>
+      </form>
+      <article class="k-card k-card--mended done-card" id="done" hidden tabindex="-1">
+        <h3>Booked.</h3>
+        <p id="done-text"></p>
+        <p>If you corrected anything on the form, look closely: we mended it in gold.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="faq-h">
+    <div class="head"><h2 id="faq-h">Questions people ask</h2></div>
+    <details><summary>Can I eat from it again?</summary><p>Yes. Cured urushi is hard and safe for food, which is why we wait the full time between coats. Hand wash it, keep it out of the microwave, and do not soak it overnight.</p></details>
+    <details><summary>Why not glue it and paint it gold?</summary><p>Quick kits use epoxy and gold paint. They look fine for a while, but epoxy is not meant for food, and the paint wears off. We use urushi and real gold powder.</p></details>
+    <details><summary>Is urushi safe to touch?</summary><p>Wet urushi can give a rash, so we work with gloves and you never touch it wet. Once cured, it is harmless.</p></details>
+    <details><summary>Can I learn to do it?</summary><p>We run a six-week evening class twice a year. Each student mends one piece of their own.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <hr class="k-divider" style="margin-top:0">
+  <p><span lang="ja">金継ぎ</span> (kintsugi) is a Japanese lacquer craft, practised for centuries. We use its materials and methods and name it as its own: Tsugime, <span lang="ja">継ぎ目</span>, means "the seam".</p>
+  <p>A concept page for the Unique UI Studio showcase. Tsugime is not a real studio, and prices and times are examples.</p>
+</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- the bowl ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const CRACKS = [
+  [[124, 0], [128, 96], [117, 132], [135, 170], [124, 212], [138, 300]],
+  [[212, 0], [206, 98], [223, 130], [207, 166], [226, 204], [214, 300]],
+  [[296, 0], [290, 100], [307, 136], [288, 172], [303, 214], [294, 300]],
+];
+const SHARDS = [
+  { poly: [[0, 0], ...CRACKS[0], [0, 300]], dx: -30, dy: 12, rot: -9 },
+  { poly: [...CRACKS[0], ...[...CRACKS[1]].reverse()], dx: -10, dy: -5, rot: 3 },
+  { poly: [...CRACKS[1], ...[...CRACKS[2]].reverse()], dx: 12, dy: 4, rot: -3 },
+  { poly: [...CRACKS[2], [400, 300], [400, 0]], dx: 34, dy: 16, rot: 10 },
+];
+const pts = (a) => a.map((p) => p.join(',')).join(' ');
+const line = (a) => 'M' + a.map((p) => p.join(' ')).join(' L');
+const BODY = 'M40 90 C46 198 120 254 200 254 C280 254 354 198 360 90 Z';
+const svg = $('#bowl');
+svg.insertAdjacentHTML('beforeend', `
+  <defs>
+    <clipPath id="sil" clipPathUnits="userSpaceOnUse"><path d="${BODY}"/><ellipse cx="200" cy="90" rx="160" ry="26"/></clipPath>
+    ${SHARDS.map((s, i) => `<clipPath id="sh${i}" clipPathUnits="userSpaceOnUse"><polygon points="${pts(s.poly)}"/></clipPath>`).join('')}
+    <linearGradient id="glaze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--celadon-deep)"/><stop offset=".38" stop-color="var(--celadon)"/><stop offset=".62" stop-color="var(--celadon)"/><stop offset="1" stop-color="var(--celadon-deep)"/></linearGradient>
+    <g id="pot">
+      <rect x="164" y="248" width="72" height="18" rx="6" fill="var(--celadon-deep)" stroke="var(--ink)" stroke-width="2"/>
+      <path d="${BODY}" fill="url(#glaze)"/>
+      <path d="M60 128 C82 186 132 222 196 228" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="200" cy="90" rx="160" ry="26" fill="var(--celadon)"/>
+      <ellipse cx="200" cy="93" rx="148" ry="20" fill="var(--celadon-in)"/>
+      <polygon class="chip" points="252,113 263,137 280,111"/>
+      <path class="bowl-edge" d="${BODY}"/><ellipse class="bowl-edge" cx="200" cy="90" rx="160" ry="26"/>
+    </g>
+  </defs>
+  <ellipse cx="200" cy="276" rx="150" ry="11" fill="var(--ink)" opacity=".1"/>
+  <g class="crumbs" fill="var(--celadon-deep)" stroke="var(--ink)" stroke-width="1.2"><polygon points="132,282 140,278 142,286"/><polygon points="246,284 256,281 252,290"/><polygon points="268,279 273,277 274,283"/><polygon points="176,288 182,285 184,291"/></g>
+  ${SHARDS.map((s, i) => `<g class="shard" style="--dx:${s.dx};--dy:${s.dy};--rot:${s.rot}"><g clip-path="url(#sh${i})"><use href="#pot"/></g></g>`).join('')}
+  <g clip-path="url(#sil)">
+    ${CRACKS.map((c) => `<path class="seam base" d="${line(c)}"/>`).join('')}
+    ${CRACKS.map((c) => `<path class="seam gold" pathLength="1" d="${line(c)}"/>`).join('')}
+    ${CRACKS.map((c) => `<path class="seam glint" pathLength="1" d="${line(c)}"/>`).join('')}
+  </g>`);
+
+const STEPS = [
+  { name: 'As it arrived', title: 'In four pieces, and some crumbs', alt: 'A celadon bowl, broken into four pieces, with crumbs below it',
+    text: 'This is how most bowls come in: a few big pieces and dust in a box. Keep everything, even the crumbs. Press Next to mend it.', time: '' },
+  { name: 'Look', title: 'Look at every edge', alt: 'The four pieces laid out in order, close together', term: ['見る', 'miru, to look'],
+    text: 'We lay the pieces out in order, clean the break edges, and check whether anything is missing. This is when you get a price and a date.', time: 'The first visit, about twenty minutes' },
+  { name: 'Join', title: 'Join with lacquer and flour', alt: 'The pieces joined into one bowl, with thin dark seams and a chip missing from the rim', term: ['麦漆', 'mugi-urushi'],
+    text: 'Urushi mixed with wheat flour becomes a strong glue. The pieces are joined, tied and left in a damp cabinet to harden.', time: 'About two weeks' },
+  { name: 'Fill', title: 'Fill the chips and gaps', alt: 'The chip in the rim filled with dark lacquer paste', term: ['錆漆', 'sabi-urushi'],
+    text: 'Urushi with fine clay powder fills the chip in the rim and every small gap. When it is hard, it is sanded level with the glaze.', time: 'Two to three weeks' },
+  { name: 'Coat', title: 'Coat each seam, many times', alt: 'Each seam covered with a smooth red-brown line of lacquer', term: ['塗り', 'nuri, coating'],
+    text: 'Thin coats of lacquer go over each seam, sanded between coats. The last coat is red, so the gold will sit warm on it.', time: 'Three to four weeks' },
+  { name: 'Gold', title: 'Dust on the gold', alt: 'The bowl whole again, its seams and the rim chip in gold', term: ['金粉', 'kinpun, gold powder'],
+    text: 'Pure gold powder is dusted onto the last coat while it is still tacky, then burnished. The break is now the brightest part of the bowl.', time: 'One more week to cure, then it is yours' },
+];
+const stepper = $('#stepper');
+stepper.innerHTML = STEPS.map((s, i) => `<li><button class="stepbtn" type="button" data-i="${i}">${s.name}</button></li>`).join('');
+let step = 0;
+function show(i, focus) {
+  step = Math.max(0, Math.min(STEPS.length - 1, i));
+  const s = STEPS[step];
+  svg.dataset.step = step;
+  $('#bowl-t').textContent = s.alt;
+  svg.classList.remove('glinting');
+  if (step === 5 && !reduce.matches) { void svg.getBoundingClientRect(); svg.classList.add('glinting'); }
+  $('#count').textContent = step ? `Step ${step} of 5` : 'As it arrived';
+  $('#mend-text').innerHTML = `<h3>${s.title}</h3>` + (s.term ? `<p class="term"><span lang="ja">${s.term[0]}</span>${s.term[1]}</p>` : '') +
+    `<p>${s.text}</p>` + (s.time ? `<p class="time">${s.time}</p>` : '');
+  stepper.querySelectorAll('.stepbtn').forEach((b, k) => { b.classList.toggle('done', k < step); if (k === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#back').disabled = step === 0;
+  $('#next').textContent = step === 5 ? 'Break it again' : step === 0 ? 'Start mending' : 'Next step';
+  if (focus) $('#next').focus();
+}
+stepper.addEventListener('click', (e) => { const b = e.target.closest('.stepbtn'); if (b) show(+b.dataset.i); });
+$('#next').addEventListener('click', () => show(step === 5 ? 0 : step + 1));
+$('#back').addEventListener('click', () => show(step - 1, step - 1 === 0));
+show(0);
+
+/* ---------- the form: a mistake cracks the field; putting it right fills the crack with gold ---------- */
+const form = $('#form');
+const next = (wd) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + 1 + ((wd - d.getDay() - 1 + 14) % 7)); return d; };
+const fmt = (d) => d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+const days = [next(6), next(0)].sort((a, b) => a - b);
+$('#days').innerHTML = days.map((d, i) => `<label class="k-check"><input type="radio" name="day" value="${i}"> ${fmt(d)}, 11 to 6</label>`).join('');
+const digits = (v) => v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+const RULES = {
+  name: (v) => v.trim().length >= 2 ? '' : 'Write the name we should ask for at the door.',
+  phone: (v) => { const n = digits(v).length; return n === 10 ? '' : n ? `A phone number here has 10 digits. This has ${n}.` : 'Write a phone number, so we can text you the day before.'; },
+  what: (v) => v ? '' : 'Choose what broke, or "Something else".',
+  pieces: (v) => { const n = Number(v.trim()); return /^\d+$/.test(v.trim()) && n >= 1 && n <= 60 ? '' : 'Count the big pieces: a number from 1 to 60.'; },
+  day: () => form.querySelector('input[name="day"]:checked') ? '' : 'Choose a day to bring it in.',
+};
+const fieldOf = (k) => k === 'day' ? $('#day-field') : form.elements[k];
+function setError(k, msg) {
+  const el = fieldOf(k), holder = k === 'day' ? el : el.closest('.k-field'), id = 'err-' + k;
+  let err = document.getElementById(id);
+  const was = k === 'day' ? el.hasAttribute('data-invalid') : el.getAttribute('aria-invalid') === 'true';
+  if (msg) {
+    if (!err) { err = Object.assign(document.createElement('span'), { className: 'k-error', id }); holder.append(err); }
+    err.textContent = msg;
+    if (k !== 'day') { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id); el.removeAttribute('data-mended'); }
+    else { el.setAttribute('data-invalid', ''); el.setAttribute('aria-describedby', id); }
+  } else {
+    if (err) err.remove();
+    if (was) { el.removeAttribute('aria-describedby'); if (k === 'day') el.removeAttribute('data-invalid'); else { el.setAttribute('aria-invalid', 'false'); el.setAttribute('data-mended', ''); } }
+  }
+}
+for (const k of ['name', 'phone', 'what', 'pieces']) {
+  const el = form.elements[k];
+  el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { if (el.getAttribute('aria-invalid') === 'true' && !RULES[k](el.value)) setError(k, ''); });
+  el.addEventListener('blur', () => { if (el.getAttribute('aria-invalid') === 'true') setError(k, RULES[k](el.value)); });
+}
+$('#days').addEventListener('change', () => { if ($('#day-field').hasAttribute('data-invalid')) setError('day', ''); });
+$('#all').addEventListener('change', (e) => { $('#all-hint').hidden = e.target.checked; });
+$('#all-hint').hidden = true;
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let first = null;
+  for (const k of Object.keys(RULES)) {
+    const msg = RULES[k](k === 'day' ? '' : form.elements[k].value);
+    setError(k, msg);
+    if (msg && !first) first = k === 'day' ? form.querySelector('input[name="day"]') : form.elements[k];
+  }
+  if (!$('#all').checked) $('#all-hint').hidden = false;
+  if (first) { first.focus(); return; }
+  const d = days[+form.querySelector('input[name="day"]:checked').value];
+  const what = form.elements.what.value.replace(/^A /, 'the ').replace('Something else', 'it');
+  $('#done-text').textContent = `See you on ${fmt(d)}, any time from 11 to 6. Bring ${what} in ${digits(form.elements.pieces.value) === '1' ? 'its one piece' : form.elements.pieces.value.trim() + ' pieces'}, wrapped in a cloth.`;
+  form.hidden = true; $('#done').hidden = false; $('#done').focus();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+/* KINTSUGI: glazed pieces with uneven pottery corners. A mistake cracks the part; once it is put right the crack
+   is filled with gold and stays visible. Gold is never a reward for the error itself, only for the repair.
+   Gold reads from `secondary` on light palettes and `primary` on dark ones (both palettes in palettes.md work so). */
+:root {
+  --r: 12px; --font-head: 'Zen Old Mincho', serif; --font-body: 'Zen Kaku Gothic Antique', system-ui; --head-wt: 700;
+  --gold: light-dark(var(--secondary), var(--primary));
+  --glaze: light-dark(color-mix(in oklab, var(--primary) 88%, var(--surface)), var(--secondary));
+  --pot: 14px 11px 15px 10px;   /* hand-thrown: no two corners alike */
+  --seam: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='12'><path d='M0 6l14-2 8 4 13-3 6 4 15-3 10-3 12 4 12-2 11 3 11-4 8 2' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/></svg>");
+  --cracks: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='92'><g fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'><path d='M0 30l30 4 16-10 24 6 18 22 32-6 20 14 30-6 26 16 18-20 26-20'/><path d='M46 24l6-16 14-8M88 52l-4 22 12 18M140 60l10-20 26-10 12-18M196 70l8 22M120 46l6-18'/></g></svg>");
+  --bowl: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132'><path d='M12 50h108c-2 38-24 62-54 62S14 88 12 50Z'/><rect x='48' y='110' width='36' height='9' rx='3'/></svg>");
+  --bowl-seams: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132'><g fill='none' stroke='black' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'><path d='M38 50l7 14-4 12 10 14-2 20'/><path d='M45 64l14 4 6 10'/><path d='M92 50l-5 11 10 13-4 9'/><path d='M12 50h108'/></g></svg>");
+}
+/* A glazed piece. Hovering pours gold along a seam under the label. */
+.k-btn { border-radius: var(--pot); overflow: hidden; transition: background-color .15s, transform .12s; }
+.k-btn::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 7px; background: light-dark(var(--gold), var(--on-primary));
+  mask: var(--seam) 0 0 / 60px 7px repeat-x; transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
+.k-btn:hover::after, .k-btn:focus-visible::after { transform: scaleX(1); }
+.k-btn:active { transform: translateY(1px); }
+.k-btn--quiet { border: 1.5px solid var(--ink); } .k-btn--quiet::after { background: var(--gold); }
+.k-btn:disabled::after { display: none; }
+
+/* A glazed slab. Glaze pools a little darker at the foot. `.k-card--mended` shows where it was repaired. */
+.k-card { border-radius: var(--pot); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 18%, transparent), inset 0 -7px 0 -3px color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-card--mended::after { content: ''; position: absolute; top: 0; right: 0; width: 56px; height: 46px; background: var(--gold); pointer-events: none; /* stays in the corner padding, clear of text */
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 46'><path d='M6 0l7 9 11 4 6 9 9 3 17 3M24 13l3-8' fill='none' stroke='black' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>") 0 0 / 100% 100%; }
+
+/* Fields. Wrong: one corner breaks sharp and a crack runs down from the top edge. Put right (`data-mended` on the
+   input, set by your script once the value is valid): whole again, with the crack filled in gold. */
+.k-field :is(input, select, textarea) { --c: transparent; border-radius: 12px 9px 13px 10px;
+  /* three joined strokes: \ then / then \, running down from the top edge */
+  background: linear-gradient(to bottom left, transparent calc(50% - 1.3px), var(--c) 0 calc(50% + 1.3px), transparent 0) right 52px top 0 / 8px 10px no-repeat,
+    linear-gradient(to bottom right, transparent calc(50% - 1.3px), var(--c) 0 calc(50% + 1.3px), transparent 0) right 52px top 10px / 6px 10px no-repeat,
+    linear-gradient(to bottom left, transparent calc(50% - 1.3px), var(--c) 0 calc(50% + 1.3px), transparent 0) right 53px top 20px / 5px 8px no-repeat,
+    var(--surface); padding-right: 76px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { --c: var(--error); border-top-right-radius: 0; } /* the corner breaks. No clip-path: it would hide the focus ring */
+.k-field :is(input, select, textarea)[data-mended] { --c: var(--gold); border-color: var(--ink); }
+.k-error::before { content: ''; width: 1.1em; border: 0; border-radius: 0; background: currentColor;
+  clip-path: polygon(40% 0, 62% 0, 50% 34%, 72% 48%, 46% 100%, 52% 58%, 30% 46%); } /* a crack, not a warning sign */
+
+.k-check input { border-radius: 8px 6px 9px 7px; }
+.k-check input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--gold); }
+.k-badge { border-width: 1.5px; border-radius: 999px; }
+.k-badge::before { width: 12px; height: 11px; border: 0; clip-path: polygon(0 20%, 60% 0, 100% 45%, 70% 100%, 10% 85%); } /* a shard */
+
+.k-table thead th { border-bottom: 2px solid var(--ink); }
+.k-table tbody tr { border-top-color: color-mix(in oklab, var(--ink) 18%, var(--bg)); }
+
+/* Amounts are shards set side by side, every join filled with gold. */
+.k-progress { --unit: 36px; height: 22px; }
+.k-progress::before, .k-progress::after { border-radius: 11px 7px 12px 8px; }
+.k-progress::before { background: repeating-linear-gradient(100deg, color-mix(in oklab, var(--ink) 16%, var(--bg)) 0 32px, transparent 32px 36px); }
+.k-progress::after { background: repeating-linear-gradient(100deg, var(--glaze) 0 32px, var(--gold) 32px 36px); }
+.k-bars i { --unit: 24px; height: 22px; border-radius: 9px 6px 10px 7px; background: repeating-linear-gradient(100deg, var(--glaze) 0 20.5px, var(--gold) 20.5px 24px); }
+
+/* An empty bowl, mended. */
+.k-empty { position: relative; }
+.k-empty::before { background: var(--glaze); mask: var(--bowl) center / contain no-repeat; }
+.k-empty::after { content: ''; position: absolute; top: 40px; left: 50%; width: 132px; aspect-ratio: 1; translate: -50% 0; background: var(--gold); mask: var(--bowl-seams) center / contain no-repeat; pointer-events: none; }
+.k-divider { height: 12px; background: var(--gold); mask: var(--seam) 0 50% / 120px 12px round; }
+.k-band { min-height: 92px; border-radius: var(--pot); background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 18%, transparent); position: relative; }
+.k-band::after { content: ''; position: absolute; inset: 0; background: var(--gold); mask: var(--cracks) 0 0 / 240px 92px repeat-x; }
+
+@media (prefers-reduced-motion: reduce) { .k-btn::after { transition: none; } }
+@media (forced-colors: active) { .k-field :is(input, select, textarea)[aria-invalid="true"] { border-style: dashed; } }

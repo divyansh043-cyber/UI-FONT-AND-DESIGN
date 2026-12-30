@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhundh: go out when the air clears</title>
+<meta name="description" content="A concept that finds the clearest hours of the day. Wipe the fogged window, move the hour, and watch the city come and go.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23E6E1D6'/><path d='M8 44C18 12 30 52 56 18' stroke='%230B5C8A' stroke-width='14' fill='none' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Unbounded:wght@400;600&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band, .k-range { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation-play-state: paused !important; } /* set by motionToggle() in motion.js */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll, .k-range):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Slider: <input type="range" class="k-range" style="--v:.4" aria-label="…">. Set --v (0 to 1) on every input event, and show the value in words. */
+.k-range { --knob: 32px; --rail: 10px; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.k-range::-webkit-slider-runnable-track { height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-moz-range-track { box-sizing: border-box; height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((var(--rail) - var(--knob)) / 2 - var(--lift, 2px)); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+/* GLASS: panes in front of something worth looking at. The pane stays mostly solid, so words never depend on what is behind
+   them. The style shows in the edge: a bright top line, a thick dark lower lip, and a streak of light that slides on hover. */
+:root {
+  --r: 14px; --font-head: 'Unbounded', system-ui; --font-body: 'Karla', system-ui; --head-wt: 400;
+  --solid: 80%;                                                              /* below 75% check contrast against the busiest backdrop */
+  --pane: color-mix(in srgb, var(--surface) var(--solid), transparent);
+  --shine: light-dark(#FFFFFF, color-mix(in oklab, var(--surface) 45%, white)); --lip: color-mix(in srgb, var(--ink) 34%, transparent);
+  --rim: color-mix(in oklab, var(--ink) 58%, var(--surface));
+}
+.k-table { background: var(--pane); box-shadow: inset 0 1.5px 0 var(--shine), inset 0 -3px 0 var(--lip); }
+.k-card, .k-btn--quiet, .k-badge, .pane { background: var(--pane); -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); box-shadow: inset 0 1.5px 0 var(--shine), inset 1.5px 0 0 color-mix(in srgb, var(--shine) 55%, transparent), inset 0 -3px 0 var(--lip), 0 14px 30px -18px color-mix(in srgb, var(--ink) 60%, transparent); }
+.k-btn { border-radius: 999px; overflow: hidden; box-shadow: inset 0 1.5px 0 color-mix(in srgb, white 60%, transparent), inset 0 -3px 0 color-mix(in srgb, black 28%, transparent); }
+.k-btn::after { content: ''; position: absolute; inset: -20% auto -20% -40%; width: 26%; background: linear-gradient(90deg, transparent, color-mix(in srgb, white 46%, transparent), transparent); transform: skewX(-20deg); transition: left .5s; pointer-events: none; }
+.k-btn:hover::after { left: 120%; } .k-btn:active { box-shadow: inset 0 3px 0 color-mix(in srgb, black 28%, transparent); }
+.k-btn--quiet { border: 1.5px solid var(--rim); } .k-btn--quiet:hover { background: var(--surface); } .k-btn--quiet:active { background: var(--surface); }
+.k-btn:disabled { box-shadow: none; border: 1.5px dashed var(--muted); } .k-btn:disabled::after { display: none; }
+.k-card { border-radius: 22px; }
+
+.k-field :is(input, select, textarea) { border: 1.5px solid var(--rim); border-bottom-width: 4px; background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-width: 1.5px 1.5px 4px; background: linear-gradient(112deg, transparent 62%, var(--error) 62.2% 62.7%, transparent 63% 74%, var(--error) 74.2% 74.6%, transparent 75%), var(--surface); } /* cracked */
+.k-check input { border-width: 1.5px; border-color: var(--rim); border-radius: 9px; }
+.k-badge { border: 0; border-radius: 999px; padding-inline: 10px 14px; } .k-badge::before { border-radius: 50%; width: 12px; height: 12px; border: 0; box-shadow: inset 2px 2px 0 color-mix(in srgb, white 70%, transparent), 0 0 0 1.5px var(--rim); background: var(--tone, var(--secondary)); }
+.k-table { border-radius: 16px; border-collapse: separate; border-spacing: 0; } .k-table thead :is(th, td):first-child { border-top-left-radius: 16px; } .k-table thead :is(th, td):last-child { border-top-right-radius: 16px; } .k-table tbody tr:last-child :is(th, td):first-child { border-bottom-left-radius: 16px; } .k-table tbody tr:last-child :is(th, td):last-child { border-bottom-right-radius: 16px; } .k-table tbody :is(th, td) { border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); } .k-table caption { margin-bottom: 4px; }
+
+/* Amounts are liquid in a tube, and the slider is a bubble in it. */
+.k-range { --r: 999px; --rail: 18px; --rail-edge: 1.5px solid var(--rim); --lift: 1.5px; --knob: 36px; --knob-edge: 1.5px solid var(--rim); --knob-fill: radial-gradient(circle at 34% 28%, var(--shine) 0 4px, transparent 5px), color-mix(in srgb, var(--secondary) 45%, var(--surface)); --knob-shade: inset 0 -4px 0 var(--lip); }
+.k-progress { border-radius: 999px; border: 1.5px solid var(--rim); height: 26px; overflow: hidden; background: color-mix(in srgb, var(--surface) 70%, transparent); } .k-progress::before { background: none; }
+.k-progress::after, .k-bars i { background: linear-gradient(color-mix(in srgb, white 45%, transparent) 0 22%, transparent 22% 80%, color-mix(in srgb, black 18%, transparent) 80%), var(--primary); } .k-progress::after { border-radius: 0 999px 999px 0; }
+.k-bars i { height: 24px; border-radius: 4px 999px 999px 4px; min-width: 14px; }
+.k-empty::before { width: 120px; aspect-ratio: 4 / 5; border-radius: 12px; background: linear-gradient(115deg, transparent 38%, var(--shine) 38% 46%, transparent 46% 52%, var(--shine) 52% 55%, transparent 55%), color-mix(in srgb, var(--primary) 26%, transparent); border: 3px solid var(--rim); }
+.k-divider { height: 6px; border-radius: 99px; background: linear-gradient(var(--shine) 0 2px, color-mix(in srgb, var(--secondary) 55%, transparent) 2px 4px, var(--lip) 4px); }
+.k-band { background: repeating-linear-gradient(100deg, color-mix(in srgb, var(--secondary) 60%, var(--surface)) 0 60px, color-mix(in srgb, var(--shine) 80%, var(--secondary)) 60px 66px, color-mix(in srgb, var(--primary) 46%, var(--surface)) 66px 126px, color-mix(in srgb, var(--shine) 80%, var(--primary)) 126px 132px); } /* ribbed glass */
+
+@media (prefers-reduced-transparency: reduce) { :root { --solid: 100%; } .k-card, .k-btn--quiet, .k-badge, .pane { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { .k-btn::after { display: none; } }
+@media (forced-colors: active) { .pane { border: 2px solid; } }
+
+/* ---------- Dhundh ---------- */
+:root {
+  color-scheme: light;
+  --bg: #BFE3F7; --surface: #FFFFFF; --ink: #0C2A3A; --primary: #0B5C8A; --on-primary: #FFFFFF; --secondary: #E9A23B; --accent: #D6482F;
+  --solid: 86%; --muted: color-mix(in oklab, var(--ink) 82%, var(--bg));
+  --dark: 0; --smog: .5; --haze: #D9CDB8;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1.5 var(--font-body); }
+h1, h2, h3, p { margin: 0; } h1, h2 { font-family: var(--font-head); font-weight: 400; text-wrap: balance; letter-spacing: -.02em; } p { text-wrap: pretty; }
+h2 { font-size: clamp(1.5rem, 1rem + 1.8vw, 2.4rem); line-height: 1.2; }
+a { color: inherit; text-underline-offset: 4px; } a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.skip { position: absolute; left: 12px; top: -90px; z-index: 9; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; } .skip:focus { top: 12px; }
+
+/* ---------- the window: it stays still while the page moves over it ---------- */
+.view, .view svg, .view canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+.view { background: linear-gradient(var(--sky1, #6DB8E8), var(--sky2, #D4EEFB) 78%); overflow: hidden; }
+.view canvas { filter: brightness(calc(1 - var(--dark) * .5)); touch-action: pan-y; cursor: grab; }
+.haze { fill: var(--haze); } .h1 { opacity: calc(var(--smog) * .84); } .h2 { opacity: calc(var(--smog) * .56); } .h3 { opacity: calc(var(--smog) * .34); } .h4 { opacity: calc(var(--smog) * .12); }
+.dusk { fill: #07172B; opacity: calc(var(--dark) * .66); } .front { filter: brightness(calc(1 - var(--dark) * .72)); } .lights { fill: #FFD27A; opacity: calc((var(--dark) - .2) * 1.5 * (1 - var(--smog) * .25)); } .lights.far { opacity: calc((var(--dark) - .2) * 1.3 * (1 - var(--smog) * .85)); }
+
+main, header, footer { position: relative; } main, .first { pointer-events: none; } .pane { pointer-events: auto; } /* the gaps between panes belong to the glass */
+.pane { border-radius: 24px; }
+.shell { width: min(1340px, 100% - clamp(24px, 5vw, 80px)); margin-inline: auto; }
+.top { display: flex; align-items: center; gap: 6px 26px; padding: 6px 8px 8px 24px; margin-top: 16px; border-radius: 999px; }
+.name { font: 600 1.25rem/1 var(--font-head); text-decoration: none; margin-right: auto; display: grid; align-items: center; min-height: 44px; } .top nav a { display: inline-grid; place-items: center; min-height: 44px; min-width: 44px; margin-left: 20px; font-weight: 700; }
+
+.first { min-height: calc(100svh - 82px); display: grid; grid-template: 1fr auto / minmax(0, 6fr) minmax(0, 6fr); gap: 18px; padding-block: 20px 22px; }
+.lead { align-self: center; padding: clamp(22px, 2.6vw, 40px); display: grid; gap: 16px; }
+h1 { font-size: clamp(1.9rem, 1rem + 2.7vw, 3.35rem); line-height: 1.12; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.read { justify-self: end; align-self: start; padding: 16px 24px 20px; width: 236px; display: grid; gap: 2px; line-height: 1.25; } .read b { font: 400 3.4rem/1.05 var(--font-head); font-variant-numeric: tabular-nums; } .read .k-badge { justify-self: start; margin-top: 6px; } .read time { font-weight: 700; }
+.day { grid-column: 1 / -1; padding: 16px clamp(16px, 2.4vw, 34px) 14px; }
+.day > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; font-size: 1rem; } .day > p strong { font-size: 1.125rem; }
+.bars { position: relative; display: grid; grid-template-columns: repeat(24, 1fr); height: 128px; align-items: end; margin-top: 22px; cursor: pointer; }
+.bars i { height: calc(var(--v) * 100%); margin-inline: 12%; border-radius: 7px 7px 2px 2px; background: color-mix(in oklab, var(--primary) 46%, var(--surface)); position: relative; }
+.bars i.best { background: repeating-linear-gradient(135deg, var(--secondary) 0 6px, color-mix(in oklab, var(--secondary) 62%, var(--surface)) 6px 10px); box-shadow: 0 0 0 1.5px var(--ink); } .bars i.on { background: var(--primary); box-shadow: 0 0 0 1.5px var(--ink); }
+.bars::after { content: '200, where Moderate ends'; position: absolute; inset: auto 0 calc(200% / 3.6); border-bottom: 1.5px dashed var(--ink); font-size: .875rem; font-weight: 700; line-height: 1; padding: 0 0 5px 52.5%; pointer-events: none; white-space: nowrap; overflow: hidden; }
+.day .k-range { display: block; width: calc(100% - 100% / 24 + 36px); margin: 0 calc(100% / 48 - 18px); }
+.ticks { display: grid; grid-template-columns: repeat(8, 1fr); font-size: .9rem; font-weight: 700; } .ticks span { width: calc(100% / 3); text-align: center; white-space: nowrap; display: grid; justify-content: center; }
+
+/* ---------- the page slides over the window ---------- */
+.part { margin-top: clamp(120px, 24vh, 240px); padding: clamp(24px, 4vw, 60px); border-radius: 34px; display: grid; gap: 26px; }
+.split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 30px clamp(28px, 5vw, 80px); align-items: center; width: min(1180px, 100% - clamp(24px, 5vw, 80px)); } .split > div { display: grid; gap: 16px; }
+.who { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; } .who legend { padding: 0 0 8px; font-weight: 700; }
+.who label { border: 1.5px solid var(--rim); border-radius: 16px; padding: 8px 18px; background: color-mix(in srgb, var(--surface) 80%, transparent); min-height: 62px; } .who label:has(:checked) { background: var(--surface); box-shadow: inset 0 -4px 0 var(--secondary), inset 0 0 0 1.5px var(--ink); } .who small { display: block; font-size: 1rem; color: var(--muted); } .who span { font-weight: 700; line-height: 1.3; }
+.answer { font: 400 clamp(1.9rem, 1rem + 3vw, 3.5rem)/1.08 var(--font-head); letter-spacing: -.03em; }
+.bands { justify-self: end; width: min(860px, 100% - clamp(24px, 5vw, 80px)); margin-right: max(clamp(12px, 2.5vw, 40px), calc((100% - 1340px) / 2)); }
+.bands .k-table { background: none; box-shadow: none; } .bands .k-table tr.here { background: color-mix(in oklab, var(--secondary) 34%, var(--surface)); } .bands td:first-child { white-space: nowrap; font-weight: 700; } .bands tr.here td:first-child::after { content: 'now'; margin-left: 10px; padding: 1px 9px 2px; border-radius: 99px; background: var(--ink); color: var(--surface); font-size: .9rem; }
+details { font-size: 1rem; } summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; } summary::before { content: '+'; margin-right: 8px; font-size: 1.3em; } details[open] summary::before { content: '\2212'; }
+.hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 2px 22px; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; } .hours li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 5px 0; } .hours b { font-weight: 700; }
+form { display: grid; gap: 18px; } form .k-btn { justify-self: start; } .say:empty { display: none; } .say { font-weight: 700; }
+footer { margin-block: clamp(120px, 24vh, 240px) 24px; padding: 20px 28px 24px; } footer p { max-width: 90ch; font-size: 1rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .top nav { display: none; } .top { padding-left: 18px; margin-top: 10px; } .shell { width: calc(100% - 20px); }
+  .first { grid-template: auto minmax(56px, 1fr) auto / 1fr; gap: 8px; min-height: calc(100svh - 72px); padding-block: 8px 10px; } .lead { align-self: start; padding: 16px 18px 18px; gap: 9px; border-radius: 20px; } h1 { font-size: 1.5rem; } .lead p { font-size: 1.05rem; line-height: 1.4; } .lead .k-btn { padding-inline: 16px; min-height: 46px; }
+  .read { width: auto; padding: 8px 16px 11px; justify-self: end; align-self: end; grid-template-columns: auto auto; column-gap: 14px; align-items: center; border-radius: 18px; } .read b { font-size: 2rem; grid-row: 1 / 3; grid-column: 2; } .read .k-badge { margin: 2px 0 0; padding-block: 0 2px; }
+  .day { padding: 11px 12px 8px; border-radius: 20px; } .day > p { font-size: .95rem; } .day > p span { display: none; } .bars { height: 88px; margin-top: 12px; } .bars i { margin-inline: 8%; border-radius: 4px 4px 0 0; } .bars::after { content: '200'; padding-left: 58%; } .ticks { font-size: .82rem; }
+  .split { grid-template-columns: minmax(0, 1fr); width: calc(100% - 20px); } .part { padding: 24px 18px 28px; border-radius: 26px; margin-top: 34vh; } .bands { width: calc(100% - 20px); margin-inline: auto; } .bands :is(th, td) { padding: 10px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#hour">Skip to the hours</a>
+<div class="view" id="view"><svg aria-hidden="true" viewBox="0 130 1600 900" preserveAspectRatio="xMidYMax slice"></svg><canvas id="fog" aria-hidden="true"></canvas></div>
+
+<header class="top shell pane">
+  <a class="name" href="#top">dhundh</a>
+  <nav aria-label="Page"><a href="#who">Who’s going out</a><a href="#bands">What the numbers mean</a><a href="#bell">The bell</a></nav>
+  <button class="k-btn k-btn--quiet" id="motion" type="button">Pause motion</button>
+</header>
+<main id="top">
+  <section class="first shell">
+    <div class="lead pane">
+      <h1>Wipe the window. Go out when it clears.</h1>
+      <p>Dhundh finds the hours when the air is at its best, so a walk, a run or the washing can wait for them.</p>
+      <div class="row"><button class="k-btn" id="best" type="button">Show me the clearest hour</button><button class="k-btn k-btn--quiet" id="play" type="button">Play the day</button></div>
+    </div>
+    <div class="read pane"><time id="when"></time><b id="aqi" aria-hidden="true"></b><span class="k-badge" id="band"></span><p class="vh" id="live" role="status"></p></div>
+    <div class="day pane">
+      <p><strong>Air quality index, hour by hour</strong><span>A sample winter day. Shorter is clearer.</span></p>
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <input class="k-range" type="range" id="hour" min="0" max="23" value="8" aria-label="Hour of the day">
+      <div class="ticks" aria-hidden="true"><span>12am</span><span>3am</span><span>6am</span><span>9am</span><span>12pm</span><span>3pm</span><span>6pm</span><span>9pm</span></div>
+    </div>
+  </section>
+
+  <section class="part pane split shell" id="who">
+    <div><h2>Who’s going out?</h2>
+      <fieldset class="who"><legend class="vh">Pick one</legend>
+        <label class="k-check"><input type="radio" name="who" value="baby" checked><span>The baby, in the pram<small>Two hours, in daylight</small></span></label>
+        <label class="k-check"><input type="radio" name="who" value="run"><span>Me, for a run<small>One hour, before 10 or after 5</small></span></label>
+        <label class="k-check"><input type="radio" name="who" value="wash"><span>The washing<small>Four hours in the sun</small></span></label>
+        <label class="k-check"><input type="radio" name="who" value="air"><span>Nobody. Open the windows<small>Three hours, any time</small></span></label>
+      </fieldset></div>
+    <div role="status"><p id="lede"></p><p class="answer" id="answer"></p><p id="why"></p></div>
+  </section>
+
+  <section class="part pane bands" id="bands">
+    <h2>What the numbers mean</h2>
+    <p>The six bands are the ones India’s national index uses. The last column is only what this drawing shows at each level. What each band can do to your health is in the <a href="https://cpcb.gov.in/upload/national-air-quality-index/FINAL-REPORT_AQI_.pdf">Central Pollution Control Board’s report</a>.</p>
+    <div class="k-scroll" tabindex="0" role="region" aria-label="Air quality bands"><table class="k-table"><thead><tr><th scope="col">Index</th><th scope="col">Band</th><th scope="col">What you can see from here</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <details><summary>See the sample day as 24 numbers</summary><ul class="hours" id="hours"></ul></details>
+  </section>
+
+  <section class="part pane split shell" id="bell">
+    <div><h2>A bell for when the air clears</h2><p>Pick a number. One message arrives when the index near you drops below it, and not before.</p></div>
+    <form id="ask" novalidate>
+      <label class="k-field">Ring when it drops below <select name="below"><option>100, Satisfactory or better</option><option selected>200, Moderate or better</option><option>300, Poor or better</option></select></label>
+      <label class="k-field">Email <input type="email" name="email" autocomplete="email" placeholder="you@example.in"></label>
+      <button class="k-btn">Set the bell</button><p class="say" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer class="shell pane"><p><strong>Dhundh is a concept, not a real service.</strong> The city is drawn and the 24 numbers are a made-up sample day, so don’t plan around them. For real readings, go to the <a href="https://cpcb.gov.in/">Central Pollution Control Board</a>. It isn’t medical advice. Nothing you type leaves this page.</p></footer>
+
+<script type="module">
+// Motion parts with no dependencies. Each one answers something a person did, or runs a quiet loop that can be paused.
+// Three rules are built in: loops stop when hidden, paused or reduced; springs jump straight to the end for people who
+// asked for reduced motion; and every gesture returns a handle, so a button or a key can do the same thing.
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => still.matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- loops and the pause button ---------- */
+
+let paused = false;
+const loops = new Set();
+const sync = () => loops.forEach((l) => l());
+
+/** Runs fn(seconds since last frame, total seconds) while el is on screen and motion is allowed. Returns a stop function. */
+function loop(el, fn) {
+  let raf = 0, last = 0, total = 0, seen = true;
+  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; total += dt; fn(dt, total); };
+  const check = () => {
+    const run = seen && !paused && !document.hidden && !still.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
+  io.observe(el); loops.add(check); check();
+  return () => { seen = false; check(); io.disconnect(); loops.delete(check); };
+}
+document.addEventListener('visibilitychange', sync); still.addEventListener('change', sync);
+
+/** Turns a button into the page's pause button. Stops every loop, and CSS animations through [data-motion="paused"]. */
+function motionToggle(button, { pause = 'Pause motion', play = 'Play motion' } = {}) {
+  const show = () => { button.textContent = paused ? play : pause; button.hidden = still.matches; };
+  button.addEventListener('click', () => { paused = !paused; document.documentElement.dataset.motion = paused ? 'paused' : 'on'; show(); sync(); });
+  still.addEventListener('change', show); show();
+}
+
+/* ---------- the spring that everything else moves on ---------- */
+
+/** const s = spring((v) => ..., { stiffness, damping, value }); s.to(1); s.to(0, { velocity: 900 }); s.set(5)
+ *  Snappy: 520 / 26. Bouncy: 260 / 12. Soft: 90 / 18. */
+function spring(update, { stiffness = 300, damping = 22, value = 0, rest = 0.01, done } = {}) {
+  let x = value, v = 0, goal = value, raf = 0, last = 0;
+  const frame = (now) => {
+    let dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (; dt > 0; dt -= 0.004) { const h = Math.min(dt, 0.004); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+    if (Math.abs(v) < rest * 10 && Math.abs(goal - x) < rest) { x = goal; v = 0; raf = 0; update(x, v); done?.(x); return; }
+    update(x, v); raf = requestAnimationFrame(frame);
+  };
+  return {
+    get value() { return x; }, get velocity() { return v; }, get goal() { return goal; },
+    to(g, { velocity = v } = {}) { goal = g; v = velocity; if (still.matches) return this.set(g); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    set(g) { cancelAnimationFrame(raf); raf = 0; x = goal = g; v = 0; update(x, 0); done?.(x); },
+  };
+}
+
+/* ---------- gestures ---------- */
+
+/** Follows a pointer and measures its speed. move and end get { x, y, vx, vy, event }: pixels from where it started, pixels per second. */
+function drag(el, { start, move, end, axis } = {}) {
+  el.style.touchAction = axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none';
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || (e.target !== el && e.target.closest('button, a, input, select, textarea'))) return;
+    if (start?.(e) === false) return;
+    const x0 = e.clientX, y0 = e.clientY; let px = x0, py = y0, pt = e.timeStamp, vx = 0, vy = 0;
+    el.setPointerCapture(e.pointerId);
+    const info = (event) => ({ x: event.clientX - x0, y: event.clientY - y0, vx, vy, event });
+    const onMove = (m) => {
+      const dt = Math.max(1, m.timeStamp - pt) / 1000, k = 0.6;
+      vx = vx * (1 - k) + ((m.clientX - px) / dt) * k; vy = vy * (1 - k) + ((m.clientY - py) / dt) * k;
+      px = m.clientX; py = m.clientY; pt = m.timeStamp; move?.(info(m));
+    };
+    const onEnd = (u) => {
+      if (u.timeStamp - pt > 90) vx = vy = 0; // held still before letting go
+      for (const [n, f] of Object.entries(on)) el.removeEventListener(n, f);
+      end?.({ ...info(u), x: px - x0, y: py - y0, cancelled: u.type === 'pointercancel' });
+    };
+    const on = { pointermove: onMove, pointerup: onEnd, pointercancel: onEnd };
+    for (const [n, f] of Object.entries(on)) el.addEventListener(n, f);
+  });
+}
+
+/** A card that can be thrown left or right. onMove(share from -1 to 1), onThrow(-1 or 1).
+ *  Always offer two buttons as well, and call handle.throw(-1 or 1) from them. */
+function throwable(el, { reach = 110, tilt = 14, onMove, onThrow } = {}) {
+  let gone = false;
+  const paint = (x) => { el.style.transform = `translateX(${x}px) rotate(${clamp(x / reach, -2, 2) * tilt * 0.5}deg)`; onMove?.(clamp(x / reach, -1, 1)); };
+  const s = spring(paint, { stiffness: 420, damping: 24, rest: 0.2 });
+  const go = (dir, speed = 1500) => {
+    if (gone) return; gone = true; onMove?.(dir);
+    const from = s.value; s.set(from);
+    const fly = el.animate([{ transform: el.style.transform || 'none' }, { transform: `translateX(${dir * (innerWidth * 0.6 + 300)}px) rotate(${dir * tilt * 2.2}deg)` }],
+      { duration: still.matches ? 1 : clamp(520000 / Math.max(900, Math.abs(speed)), 220, 520), easing: 'cubic-bezier(.3, 0, .8, .6)', fill: 'forwards' });
+    fly.finished.then(() => onThrow?.(dir), () => {});
+  };
+  drag(el, { axis: 'x', start: () => !gone, move: ({ x }) => s.set(x), end: ({ x, vx, cancelled }) => {
+    const aim = x + vx * 0.16;
+    if (!cancelled && Math.abs(aim) > reach && Math.sign(aim) === Math.sign(x)) go(Math.sign(aim), vx); else s.to(0, { velocity: vx });
+  } });
+  return { throw: go };
+}
+
+/** A round knob. Turn it with a pointer, the arrow keys, Page Up and Down, Home and End. Gives el the slider role.
+ *  turn: [first, last] angle in degrees, 0 = straight up. onChange(value, angle). */
+function dial(el, { min = 0, max = 100, step = 1, value = min, label, format = String, turn = [-140, 140], onChange } = {}) {
+  let now = value;
+  const angle = (v) => turn[0] + ((v - min) / (max - min)) * (turn[1] - turn[0]);
+  const s = spring((a) => el.style.setProperty('--turn', `${a}deg`), { stiffness: 380, damping: 26, value: angle(now), rest: 0.05 });
+  const set = (v, tell = true) => {
+    now = clamp(Math.round((v - min) / step) * step + min, min, max);
+    el.setAttribute('aria-valuenow', now); el.setAttribute('aria-valuetext', format(now)); s.to(angle(now)); if (tell) onChange?.(now, angle(now));
+  };
+  Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemin': min, 'aria-valuemax': max, ...(label && { 'aria-label': label }) }).forEach(([k, v]) => el.setAttribute(k, v));
+  let held = 0, raw = 0;
+  const at = (e) => { const r = el.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI; };
+  drag(el, { start: (e) => { held = at(e); raw = now; }, move: ({ event }) => {
+    const a = at(event); let d = a - held; if (d > 180) d -= 360; if (d < -180) d += 360; held = a;
+    raw = clamp(raw + (d / (turn[1] - turn[0])) * (max - min), min, max); set(raw);
+  } });
+  el.addEventListener('keydown', (e) => {
+    const big = Math.max(step, (max - min) / 10), by = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: big, PageDown: -big }[e.key];
+    if (by) set(now + by); else if (e.key === 'Home') set(min); else if (e.key === 'End') set(max); else return;
+    e.preventDefault();
+  });
+  set(value, false);
+  return { set, get value() { return now; } };
+}
+
+/* ---------- things that happen once ---------- */
+
+/** Comes down hard, like a stamp. */
+const slam = (el, { turn = -8, from = 2.6 } = {}) => el.animate(
+  [{ transform: `rotate(${turn * 2}deg) scale(${from})`, opacity: 0 }, { transform: `rotate(${turn}deg) scale(.92)`, opacity: 1, offset: 0.55 }, { transform: `rotate(${turn}deg) scale(1.05)`, offset: 0.75 }, { transform: `rotate(${turn}deg) scale(1)`, opacity: 1 }],
+  { duration: still.matches ? 1 : 300, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' });
+
+/** A short knock. Keep it for moments that matter. */
+const shake = (el, size = 5) => still.matches || el.animate([0, -1, 0.8, -0.5, 0.3, 0].map((k) => ({ transform: `translate(${k * size}px, ${Math.abs(k) * size * 0.6}px)` })), { duration: 260 });
+
+/** Squashes while pressed and springs back. Volume is kept: wider means shorter. */
+function squash(el, { by = 0.12, stiffness = 320, damping = 11 } = {}) {
+  const s = spring((k) => { el.style.scale = `${1 + k * by} ${1 - k * by}`; }, { stiffness, damping, rest: 0.002 });
+  el.addEventListener('pointerdown', () => s.to(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => el.addEventListener(n, () => s.goal && s.to(0)));
+  el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && s.to(0, { velocity: 14 }));
+  return { hit: (v = 14) => s.to(0, { velocity: v }) };
+}
+
+/** Moves children to new places. Change the page inside change(), and everything glides from where it was. */
+function glide(parent, change, { duration = 380, easing = 'cubic-bezier(.3, 1.45, .5, 1)' } = {}) {
+  const was = new Map([...parent.querySelectorAll('[data-glide]')].map((e) => [e, e.getBoundingClientRect()]));
+  change();
+  if (still.matches) return;
+  parent.querySelectorAll('[data-glide]').forEach((e) => {
+    const a = was.get(e), b = e.getBoundingClientRect();
+    if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration, easing });
+  });
+}
+
+/** Rolls a number to its new value. The real value goes in at once for screen readers through aria-label. */
+function count(el, to, { format = (n) => Math.round(n).toLocaleString(), ms = 500 } = {}) {
+  const from = Number(el.dataset.n ?? to), t0 = performance.now(); el.dataset.n = to; cancelAnimationFrame(el._roll);
+  if (still.matches || from === to) { el.textContent = format(to); return; }
+  const frame = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = format(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) el._roll = requestAnimationFrame(frame); };
+  el._roll = requestAnimationFrame(frame);
+}
+
+/* ---------- surfaces ---------- */
+
+/** An endless strip. el holds one row of items. Scrolling the page pushes it faster. Returns { refresh } for when the items change. */
+function marquee(el, { speed = 50, push = 0.25 } = {}) {
+  const row = el.firstElementChild; let x = 0, width = 1, boost = 0, lastY = scrollY;
+  const refresh = () => {
+    [...el.children].slice(1).forEach((c) => c.remove());
+    width = Math.max(1, row.getBoundingClientRect().width);
+    for (let n = Math.ceil(el.clientWidth / width) + 1; n > 0; n--) { const c = row.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); el.append(c); }
+  };
+  addEventListener('scroll', () => { boost = clamp(boost + Math.abs(scrollY - lastY) * push, 0, 14); lastY = scrollY; }, { passive: true });
+  addEventListener('resize', refresh); document.fonts?.ready.then(refresh); refresh();
+  loop(el, (dt) => { boost *= 0.94; x = (x + speed * (1 + boost) * dt) % width; for (const c of el.children) c.style.transform = `translateX(${-x}px)`; });
+  return { refresh };
+}
+
+/** A layer that can be wiped away: fog, dust, scratch film. paint(ctx, w, h) draws the full layer.
+ *  grow: how much comes back each second, 0 to 1. Handle: wipe(x, y) in shares of the size, amount(0..1) sets its strength, reset(). */
+function wipe(canvas, { paint, radius = 46, grow = 0, onWipe } = {}) {
+  const ctx = canvas.getContext('2d'), layer = document.createElement('canvas'), mask = document.createElement('canvas'), m = mask.getContext('2d');
+  let w = 1, h = 1, strength = 1, dirty = true, back = grow;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 1.5); w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
+    for (const c of [canvas, layer, mask]) { c.width = w * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    paint(layer.getContext('2d'), w, h); dirty = true; draw();
+  };
+  const draw = () => {
+    if (!dirty) return; dirty = false; ctx.clearRect(0, 0, w, h); ctx.globalAlpha = strength; ctx.drawImage(layer, 0, 0, w, h);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, 0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
+  };
+  const rub = (x, y, r = radius) => { const g = m.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); dirty = true; };
+  let from = null;
+  const along = (x, y) => { if (from) { const n = Math.ceil(Math.hypot(x - from[0], y - from[1]) / (radius * 0.35)); for (let i = 1; i <= n; i++) rub(from[0] + ((x - from[0]) * i) / n, from[1] + ((y - from[1]) * i) / n); } else rub(x, y); from = [x, y]; draw(); onWipe?.(x / w, y / h); };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = canvas.getBoundingClientRect(); along(e.clientX - r.left, e.clientY - r.top); });
+  canvas.addEventListener('pointerleave', () => { from = null; });
+  canvas.addEventListener('touchmove', (e) => { const r = canvas.getBoundingClientRect(), t = e.touches[0]; along(t.clientX - r.left, t.clientY - r.top); }, { passive: true });
+  canvas.addEventListener('touchend', () => { from = null; });
+  let wait = 0;
+  loop(canvas, (dt) => { // the layer creeps back
+    if ((wait += dt) < 0.1) return; const k = back * wait; wait = 0; if (!k) return;
+    m.save(); m.globalCompositeOperation = 'destination-out'; m.globalAlpha = clamp(k, 0.004, 1); m.fillRect(0, 0, w, h); m.restore(); dirty = true; draw();
+  });
+  new ResizeObserver(size).observe(canvas);
+  return { wipe: (x, y, r) => { rub(x * w, y * h, r); draw(); }, amount(v) { strength = v; dirty = true; draw(); }, grow(v) { back = v; }, reset() { m.clearRect(0, 0, w, h); dirty = true; draw(); } };
+}
+
+const $ = (s, r = document) => r.querySelector(s), root = document.documentElement.style;
+const DAY = [312, 318, 322, 326, 331, 338, 346, 352, 341, 312, 276, 238, 204, 178, 162, 158, 171, 214, 262, 288, 301, 306, 309, 311];
+const BANDS = [[50, 'Good', 'Everything, edge to edge. This sample day never gets here.'], [100, 'Satisfactory', 'The hills, with a soft outline. Not on this day either.'], [200, 'Moderate', 'The far towers and the line of the hills.'], [300, 'Poor', 'The metro and the rooftops. The hills are gone.'], [400, 'Very poor', 'The nearest roofs, the trees and the wires.'], [500, 'Severe', 'The flower pots on your own wall.']];
+const bandOf = (n) => BANDS.findIndex(([top]) => n <= top), clock = (h) => `${((h + 11) % 12) + 1} ${h % 24 < 12 ? 'am' : 'pm'}`;
+
+/* ---------- the city, drawn from a fixed seed so it is the same every time ---------- */
+let seed = 7; const rnd = (a = 1, b = 0) => { seed = (seed * 16807) % 2147483647; return b + (seed / 2147483647) * (a - b); };
+const R = (x, y, w, h, f, more = '') => `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${f}" ${more}/>`, haze = (n) => `<rect class="haze ${n}" x="-200" y="-100" width="2000" height="1300"/>`;
+function blocks(base, low, high, wMin, wMax, colours, floor, roofs) {
+  let s = '', lit = '';
+  for (let x = -60; x < 1660;) {
+    const w = rnd(wMax, wMin), h = rnd(high, low), y = base - h, c = colours[Math.floor(rnd(colours.length))]; s += R(x, y, w, 900 - y, c) + R(x + w * 0.82, y, w * 0.18, 900 - y, '#0C2A3A', 'opacity=".14"');
+    const cols = Math.max(2, Math.floor(w / floor)), gap = w / cols;
+    for (let r = 0; y + floor * 0.7 + r * floor < base + 160 && r < 14; r++) for (let k = 0; k < cols; k++) { const wx = x + gap * k + gap * 0.28, wy = y + floor * 0.6 + r * floor; s += R(wx, wy, gap * 0.42, floor * 0.48, '#0C2A3A', 'opacity=".42"'); if (rnd() > 0.55) lit += R(wx, wy, gap * 0.42, floor * 0.48, 'inherit').replace('fill="inherit"', ''); }
+    if (roofs) { // a stair room, a water tank on legs, sometimes a line of washing
+      const tx = x + w * rnd(0.5, 0.1); if (rnd() > 0.3) s += R(tx + 4, y - 14, 4, 14, '#0C2A3A') + R(tx + 32, y - 14, 4, 14, '#0C2A3A') + `<path d="M${tx} ${y - 14}v-28q0-9 9-9h22q9 0 9 9v28z" fill="#0C2A3A"/>`;
+      if (rnd() > 0.45) s += R(x + w * 0.62, y - 34, w * 0.26, 34, c) + R(x + w * 0.6, y - 38, w * 0.3, 5, '#0C2A3A');
+      else { s += `<path d="M${x + w * 0.55} ${y - 44}v44M${x + w * 0.96} ${y - 44}v44M${x + w * 0.55} ${y - 40}q${w * 0.2} 14 ${w * 0.41} 0" stroke="#0C2A3A" stroke-width="3" fill="none"/>`; ['#D6482F', '#FFFFFF', '#E9A23B'].forEach((q, i) => { s += R(x + w * (0.61 + i * 0.11), y - 34, w * 0.08, 20, q); }); }
+    }
+    x += w + (roofs ? rnd(10, 0) : rnd(30, 4));
+  }
+  return [s, lit];
+}
+const leaf = (x, y, r, n, c) => { let s = ''; for (let i = 0; i < n; i++) { const a = rnd(6.283), d = Math.sqrt(rnd()) * r; s += `<circle cx="${(x + Math.cos(a) * d * 1.25).toFixed(0)}" cy="${(y + Math.sin(a) * d * 0.8).toFixed(0)}" r="${rnd(r * 0.34, r * 0.16).toFixed(0)}" fill="${c[i % c.length]}"/>`; } return s; };
+const far = blocks(590, 60, 260, 46, 92, ['#8DB6CC', '#7CA9C2', '#A3C4D4'], 20), near = blocks(735, 60, 190, 120, 210, ['#D8B48A', '#C98F6B', '#E3D3B4', '#9DB7B4'], 40, true);
+$('#view svg').innerHTML = `<circle id="sun" r="46" fill="#FFF3CF"/><circle id="moon" r="30" fill="#E8EDF2"/>
+  <path d="M-200 560Q0 470 220 520T620 480T1020 515T1400 470T1800 540V900H-200z" fill="#6E96AE"/>${haze('h1')}
+  ${far[0]}
+  <g fill="#5E879E">${Array.from({ length: 12 }, (_, i) => R(-40 + i * 150, 612, 20, 200, '#5E879E')).join('')}${R(-200, 600, 2000, 16, '#4F788F')}</g><g id="metro">${[0, 1, 2, 3].map((i) => R(i * 104, 566, 98, 34, '#EAF1F4') + R(i * 104, 584, 98, 5, '#0B5C8A') + [0, 1, 2, 3].map((k) => R(i * 104 + 10 + k * 22, 571, 14, 10, '#0C2A3A')).join('')).join('')}</g>${haze('h2')}
+  ${near[0]}${haze('h3')}
+  <rect class="dusk" x="-200" y="-100" width="2000" height="1300"/><g class="lights far">${far[1]}</g><g class="lights">${near[1]}</g><g class="front">
+  ${leaf(90, 700, 190, 70, ['#2F6B4F', '#3C7D57', '#265A44'])}${R(82, 700, 20, 240, '#3B2C24')}${leaf(1530, 740, 150, 56, ['#3C7D57', '#2F6B4F', '#4A8C5E'])}${R(1522, 740, 18, 200, '#3B2C24')}
+  <path d="M1216 900V430M1176 462h80M1182 490h68" stroke="#22343C" stroke-width="11" fill="none"/><path d="M-100 520Q560 640 1180 464T1800 500M-100 560Q560 680 1186 492T1800 540" stroke="#22343C" stroke-width="3" fill="none"/>
+  ${R(-200, 842, 2000, 400, '#B9674A')}${R(-200, 834, 2000, 14, '#E3D3B4')}${[420, 520, 960].map((x) => `<path d="M${x - 22} 800h44l-7 36h-30z" fill="#8C3F2A"/>` + leaf(x, 780, 26, 14, ['#3C7D57', '#4A8C5E'])).join('')}</g>${haze('h4')}
+  <g id="kite1"><path d="M0-34L26 0L0 34L-26 0z" fill="#D6482F"/><path d="M0-34V34M-26 0H26" stroke="#0C2A3A" stroke-width="2.500"/><path d="M0 34l-8 18h16z" fill="#E9A23B"/></g><g id="kite2"><path d="M0-24L18 0L0 24L-18 0z" fill="#E9A23B"/><path d="M0 24l-6 13h12z" fill="#0B5C8A"/></g><path id="strings" stroke="#0C2A3A" stroke-width="1.500" fill="none" opacity=".7"/>`;
+
+/* ---------- the fogged glass ---------- */
+const fog = wipe($('#fog'), { radius: innerWidth < 700 ? 40 : 62, grow: 0.03, paint(c, w, h) {
+  c.clearRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#EFECE4'); g.addColorStop(1, '#DCD5C8'); c.fillStyle = g; c.fillRect(0, 0, w, h); seed = 11;
+  for (let i = 0; i < 60; i++) { const x = rnd(w), y = rnd(h), r = rnd(220, 60), b = c.createRadialGradient(x, y, 0, x, y, r); b.addColorStop(0, i % 2 ? '#ffffff40' : '#b9b0a030'); b.addColorStop(1, '#ffffff00'); c.fillStyle = b; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < (w * h) / 1500; i++) { c.globalAlpha = rnd(0.5, 0.12); c.beginPath(); c.arc(rnd(w), rnd(h), rnd(3.2, 0.6), 0, 7); c.fill(); } // droplets
+  for (let i = 0; i < w / 90; i++) { c.globalAlpha = 0.35; const x = rnd(w), y = rnd(h * 0.7), l = rnd(200, 40); c.fillRect(x, y, 2.4, l); c.beginPath(); c.arc(x + 1.2, y + l, 4, 0, 7); c.fill(); } // and the ones that ran
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+} });
+(function finger(t0) { // one stroke, so people can see that the glass can be wiped
+  const draw = (k) => innerWidth < 860 ? fog.wipe(0.06 + k * 0.5, 0.53 + Math.sin(k * 9) * 0.035, 34) : fog.wipe(0.53 + k * 0.42, 0.42 + Math.sin(k * 10) * 0.13, 74);
+  if (reduced()) { setTimeout(() => { for (let k = 0; k <= 1; k += 0.02) draw(k); }, 300); return; }
+  let at = 0; const step = (now) => { t0 ??= now + 700; const k = clamp((now - t0) / 1500, 0, 1); for (; at <= k && k > 0; at += 0.02) draw(at); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+})();
+
+/* ---------- one number, the hour, moves everything ---------- */
+const SKY = [[0, '0B1A30', '1D3350', 0.9], [5, '1A2C4A', '5B5F78', 0.72], [6.5, '6E86A8', 'E8B48A', 0.28], [8, '8FB6D6', 'F0D9B8', 0.04], [12, '6DB8E8', 'CDEBFA', 0], [15.5, '62B4EA', 'D4EEFB', 0], [17.3, '7FA6CF', 'F5B679', 0.12], [18.5, '3D4F7C', 'D8795A', 0.45], [20, '14264A', '2F4566', 0.84], [24, '0B1A30', '1D3350', 0.9]];
+const mix = (a, b, k) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+function paintHour(h) {
+  h = clamp(h, 0, 23); const i = Math.max(1, SKY.findIndex(([t]) => t > h)), a = SKY[i - 1], b = SKY[i], k = (h - a[0]) / (b[0] - a[0]), dark = a[3] + (b[3] - a[3]) * k, lo = Math.floor(h), n = DAY[lo] + ((DAY[lo + 1] ?? DAY[lo]) - DAY[lo]) * (h - lo), thick = clamp((n - 150) / 205, 0, 1);
+  root.setProperty('--sky1', mix(a[1], b[1], k)); root.setProperty('--sky2', mix(a[2], b[2], k)); root.setProperty('--dark', dark.toFixed(3)); root.setProperty('--haze', mix('D9CDB8', '4B4A52', dark)); root.setProperty('--smog', (0.04 + thick * 0.94).toFixed(3));
+  fog.amount(0.22 + thick * 0.74); fog.grow(0.012 + thick * 0.06);
+  const s = (h - 6) / 12.2, m = ((h + 24 - 17.5) % 24) / 13; $('#sun').setAttribute('transform', `translate(${120 + s * 1360} ${590 - Math.sin(clamp(s, 0, 1) * Math.PI) * 480})`); $('#sun').style.opacity = s > 0 && s < 1 ? 1 : 0;
+  $('#moon').setAttribute('transform', `translate(${120 + m * 1360} ${560 - Math.sin(clamp(m, 0, 1) * Math.PI) * 420})`); $('#moon').style.opacity = clamp(dark * 1.4 - 0.4, 0, 1); for (const q of ['#kite1', '#kite2', '#strings']) $(q).style.opacity = clamp(1.25 - dark * 2.4, 0, 1); // kites come down at dusk
+}
+const time = spring(paintHour, { stiffness: 40, damping: 12, value: 8, rest: 0.004 });
+const range = $('#hour'), bars = $('#bars');
+DAY.forEach((n, h) => { const i = document.createElement('i'); i.style.setProperty('--v', n / 360); i.title = `${clock(h)}: ${n}`; bars.append(i); const li = document.createElement('li'); li.append(clock(h), Object.assign(document.createElement('b'), { textContent: n })); $('#hours').append(li); });
+BANDS.forEach(([top, name, text], i) => { const tr = $('#rows').insertRow(); tr.insertCell().textContent = `${i ? BANDS[i - 1][0] + 1 : 0} to ${top}`; tr.insertCell().textContent = name; tr.insertCell().textContent = text; });
+function go(h, { tell = true } = {}) {
+  const n = DAY[h], b = bandOf(n); range.value = h; range.style.setProperty('--v', h / 23); range.setAttribute('aria-valuetext', `${clock(h)}, index ${n}, ${BANDS[b][1]}`);
+  [...bars.children].forEach((e, i) => e.classList.toggle('on', i === h)); [...$('#rows').rows].forEach((r, i) => r.classList.toggle('here', i === b));
+  $('#when').textContent = `At ${clock(h)}`; count($('#aqi'), n, { ms: 350 }); $('#band').textContent = BANDS[b][1]; $('#band').style.setProperty('--tone', b < 2 ? 'var(--primary)' : b === 2 ? 'var(--secondary)' : 'var(--accent)'); if (tell) $('#live').textContent = `${clock(h)}: index ${n}, ${BANDS[b][1]}.`; time.to(h);
+}
+let film = 0; const cut = () => { clearInterval(film); film = 0; $('#play').textContent = 'Play the day'; };
+range.oninput = () => { cut(); go(+range.value, { tell: false }); };
+const pick = (e) => { const r = bars.getBoundingClientRect(); cut(); go(clamp(Math.floor(((e.clientX - r.left) / r.width) * 24), 0, 23)); }; bars.onpointerdown = pick;
+$('#best').onclick = () => { cut(); go(DAY.indexOf(Math.min(...DAY))); let k = 0; const id = setInterval(() => { for (let j = 0; j < 3; j++, k++) fog.wipe(0.05 + ((k * 0.37) % 0.95), 0.06 + (k / 60) * 0.9, Math.max(130, innerWidth * 0.14)); if (k > 60) clearInterval(id); }, reduced() ? 1 : 24); }; // and it wipes the whole pane for you
+$('#play').onclick = () => {
+  if (film) return cut(); let h = 5; go(h, { tell: false }); $('#play').textContent = 'Stop'; $('#live').textContent = 'Playing the day from 5 am.';
+  film = setInterval(() => { if (paused) return; h = (h + 1) % 24; go(h, { tell: false }); if (h === 23) { cut(); $('#live').textContent = 'The day has finished playing.'; } }, 620);
+};
+
+/* ---------- who is going out ---------- */
+const PLANS = { baby: { hours: 2, ok: (h) => h >= 9 && h < 18, lede: 'Take the pram out from', }, run: { hours: 1, ok: (h) => (h >= 5 && h < 10) || (h >= 17 && h < 21), lede: 'Run from' }, wash: { hours: 4, ok: (h) => h >= 8 && h < 18, lede: 'Hang it out from' }, air: { hours: 3, ok: () => true, lede: 'Open them from' } };
+function plan() {
+  const p = PLANS[$('[name=who]:checked').value]; let best = null;
+  for (let h = 0; h + p.hours <= 24; h++) { const s = DAY.slice(h, h + p.hours); if (!s.every((_, i) => p.ok(h + i))) continue; const avg = s.reduce((a, b) => a + b) / s.length; if (!best || avg < best.avg) best = { h, avg }; }
+  const b = BANDS[bandOf(best.avg)][1], worst = Math.max(...DAY.filter((_, h) => p.ok(h)));
+  $('#lede').textContent = p.lede; $('#answer').textContent = `${clock(best.h)} to ${clock(best.h + p.hours)}`; $('#why').textContent = `The index averages ${Math.round(best.avg)} then, which is ${b}. The worst hour you could have picked is ${worst}.` + (best.avg > 200 ? ' Moving it indoors would be kinder.' : '');
+  [...bars.children].forEach((e, i) => e.classList.toggle('best', i >= best.h && i < best.h + p.hours)); return best.h;
+}
+document.querySelectorAll('[name=who]').forEach((r) => (r.onchange = () => { cut(); go(plan()); }));
+
+/* ---------- small life: the metro, two kites ---------- */
+const metro = $('#metro'), k1 = $('#kite1'), k2 = $('#kite2'); let mx = 500;
+const life = (dt, t) => {
+  mx += dt * 130; if (mx > 2300) mx = -900; metro.setAttribute('transform', `translate(${mx.toFixed(1)} 0)`);
+  const a = [1010 + Math.sin(t * 0.5) * 60, 235 + Math.sin(t * 0.83) * 34], b = [1290 + Math.sin(t * 0.42 + 2) * 46, 330 + Math.cos(t * 0.7) * 26];
+  k1.setAttribute('transform', `translate(${a}) rotate(${Math.sin(t * 0.9) * 14 - 12})`); k2.setAttribute('transform', `translate(${b}) rotate(${Math.cos(t * 0.8) * 16 + 10})`); $('#strings').setAttribute('d', `M${a}Q${a[0] - 40} ${a[1] + 240} 840 640M${b}Q${b[0] + 10} ${b[1] + 180} 1180 690`);
+};
+life(0, 0); loop($('#view'), life); motionToggle($('#motion')); plan(); go(8, { tell: false }); time.set(8);
+
+$('#ask').onsubmit = (e) => {
+  e.preventDefault(); const i = e.target.elements.email, v = i.value.trim(), f = i.closest('.k-field'), text = !v ? 'Write your email.' : !/^\S+@\S+\.\S+$/.test(v) ? 'This needs an @ and a dot, like you@example.in.' : '';
+  f.querySelector('.k-error')?.remove(); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); $('.say').textContent = '';
+  if (text) { f.append(Object.assign(document.createElement('span'), { className: 'k-error', id: 'email-error', textContent: text })); i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'email-error'); return i.focus(); }
+  $('.say').textContent = 'The bell is set, in a way. This is a concept, so nothing was sent.';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chhatta: adopt a hive that follows the flowers</title>
+<meta name="description" content="A concept for adopting a beehive in Bihar. The hive moves with the flowers, and a jar from each harvest comes to you.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46'><path d='M20 1l18 11v22L20 45 2 34V12Z' fill='%231B1036'/><path d='M20 7l13 8v16l-13 8-13-8V15Z' fill='%23F6B91C'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;700&family=Rozha+One&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+/* MADHUBANI: two lines with a gap, and no space left unfilled. The filling stays in the frame, so words
+   always sit on plain paper. */
+:root {
+  --r: 0px; --font-head: 'Rozha One', serif; --font-body: 'Hind', system-ui;
+  --hatch: repeating-linear-gradient(115deg, var(--ink) 0 1.5px, transparent 1.5px 6px);
+  --petals: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='20'><path fill-rule='evenodd' d='M0 20C0 8 6 2 14 1c8 1 14 7 14 19h-2.5C25 11 20 6 14 5 8 6 3 11 2.5 20ZM7 20c0-6 3-9 7-11 4 2 7 5 7 11h-2c0-5-2-7-5-8-3 1-5 3-5 8Z'/></svg>");
+  --lotus: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'><g fill='none' stroke='black' stroke-width='2.4'><path d='M60 90C40 62 42 28 60 6c18 22 20 56 0 84ZM60 82C47 60 48 36 60 18c12 18 13 42 0 64Z'/><path d='M55 32h10M52 40h16M51 48h18M51 56h18M53 64h14M56 72h8'/><path d='M52 90C28 78 16 50 22 24c14 8 20 18 23 28M47 82C32 70 26 52 28 36M68 90c24-12 36-40 30-66-14 8-20 18-23 28M73 82c15-12 21-30 19-46M46 94C26 94 8 80 2 58c10-2 18 0 24 6M40 89C26 86 14 78 9 64M74 94c20 0 38-14 44-36-10-2-18 0-24 6M80 89c14-3 26-11 31-25'/><path d='M29 46l13 10M31 55l13 10M35 65l12 9M91 46L78 56M89 55L76 65M85 65l-12 9M15 70l13 2M22 79l13 1M105 70l-13 2M98 79l-13 1'/></g></svg>");
+}
+/* Hatched ends, plain middle for the words. */
+.k-btn { padding-inline: 38px; border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px;
+  background: linear-gradient(var(--ink) 0 0) 18px 0 / 1.5px 100% no-repeat, linear-gradient(var(--ink) 0 0) calc(100% - 18px) 0 / 1.5px 100% no-repeat,
+    var(--hatch) 0 0 / 18px 100% no-repeat, var(--hatch) 100% 0 / 18px 100% no-repeat, linear-gradient(var(--fill, var(--primary)) 0 0); }
+.k-btn:hover { --fill: var(--primary-hover); } .k-btn:active { --fill: var(--primary-press); outline-offset: 0; }
+.k-btn--quiet { --fill: transparent; } .k-btn--quiet:hover { --fill: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { --fill: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { --fill: var(--line); border-color: var(--muted); outline-color: var(--muted); }
+.k-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
+
+/* A filled border between two double lines, with bare paper inside. */
+.k-card { padding: calc(var(--u) * 5 + 4px); border: 2px solid var(--ink); }
+.k-card::before { content: ''; position: absolute; inset: 3px; padding: 15px; pointer-events: none; border: 1px solid var(--ink);
+  background: var(--hatch), linear-gradient(var(--secondary) 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.k-card:nth-of-type(even)::before { background: var(--hatch), linear-gradient(var(--accent) 0 0); }
+.k-card::after { content: ''; position: absolute; inset: 19px; pointer-events: none; border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -6px; }
+
+.k-field :is(input, select, textarea) { outline: 1px solid var(--ink); outline-offset: 2px; }
+.k-field :is(input, select, textarea):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { padding-left: 28px; background: repeating-linear-gradient(115deg, var(--error) 0 1.5px, transparent 1.5px 5px) 0 0 / 16px 100% no-repeat, var(--surface); }
+.k-check input { outline: 1px solid var(--ink); outline-offset: 2px; margin: 3px; }
+.k-badge { border-width: 1.5px; outline: 1px solid var(--ink); outline-offset: 2px; margin: 3px; }
+.k-badge::before { width: 13px; height: 13px; background: repeating-linear-gradient(115deg, var(--ink) 0 1px, transparent 1px 3.5px), linear-gradient(var(--tone, var(--secondary)) 0 0); }
+
+.k-table { border: 6px double var(--ink); }
+.k-table caption { padding-bottom: 14px; }
+.k-table thead th { padding-bottom: 22px; border-bottom: 2px solid var(--ink); background: var(--hatch) 0 100% / 100% 9px no-repeat, linear-gradient(var(--ink) 0 0) 0 calc(100% - 9px) / 100% 1px no-repeat; }
+.k-table tbody tr { border-top: 4px double var(--ink); }
+.k-table tbody tr:first-child { border-top: 0; }
+
+.k-progress { border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 2px; }
+.k-progress::before { background: var(--surface); }
+.k-progress::after { box-sizing: border-box; background: var(--hatch), linear-gradient(var(--primary) 0 0); border-right: 2px solid var(--ink); }
+.k-bars i { height: 24px; border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--ink); background: var(--hatch), linear-gradient(var(--primary) 0 0); min-width: 10px; }
+.k-empty::before { width: 190px; aspect-ratio: 120 / 100; background: var(--primary); mask: var(--lotus) center / contain no-repeat; }
+.k-divider { height: 26px; border-block: 1px solid var(--ink);
+  background: linear-gradient(var(--ink) 0 0) 0 3px / 100% 2px no-repeat, linear-gradient(var(--ink) 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat, var(--hatch) 0 5px / 100% calc(100% - 10px) no-repeat,
+    repeating-linear-gradient(90deg, var(--primary) 0 34px, var(--ink) 34px 36px, var(--secondary) 36px 70px, var(--ink) 70px 72px, var(--accent) 72px 106px, var(--ink) 106px 108px) 0 5px / 100% calc(100% - 10px) no-repeat; }
+.k-band { position: relative; min-height: 80px; background: var(--secondary); border-block: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; }
+.k-band::before { content: ''; position: absolute; inset: 0; background: var(--ink); mask: var(--petals) 0 0 / 28px 20px round; }
+
+/* ---------- Chhatta ---------- */
+:root {
+  color-scheme: light;
+  --bg: #F6B91C; --surface: #FFF3C9; --ink: #1B1036; --primary: #A8123F; --on-primary: #FFFFFF; --secondary: #2F6A3A; --accent: #E2571E;
+  --leaf: color-mix(in oklab, var(--secondary) 52%, var(--surface)); --plum: color-mix(in oklab, var(--ink) 78%, var(--primary)); /* two more flowers, mixed from the same roles */
+  --f: 22px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--f); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: min(5.6rem, 16.6cqw); line-height: 1.02; }
+h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem); line-height: 1.12; }
+p { margin: 0; max-width: 60ch; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.skip { position: absolute; left: 8px; top: -90px; z-index: 9; background: var(--ink); color: var(--surface); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 8px; }
+
+/* ---------- panels that share one hatched frame ---------- */
+.page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--f); padding: var(--f); max-width: 1560px; margin: auto;
+  background: repeating-linear-gradient(115deg, var(--ink) 0 1.5px, transparent 1.5px 7px), var(--secondary); }
+main { display: contents; }
+.panel { position: relative; grid-column: 1 / -1; background: var(--bg); padding: clamp(26px, 3vw, 44px); border: 2px solid var(--ink); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--ink); display: grid; gap: 16px; align-content: start; }
+.pale { background: var(--surface); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; padding: 8px clamp(20px, 3vw, 44px); }
+.name { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding-top: 5px; font: 400 1.9rem/1.2 var(--font-head); text-decoration: none; margin-right: auto; }
+.name span { font-size: 1.35rem; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 22px; } .top nav a { display: grid; place-items: center; min-height: 48px; min-width: 44px; font-weight: 700; }
+.hero { grid-column: span 5; grid-row: span 2; align-content: center; gap: 24px; container-type: inline-size; }
+.hero p { font-size: 1.15rem; max-width: 40ch; }
+.hero .k-btn { justify-self: start; margin: 8px 4px; }
+.pond { grid-column: span 7; padding: 0; min-height: clamp(250px, 31vh, 420px); overflow: hidden; }
+.pond canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pond::before { content: ''; position: absolute; inset: 18% 0 0; background: var(--primary); mask: var(--lotus) 50% 60% / 240px 200px repeat-x; } /* still drawing, for when 3D is not there */
+.pond.live::before { display: none; }
+#motion { position: absolute; right: 18px; top: 18px; z-index: 1; --fill: var(--bg); padding-inline: 30px; font-size: .95rem; } #motion:hover { --fill: var(--surface); }
+
+/* ---------- the signature: a comb that fills flower by flower ---------- */
+.year { grid-column: span 7; gap: 14px; padding-block: 28px; }
+.comb { display: block; width: 100%; height: auto; max-height: 215px; overflow: visible; }
+.comb .wall { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.comb .fill { stroke: var(--ink); stroke-width: 1.6; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.comb .in .fill { transform: none; transition-delay: calc(var(--n) * 14ms); }
+.comb .now .wall { stroke-width: 3; }
+.seasons { display: grid; grid-template-columns: repeat(6, 1fr); border: 2px solid var(--ink); margin: 0; padding: 0; background: var(--ink); gap: 2px; }
+.seasons label { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; min-height: 58px; padding: 6px 8px; background: var(--surface); cursor: pointer; line-height: 1.2; font-weight: 700; font-size: 1rem; }
+.seasons label:hover { background: color-mix(in oklab, var(--surface) 70%, var(--bg)); }
+.seasons input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.seasons small { display: block; font-weight: 400; font-size: .875rem; }
+.seasons svg { width: 22px; height: 26px; } .seasons svg * { stroke: var(--ink); stroke-width: 1.6; }
+.seasons label:has(:checked) { background: var(--ink); color: var(--surface); } .seasons label:has(:checked) svg * { stroke: var(--surface); }
+.seasons label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 5px; z-index: 1; }
+.tell { display: grid; grid-template-columns: auto 1fr; gap: 2px 24px; align-items: baseline; min-height: 5.2em; align-content: start; }
+.tell strong { font: 400 1.9rem/1.15 var(--font-head); } .tell p { grid-column: 2; } .tell #kg { grid-row: span 2; }
+
+/* ---------- the rest of the page ---------- */
+.table { grid-column: span 8; } .jars { grid-column: span 4; }
+.k-table { background: var(--surface); } .k-table th { white-space: nowrap; }
+.note { font-size: .95rem; }
+.jars ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; } .jars li { text-wrap: pretty; display: grid; grid-template-columns: 34px 1fr; gap: 0 14px; line-height: 1.45; } .jars svg { width: 34px; height: 40px; grid-row: span 2; } .jars svg * { stroke: var(--ink); stroke-width: 1.6; } .jars b { display: block; }
+.adopt { grid-column: span 7; } .box { grid-column: span 5; place-content: center; justify-items: center; text-align: center; }
+form { display: grid; gap: 20px; } .two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px 26px; align-items: start; }
+fieldset { border: 0; margin: 0; padding: 0; } legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+form .k-btn { justify-self: start; margin: 4px; } .say { font-weight: 700; min-height: 1.6em; }
+.box svg { width: min(100%, 360px); height: auto; } .box text { font-family: var(--font-head); }
+.w5 { grid-column: span 5; } .w7 { grid-column: span 7; } .w4 { grid-column: span 4; } .w8 { grid-column: span 8; }
+.foot { padding-block: 22px; font-size: 1rem; gap: 6px; } .foot p { max-width: none; }
+
+@media (max-width: 1100px) {
+  .hero, .pond, .year, .table, .jars, .adopt, .box, .w4, .w5, .w7, .w8 { grid-column: 1 / -1; } .hero { grid-row: auto; }
+  .hero p { max-width: 60ch; } .pond { min-height: 320px; }
+  .jars ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px 30px; }
+}
+@media (min-width: 1101px) and (max-width: 1340px), (min-width: 641px) and (max-width: 860px) { .seasons { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) {
+  :root { --f: 14px; }
+  .panel { padding: 26px 20px; } .top { padding: 6px 18px 4px; } .top nav { width: 100%; justify-content: space-between; gap: 0 10px; } .pond { padding: 0; min-height: 270px; }
+  #motion { right: 12px; top: 12px; }
+  .seasons { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: none; }
+  .tell { grid-template-columns: none; } .tell p { grid-column: 1; }
+  .k-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .k-table tbody tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 14px; } .k-table tbody :is(th, td) { padding: 0; } .k-table tbody td:last-child { grid-row: 1; grid-column: 2; } .k-table tbody td:nth-child(3) { grid-column: 1 / -1; }
+  form .k-btn { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .comb .fill { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#year">Skip to the year of the hive</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- each flower has its own colour and its own hatching -->
+  <pattern id="mustard" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><rect width="6" height="6" style="fill:var(--bg)"/><rect width="1.3" height="6" style="fill:var(--ink)"/></pattern>
+  <pattern id="drumstick" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" style="fill:var(--leaf)"/><rect width="8" height="1.3" style="fill:var(--ink)"/></pattern>
+  <pattern id="litchi" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" style="fill:var(--primary)"/><circle cx="3.5" cy="3.5" r="1.3" style="fill:var(--surface)"/></pattern>
+  <pattern id="sunflower" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="6" height="6" style="fill:var(--accent)"/><rect width="1.3" height="6" style="fill:var(--ink)"/></pattern>
+  <pattern id="jamun" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--plum)"/><rect width="1" height="7" style="fill:var(--surface)"/><rect width="7" height="1" style="fill:var(--surface)"/></pattern>
+  <pattern id="none" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" style="fill:var(--surface)"/></pattern>
+  <symbol id="hex" viewBox="0 0 34 40"><path d="M17 1.5 32.5 10.5v19L17 38.5 1.5 29.5v-19Z" style="fill:var(--surface)"/><path d="M17 6.5 28 13v14l-11 6.5L6 27V13Z" fill="inherit"/></symbol>
+</defs></svg>
+
+<div class="page" id="top">
+  <header class="panel top">
+    <a class="name" href="#top">Chhatta <span lang="hi">छत्ता</span></a>
+    <nav aria-label="Main"><a href="#year">The year</a><a href="#jars">The jars</a><a href="#adopt">Adopt</a><a href="#ask">Questions</a></nav>
+  </header>
+
+  <main>
+    <section class="panel hero" aria-labelledby="h">
+      <h1 id="h">Adopt a hive that follows the flowers.</h1>
+      <p>Beekeepers in Bihar move their hives from mustard to litchi to sunflower. Adopt one for a year, and a jar from every harvest comes to you.</p>
+      <a class="k-btn" href="#adopt">Adopt a hive</a>
+      <p class="note">Sample price: ₹2,400 a year for five jars.</p>
+    </section>
+
+    <div class="panel pond" id="pond">
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <button class="k-btn k-btn--quiet" id="motion" type="button" hidden>Pause motion</button>
+    </div>
+
+    <section class="panel pale year" id="year" aria-labelledby="yh">
+      <h2 id="yh">What the comb holds so far</h2>
+      <svg class="comb" id="comb" viewBox="-3 -3 627 261" role="img" aria-labelledby="yh kg where"></svg>
+      <fieldset class="seasons" id="seasons" aria-label="Choose a season"></fieldset>
+      <div class="tell" role="status"><strong id="kg"></strong><p id="where"></p><p class="note" id="how"></p></div>
+    </section>
+
+    <section class="panel table" aria-labelledby="th">
+      <h2 id="th">One hive, one year</h2>
+      <div class="k-scroll" tabindex="0" role="region" aria-labelledby="th"><table class="k-table">
+        <thead><tr><th scope="col">Flower</th><th scope="col">When</th><th scope="col">Where the hive stands</th><th scope="col" class="num">From one hive</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="note">Seasons, places and amounts are from the <a href="https://rpcau.ac.in/beekeeping/">beekeeping page of Dr. Rajendra Prasad Central Agricultural University</a> in Pusa, Bihar. The weather moves the dates every year.</p>
+    </section>
+
+    <section class="panel jars" id="jars" aria-labelledby="jh">
+      <h2 id="jh">Five jars, five tastes</h2>
+      <ul id="tastes"></ul>
+    </section>
+
+    <section class="panel pale adopt" id="adopt" aria-labelledby="ah">
+      <h2 id="ah">Name your hive</h2>
+      <p>The name is painted on the box, so the beekeeper can tell you which field it is in.</p>
+      <form id="form" novalidate>
+        <div class="two">
+          <label class="k-field">Hive name <input id="hive" name="hive" maxlength="14" autocomplete="off" aria-describedby="hive-e"><small>Up to 14 letters</small><span class="k-error" id="hive-e" hidden></span></label>
+          <label class="k-field">Pin code for the jars <input id="pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" aria-describedby="pin-e"><small>6 digits</small><span class="k-error" id="pin-e" hidden></span></label>
+        </div>
+        <fieldset><legend>What you would like</legend>
+          <label class="k-check"><input type="radio" name="share" value="all" checked> One jar from every harvest, ₹2,400 a year</label>
+          <label class="k-check"><input type="radio" name="share" value="litchi"> Two jars of litchi honey only, ₹1,100 a year</label>
+        </fieldset>
+        <button class="k-btn" type="submit">Adopt this hive</button>
+        <p class="say" id="say" role="status"></p>
+      </form>
+    </section>
+
+    <div class="panel box" aria-hidden="true">
+      <svg viewBox="0 0 360 320">
+        <defs><pattern id="wood" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><rect width="1.4" height="9" style="fill:var(--ink)"/></pattern></defs>
+        <g style="stroke:var(--ink);stroke-width:2.5">
+          <path d="M18 40 52 12h256l34 28v22H18Z" style="fill:var(--primary)"/><path d="M18 40 52 12h256l34 28v22H18Z" fill="url(#wood)"/>
+          <path d="M34 62h292v112H34Z" style="fill:var(--surface)"/><path d="M34 174h292v92H34Z" style="fill:var(--accent)"/><path d="M34 174h292v92H34Z" fill="url(#wood)"/>
+          <path d="M22 266h316v16H22Z" style="fill:var(--secondary)"/><path d="M60 282h22v30H60ZM278 282h22v30h-22Z" style="fill:var(--ink)"/>
+          <path d="M42 70h276v96H42Z" fill="none" style="stroke-width:1.2"/>
+          <path d="M120 238h120v20H120Z" style="fill:var(--ink)"/>
+        </g>
+        <text id="painted" x="180" y="134" text-anchor="middle" font-size="46" style="fill:var(--ink)">Your name</text>
+      </svg>
+    </div>
+
+    <section class="panel w5" id="ask" aria-labelledby="q1"><h2 id="q1">What if a flower fails?</h2><p>Rain in March can end the litchi flowers early. Then your jar is smaller, and the note inside says why. It is never topped up with other honey.</p></section>
+    <section class="panel pale w7" aria-labelledby="q2"><h2 id="q2">What am I adopting?</h2><p>One wooden box with its bees, and its place on the truck for a year. The beekeeper owns the bees, looks after them and sells the rest of the honey. If the hive dies, you get another from the same beekeeper at no cost.</p></section>
+    <section class="panel w8" aria-labelledby="q3"><h2 id="q3">Drawn the way Mithila draws</h2><p>The double lines and the hatching follow Madhubani painting, also called Mithila art. It is practised mostly by women in the Mithila region of Bihar and Nepal, the same districts this hive passes through in February. These drawings were made in code for a concept. For a real brand, commission a Mithila artist.</p></section>
+    <section class="panel pale w4" aria-labelledby="q4"><h2 id="q4">What does the name mean?</h2><p><span lang="hi">छत्ता</span>, chhatta, is a beehive or honeycomb in Hindi.</p></section>
+  </main>
+
+  <footer class="panel foot"><p>Chhatta is a design concept. No hives are for adoption here, and the prices are samples.</p><p>Inspired by Madhubani painting from the Mithila region.</p></footer>
+</div>
+
+<script>
+/* Everything here works without the 3D. */
+(() => {
+  const $ = (id) => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+  // kilos from one hive: low and high end
+  const YEAR = [
+    { id: 'mustard', name: 'Mustard', short: 'Dec, Jan', when: 'December and January', kg: [25, 30], at: 'in mustard fields', where: 'Siwan, Chapra, Sitamarhi, Begusarai, Samastipur', taste: 'Pale and thick. It sets like butter in cold weather.' },
+    { id: 'drumstick', name: 'Drumstick', short: 'Feb', when: 'February', kg: [10, 15], at: 'near drumstick trees', where: 'Darbhanga, Madhubani, the border with Nepal', taste: 'Light amber and mild. The smallest jar.' },
+    { id: 'litchi', name: 'Litchi', short: 'March', when: 'March', kg: [30, 40], at: 'in litchi orchards', where: 'Muzaffarpur, Vaishali, Samastipur, East Champaran', taste: 'Clear and light, with a little of the fruit in it.' },
+    { id: 'sunflower', name: 'Sunflower', short: 'Apr, May', when: 'April and May', kg: [30, 35], at: 'in sunflower fields', where: 'Begusarai, Siwan', taste: 'Bright yellow. It sets quickly and spreads well.' },
+    { id: 'jamun', name: 'Jamun', short: 'June', when: 'June', kg: [10, 15], at: 'under jamun trees', where: 'Darbhanga, Madhubani, the border with Nepal', taste: 'Dark, with a slight bitterness at the end.' },
+    { id: 'none', name: 'Rest', short: 'Jul to Nov', when: 'July to November', kg: null, where: 'Close to home', taste: '' },
+  ];
+  const svg = (tag, at, parent) => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); parent?.append(e); return e; };
+  const swatch = (id) => `<svg viewBox="0 0 34 40" aria-hidden="true"><use href="#hex" fill="url(#${id})"/></svg>`;
+
+  // the comb: 15 columns of 7, filled column by column, one cell for each kilo at the low end
+  const cells = [], W = 40, H = 46.2, hex = (cx, cy, k) => [0, 1, 2, 3, 4, 5].map((i) => { const a = Math.PI / 3 * i + Math.PI / 2; return `${(cx + Math.cos(a) * H / 2 * k).toFixed(1)},${(cy + Math.sin(a) * H / 2 * k).toFixed(1)}`; }).join(' ');
+  const owner = YEAR.flatMap((s, i) => Array.from({ length: s.kg?.[0] ?? 0 }, (_, n) => [i, n]));
+  owner.forEach(([i, n], k) => {
+    const col = Math.floor(k / 7), row = 6 - (k % 7), cx = W / 2 + col * W + (row % 2 ? W / 2 : 0), cy = H / 2 + row * H * 0.75;
+    const g = svg('g', { style: `--n:${n}` }, $('comb'));
+    svg('polygon', { class: 'wall', points: hex(cx, cy, 0.97) }, g); svg('polygon', { class: 'fill', points: hex(cx, cy, 0.72), fill: `url(#${YEAR[i].id})` }, g);
+    cells.push([g, i]);
+  });
+
+  YEAR.forEach((s, i) => {
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="radio" name="season" value="${i}">${swatch(s.id)}<span>${s.name}<small>${s.short}</small></span>`;
+    l.firstChild.addEventListener('change', () => set(i)); $('seasons').append(l);
+    $('rows').insertAdjacentHTML('beforeend', `<tr><th scope="row">${s.name}</th><td>${s.when}</td><td>${s.where}</td><td class="num">${s.kg ? `${s.kg[0]} to ${s.kg[1]} kg` : 'No harvest'}</td></tr>`);
+    if (s.kg) $('tastes').insertAdjacentHTML('beforeend', `<li>${swatch(s.id)}<span><b>${s.name}</b>${s.taste}</span></li>`);
+  });
+
+  let chosen = 0;
+  function set(i) {
+    chosen = i;
+    const s = YEAR[i], sum = YEAR.slice(0, i + 1).reduce((a, x) => a + (x.kg?.[0] ?? 0), 0);
+    cells.forEach(([g, o]) => { g.classList.toggle('in', o <= i); g.classList.toggle('now', o === i); });
+    $('kg').textContent = `${sum} kg`;
+    $('where').textContent = s.kg ? `In ${s.when} the hive stands ${s.at} around ${s.where.replace(/, ([^,]*)$/, ' or $1')}.` : 'From July to November there is no jar. The bees feed on rice, maize and vegetable flowers close to home.';
+    $('how').textContent = 'Each cell is 1 kg from one hive, counted at the low end since December.';
+    window.chhatta?.(s.kg ? (s.kg[0] + s.kg[1]) / 70 : 0); // litchi, the best season, opens every flower
+  }
+  window.chhattaNow = () => set(chosen);
+  const month = new Date().getMonth(), start = [0, 1, 2, 3, 3, 4, 5, 5, 5, 5, 5, 0][month];
+  $('seasons').querySelectorAll('input')[start].checked = true; set(start);
+
+  // the form
+  const wrong = (id, text) => { const i = $(id), e = $(id + '-e'); text ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'); e.textContent = text ?? ''; e.hidden = !text; return !!text; };
+  const check = { hive: (v) => (v.trim() ? '' : 'Give the hive a name to paint.'), pin: (v) => (/^\d{6}$/.test(v) ? '' : `A pin code has 6 digits. This has ${v.replace(/\D/g, '').length}.`) };
+  $('hive').addEventListener('input', (e) => {
+    const t = $('painted'), v = e.target.value.trim() || 'Your name';
+    t.textContent = v; t.setAttribute('font-size', Math.min(46, 440 / Math.max(6, v.length)));
+    if (e.target.hasAttribute('aria-invalid')) wrong('hive', check.hive(e.target.value));
+  });
+  $('pin').addEventListener('input', (e) => { if (e.target.hasAttribute('aria-invalid')) wrong('pin', check.pin(e.target.value)); });
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad = ['hive', 'pin'].filter((id) => wrong(id, check[id]($(id).value)));
+    $('say').textContent = bad.length ? '' : `${$('hive').value.trim()} is a lovely name. This is where payment would open. Chhatta is a concept, so nothing was ordered.`;
+    if (bad[0]) $(bad[0]).focus();
+  });
+})();
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }</script>
+<script type="module">
+// Shared runtime for every background scene. Handles the parts that go wrong in
+// production: phone heat, hidden tabs, reduced motion, lost GPU, cleanup.
+import * as THREE from 'three';
+
+const IDLE = { ok: false, speed: 1, play() {}, pause() {}, cue() {}, renderAt() {}, info() {}, destroy() {}, get playing() { return false; } };
+
+/**
+ * @param canvas  <canvas aria-hidden="true"> placed behind the content
+ * @param make    a scene function: (ctx) => ({ scene, camera, update(t, pointer), view? })
+ * @param opts    colors  { bg, surface, ink, primary, 'on-primary', secondary, accent } hex strings (required)
+ *                speed   1 = calm default
+ *                focus   [x, y] shifts the composition by a fraction of the canvas, to keep text clear
+ *                focusSmall  same, for canvases under 700px wide
+ *                autoplay  false = draw one frame and wait for play()
+ *                options   passed to the scene untouched: what to swap (see references/3d-scenes.md)
+ */
+function mountBackground(canvas, make, opts) {
+  const { colors, focus = [0, 0], focusSmall = [0, 0.22], autoplay = true, seed = 7, options = {} } = opts;
+  let speed = opts.speed ?? 1;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  } catch {
+    canvas.hidden = true; // the page background colour underneath is the fallback
+    return IDLE;
+  }
+
+  const small = canvas.clientWidth < 700;
+  let s = seed;
+  const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; // same layout on every load
+  const world = make({ colors, small, rand, options });
+  const { scene, camera, update, view = 10 } = world;
+
+  const pointer = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+  const onPointer = (e) => {
+    const r = canvas.getBoundingClientRect();
+    aim.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    aim.y = 1 - ((e.clientY - r.top) / r.height) * 2;
+  };
+
+  function resize() {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // 3x phones would draw 4x the pixels for no visible gain
+    renderer.setSize(w, h, false);
+    const a = w / h;
+    if (camera.isOrthographicCamera) {
+      const half = (view / 2) * Math.max(1, 1.1 / a);
+      Object.assign(camera, { left: -half * a, right: half * a, top: half, bottom: -half });
+    } else {
+      camera.aspect = a;
+    }
+    const [fx, fy] = w < 700 ? focusSmall : focus;
+    camera.setViewOffset(w, h, -fx * w, -fy * h, w, h); // also updates the projection matrix
+    draw();
+  }
+
+  let t = 0, last = 0, raf = 0, wanted = autoplay, visible = true;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const step = small ? 1000 / 30 : 0; // half rate on small screens keeps phones cool
+
+  function draw() {
+    update(t, pointer);
+    renderer.render(scene, camera);
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const ms = now - last;
+    if (ms < step - 2) return;
+    last = now;
+    t += Math.min(ms, 60) / 1000 * speed;
+    pointer.x += (aim.x - pointer.x) * 0.05;
+    pointer.y += (aim.y - pointer.y) * 0.05;
+    draw();
+  }
+  function sync() {
+    const run = wanted && visible && !document.hidden && !reduced.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  const ro = new ResizeObserver(resize);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); });
+  const onLost = (e) => { e.preventDefault(); wanted = false; sync(); canvas.hidden = true; };
+  ro.observe(canvas);
+  io.observe(canvas);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+  addEventListener('pointermove', onPointer, { passive: true });
+  canvas.addEventListener('webglcontextlost', onLost);
+  resize();
+  sync();
+
+  return {
+    ok: true,
+    get playing() { return raf !== 0; },
+    play() { wanted = true; sync(); },
+    pause() { wanted = false; sync(); },
+    renderAt(time) { t = time; draw(); }, // stills: posters, tests, scroll-driven use
+    get speed() { return speed; },
+    set speed(v) { speed = v; }, // safe to change while it runs
+    /** Tell the scene something happened on the page. Each scene documents what it accepts. */
+    cue(value) { world.cue?.(value, t, raf !== 0); if (!raf) draw(); },
+    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+    destroy() {
+      wanted = false; sync();
+      ro.disconnect(); io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      reduced.removeEventListener('change', sync);
+      removeEventListener('pointermove', onPointer);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      scene.traverse((o) => {
+        o.geometry?.dispose();
+        [o.material].flat().forEach((m) => m?.dispose());
+        if (o.isInstancedMesh) o.dispose();
+      });
+      renderer.dispose();
+    },
+  };
+}
+
+/* ---------- helpers shared by the scenes ---------- */
+
+const TAU = Math.PI * 2;
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const flat = (color, extra) => new THREE.MeshBasicMaterial({ color, ...extra }); // exact page colours, no lights
+const darker = (a, b) => (new THREE.Color(a).getHSL({}).l < new THREE.Color(b).getHSL({}).l ? a : b); // shadows stay dark in dark palettes
+const mixHex = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+
+/** One draw call for many copies. place(i, dummy) positions each copy. */
+function many(geo, mat, count, place) {
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  const d = new THREE.Object3D();
+  mesh.frustumCulled = false;
+  mesh.place = (fn) => {
+    for (let i = 0; i < count; i++) {
+      d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1);
+      fn(i, d);
+      d.updateMatrix();
+      mesh.setMatrixAt(i, d.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  mesh.place(place);
+  return mesh;
+}
+
+/** Paints faces in three flat tones by direction, like a screen print. No lights needed. */
+function painted(geo, color, dark, lift = 0.12, drop = 0.35) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.computeVertexNormals();
+  const n = g.attributes.normal, out = new Float32Array(n.count * 3);
+  const tones = [mixHex(color, '#ffffff', lift), new THREE.Color(color), mixHex(color, dark, drop)];
+  for (let i = 0; i < n.count; i++) {
+    const c = n.getY(i) > 0.5 ? tones[0] : n.getX(i) + n.getZ(i) * 0.4 > 0.35 ? tones[1] : tones[2];
+    out.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(out, 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true }));
+}
+
+/** Thick ink outlines. WebGL lines are stuck at 1px, so edges are drawn as thin rods. */
+function inked(mesh, ink, width = 0.05, angle = 30) {
+  const e = new THREE.EdgesGeometry(mesh.geometry, angle).attributes.position;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+  const rods = many(new THREE.CapsuleGeometry(width, 1, 2, 6), flat(ink), e.count / 2, (i, d) => {
+    a.fromBufferAttribute(e, i * 2); b.fromBufferAttribute(e, i * 2 + 1);
+    dir.subVectors(b, a);
+    d.position.copy(a).add(b).multiplyScalar(0.5);
+    d.quaternion.setFromUnitVectors(up, dir.clone().normalize());
+    d.scale.set(1, dir.length(), 1);
+  });
+  mesh.add(rods);
+  return mesh;
+}
+
+function isoCamera() {
+  const c = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 200);
+  c.position.set(30, 26, 30);
+  c.lookAt(0, 0, 0);
+  return c;
+}
+
+/* ---------- drawn shapes: outlines, gaps and hatching in one geometry ---------- */
+
+/** Merges flat parts into one geometry with its own colours, so a whole motif is one draw call with many().
+ *  parts: [{ shape | tris, color, z }]. Use with flat('#ffffff', { vertexColors: true, side: THREE.DoubleSide }). */
+function layered(parts, segments = 10) {
+  const pos = [], col = [];
+  for (const { shape, tris, color, z = 0 } of parts) {
+    const c = new THREE.Color(color);
+    const v = tris ?? (() => {
+      const g = new THREE.ShapeGeometry(shape, segments), a = g.toNonIndexed().attributes.position, out = [];
+      for (let i = 0; i < a.count; i++) out.push(a.getX(i), a.getY(i));
+      return out;
+    })();
+    for (let i = 0; i < v.length; i += 2) { pos.push(v[i], v[i + 1], z); col.push(c.r, c.g, c.b); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+const ownColors = () => flat('#ffffff', { vertexColors: true, side: THREE.DoubleSide });
+
+/** Moves an outline inwards by d. pts: closed loop of [x, y], any direction. */
+function inset(pts, d) {
+  const n = pts.length, area = pts.reduce((s, [x, y], i) => { const [u, v] = pts[(i + 1) % n]; return s + x * v - u * y; }, 0);
+  const side = area > 0 ? 1 : -1;
+  return pts.map(([x, y], i) => {
+    const [ax, ay] = pts[(i + n - 1) % n], [bx, by] = pts[(i + 1) % n];
+    const l1 = Math.hypot(x - ax, y - ay) || 1, l2 = Math.hypot(bx - x, by - y) || 1;
+    let nx = -(y - ay) / l1 - (by - y) / l2, ny = (x - ax) / l1 + (bx - x) / l2;
+    const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+    const miter = Math.min(2.5, 1 / Math.max(0.3, (-(y - ay) / l1) * nx + ((x - ax) / l1) * ny));
+    return [x + nx * d * miter * side, y + ny * d * miter * side];
+  });
+}
+const toShape = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+
+/** Parallel strokes that fill an outline and stop at its edge. Returns flat triangles for layered(). */
+function hatch(pts, gap, width, angle = 0) {
+  const co = Math.cos(-angle), si = Math.sin(-angle), n = pts.length, tris = [];
+  const p = pts.map(([x, y]) => [x * co - y * si, x * si + y * co]);
+  const back = (x, y) => [x * co + y * si, -x * si + y * co];
+  const ys = p.map((q) => q[1]), top = Math.max(...ys);
+  for (let y = Math.min(...ys) + gap * 0.5; y < top; y += gap) {
+    const hits = [];
+    for (let i = 0; i < n; i++) {
+      const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % n];
+      if ((y1 <= y) !== (y2 <= y)) hits.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1));
+    }
+    hits.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < hits.length; k += 2) {
+      const a = hits[k], b = hits[k + 1], w = width / 2;
+      tris.push(...back(a, y - w), ...back(b, y - w), ...back(b, y + w), ...back(a, y - w), ...back(b, y + w), ...back(a, y + w));
+    }
+  }
+  return tris;
+}
+
+/** The Madhubani way of drawing anything: line, gap, line, colour, hatching. */
+function doubleLined(pts, { line, gap, fill, width = 0.03, every = 0.1, angle = 0, z = 0 }) {
+  const inner = inset(pts, width * 2.6), body = inset(pts, width * 3.5);
+  return [
+    { shape: toShape(pts), color: line, z },
+    { shape: toShape(inset(pts, width)), color: gap, z: z + 0.003 },
+    { shape: toShape(inner), color: line, z: z + 0.006 },
+    { shape: toShape(body), color: fill, z: z + 0.009 },
+    ...(every ? [{ tris: hatch(body, every, width * 0.55, angle), color: line, z: z + 0.012 }] : []),
+  ];
+}
+
+
+/**
+ * Madhubani: lotuses that open one after another. Everything is drawn the Madhubani way:
+ * two lines with a gap between them, flat colour, and hatching in every space.
+ * options.visitor  (colors) => parts for layered(): what moves between the flowers. Faces left, about 2 wide. Default: fish.
+ * options.visitors how many. options.hover: true makes them fly among the flowers instead of swimming below.
+ * cue(0..1)        how many of the flowers are open. cue(null) hands the flowers back to their own rhythm.
+ */
+function lotusPond({ colors: c, small, rand, options: o }) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  const loop = (n, f) => Array.from({ length: n }, (_, i) => f(i / n));
+  const petal = (w, h) => [...loop(13, (u) => [Math.sin(u * Math.PI) ** 0.8 * w * (0.35 + 0.9 * u), u * h]), ...loop(13, (u) => [-(Math.sin((1 - u) * Math.PI) ** 0.8) * w * (0.35 + 0.9 * (1 - u)), (1 - u) * h])];
+  const draw = (pts, fill, extra) => doubleLined(pts, { line: c.ink, gap: c.bg, fill, width: 0.022, ...extra });
+  const front = layered(draw(petal(0.3, 1.35), c.primary, { every: 0.1 }));
+  const back = layered(draw(petal(0.32, 1.5), c.accent, { every: 0.075, angle: 0.6 }));
+  const padPts = loop(44, (u) => { const a = 0.25 + u * (TAU - 0.5); return [Math.cos(a), Math.sin(a) * 0.42]; }).concat([[0.12, 0]]);
+  const pad = layered([...draw(padPts, c.secondary, { every: 0 }), ...loop(17, (u) => { // veins run out from the notch
+    const a = 0.42 + u * (TAU - 0.5), x = Math.cos(a) * 0.84, y = Math.sin(a) * 0.34, l = Math.hypot(x, y) / 0.011;
+    return { tris: [0.1 - y / l, x / l, 0.1 + y / l, -x / l, x, y], color: c.ink, z: 0.013 };
+  })]);
+  const fish = () => {
+    const body = [...loop(16, (u) => [-1 + u * 1.5, Math.max(u > 0.5 ? 0.14 : 0, Math.sin(Math.PI * u ** 0.75) * 0.42)]), [0.5, 0.14], [1, 0.44], [0.84, 0], [1, -0.44], [0.5, -0.14], ...loop(16, (u) => [0.5 - u * 1.5, -Math.max(u < 0.5 ? 0.14 : 0, Math.sin(Math.PI * (1 - u) ** 0.75) * 0.36)])];
+    const eye = (r) => toShape(loop(18, (u) => [-0.68 + Math.cos(u * TAU) * r, 0.06 + Math.sin(u * TAU) * r]));
+    return [...draw(body, c.accent, { every: 0.11, angle: 1.2 }), { shape: eye(0.12), color: c.bg, z: 0.016 }, { shape: eye(0.065), color: c.ink, z: 0.02 }];
+  };
+  const guest = layered((o.visitor ?? fish)(c));
+
+  const spots = small ? [[-1.5, 2.5, 0.2, 1], [0.3, 3.5, 0, 1.2], [1.8, 2.1, 0.5, 0.95]]
+    : [[-5.6, 2.5, -1, 1.1], [-3.2, 3.9, -1.6, 1.15], [-0.9, 2.3, 0.4, 1.1], [1.4, 4.2, -0.4, 1.4], [3.7, 2.7, 0.5, 1.2], [5.9, 3.7, -1.2, 1.15]];
+  const base = small ? -3.6 : -3.4, per = { front: 7, back: 8 };
+  const flowers = spots.map(([x, stem, z, size], i) => {
+    const lean = rand() * 0.3 - 0.15;
+    const at = (u, w) => [Math.sin(u * 2.4) * lean + w, u * stem];
+    const side = (w) => loop(16, (u) => at(u / 0.94 * 1.5 - 0.5, w)), strip = (w) => [...side(-w), ...side(w).reverse()];
+    const mesh = new THREE.Mesh(layered([{ shape: toShape(strip(0.075)), color: c.ink }, { shape: toShape(strip(0.048)), color: c.secondary, z: 0.004 }]), ownColors());
+    const ring = new THREE.Group(); ring.position.set(x, base, z); ring.add(mesh); scene.add(ring);
+    return { x, z, stem, size, ring, tip: at(1, 0), i, ph: rand() * TAU };
+  });
+  const petals = { back: many(back, ownColors(), flowers.length * per.back, () => {}), front: many(front, ownColors(), flowers.length * per.front, () => {}) };
+  const pads = many(pad, ownColors(), small ? 5 : 9, () => {});
+  const swim = many(guest, ownColors(), o.visitors ?? (small ? 2 : 4), () => {});
+  const waves = many(new THREE.CapsuleGeometry(0.016, 0.5, 2, 5), flat(mixHex(c.bg, c.ink, 0.34)), small ? 40 : 110, () => {});
+  scene.add(petals.back, petals.front, pads, swim, waves);
+  const lilies = loop(pads.count, () => [rand(), rand(), 0.7 + rand() * 0.6]);
+  const ripples = loop(waves.count, () => [rand(), rand()]);
+  const W = small ? 5 : 15;
+  let set = null, was = null, since = -9;
+
+  const openness = (f, t) => {
+    const own = 0.5 + 0.62 * Math.sin(t * 0.32 - f.i * 0.85 + 1.2); // a wave of opening, left to right
+    const goal = (v) => (v === null ? own : v * flowers.length - f.i);
+    const k = ease((t - since) / 1.4), lim = (v) => Math.min(1, Math.max(0, v));
+    return lim(goal(was)) * (1 - k) + lim(goal(set)) * k;
+  };
+  const d2 = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  return {
+    scene, camera,
+    cue(v, t, playing) { was = playing ? set : v; set = v; since = playing ? t : t - 9; },
+    update(t, p) {
+      camera.position.set(p.x * 1.1, 0.2 + p.y * 0.5, camera.aspect < 1 ? 15.5 : 13);
+      camera.lookAt(0, 0, 0);
+      for (const f of flowers) { f.sway = Math.sin(t * 0.6 + f.ph) * 0.045; f.ring.rotation.z = f.sway; f.open = openness(f, t); }
+      for (const [name, n] of Object.entries(per)) petals[name].place((i, d) => {
+        const f = flowers[Math.floor(i / n)], k = (i % n) - (n - 1) / 2, spread = name === 'front' ? 0.46 : 0.42;
+        d2.set(f.tip[0], f.tip[1], 0).applyAxisAngle(Z, f.sway);
+        d.position.set(f.x + d2.x, base + d2.y, f.z + (name === 'front' ? 0.16 : 0.03) - Math.abs(k) * 0.018 + k * 0.002);
+        d.rotation.z = f.sway - k * (0.07 + spread * 0.9 * f.open);
+        d.scale.setScalar(f.size * (0.82 + 0.18 * f.open) * (name === 'front' ? 0.82 : 1) * (1 - Math.abs(k) * 0.035));
+      });
+      pads.place((i, d) => {
+        const [u, v, s] = lilies[i];
+        d.position.set((((i + u * 0.7) / pads.count) - 0.5) * W + Math.sin(t * 0.3 + i) * 0.1, base + 0.15 + v * 0.8, 0.7 + (1 - v) * 1.4);
+        d.rotation.z = Math.sin(t * 0.5 + i * 2) * 0.04; d.scale.setScalar(s * 0.85);
+      });
+      swim.place((i, d) => {
+        const run = W + 5, dir = i % 2 ? -1 : 1, x = run / 2 - ((t * (0.42 + i * 0.07) + i * run * 0.37) % run);
+        if (o.hover) { // figure-of-eight visits from flower to flower
+          const u = t * 0.16 + i * 1.7, n = Math.floor(u), f = ease((u - n) * 1.7), a = flowers[(n * 2 + i) % flowers.length], b = flowers[(n * 2 + i + 2) % flowers.length];
+          d.position.set(a.x + (b.x - a.x) * f + Math.sin(t * 1.1 + i) * 0.3, base + a.stem + (b.stem - a.stem) * f + 1.25 + Math.sin(t * 2.2 + i * 2) * 0.2 + Math.sin(f * Math.PI) * 0.7, 1.1 + i * 0.04);
+          d.scale.set((b.x > a.x ? -1 : 1) * 0.5, 0.5, 0.5); d.rotation.z = Math.sin(t * 2.2 + i) * 0.14;
+        } else {
+          d.position.set(x * dir, base + 0.75 + (i % 3) * 0.62, 1.3 + i * 0.04);
+          d.scale.set(dir * 0.62, 0.62, 0.62); d.rotation.z = Math.sin(t * 1.4 + i) * 0.07;
+        }
+      });
+      waves.place((i, d) => {
+        const [u, v] = ripples[i];
+        d.position.set((u - 0.5) * (W + 4) + Math.sin(t * 0.4 + i) * 0.25, base - 1.2 + v * 2.6, -2.4 + v);
+        d.rotation.z = Math.PI / 2 + Math.sin(t * 0.9 + u * 9) * 0.16;
+      });
+    },
+  };
+}
+
+/* ---------- Chhatta: a bee, drawn the Madhubani way, in place of the fish ---------- */
+const bee = (c) => {
+  const oval = (cx, cy, rx, ry, tilt = 0, n = 26) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, x = Math.cos(a) * rx, y = Math.sin(a) * ry; return [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)]; });
+  const line = (x1, y1, x2, y2, w) => { const l = Math.hypot(x2 - x1, y2 - y1), u = -(y2 - y1) / l * w, v = (x2 - x1) / l * w; return [x1 + u, y1 + v, x1 - u, y1 - v, x2 + u, y2 + v, x2 + u, y2 + v, x1 - u, y1 - v, x2 - u, y2 - v]; };
+  const belly = oval(0.38, -0.05, 0.68, 0.36, -0.1), paint = (pts, fill, every, angle, z) => doubleLined(pts, { line: c.ink, gap: c.surface, fill, width: 0.026, every, angle, z });
+  return [
+    ...paint(oval(0.42, 0.62, 0.58, 0.24, 0.85), c.surface, 0.1, 0.85, 0), ...paint(oval(0.02, 0.66, 0.6, 0.25, 1.75), c.surface, 0.1, 1.75, 0.02),
+    ...paint(belly, c.accent, 0, 0, 0.04), { tris: hatch(inset(belly, 0.09), 0.25, 0.11, TAU / 4 - 0.1), color: c.ink, z: 0.056 },
+    ...paint(oval(-0.42, 0.02, 0.32, 0.3), c.primary, 0.09, 1.2, 0.06),
+    { tris: [...line(-0.6, 0.26, -0.86, 0.6, 0.022), ...line(-0.5, 0.3, -0.62, 0.68, 0.022)], color: c.ink, z: 0.08 },
+    { shape: toShape(oval(-0.54, 0.07, 0.1, 0.1)), color: c.surface, z: 0.082 }, { shape: toShape(oval(-0.56, 0.07, 0.05, 0.05)), color: c.ink, z: 0.085 },
+  ];
+};
+const css = getComputedStyle(document.documentElement), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const colors = Object.fromEntries(['bg', 'surface', 'ink', 'primary', 'on-primary', 'secondary', 'accent'].map((r) => [r, css.getPropertyValue('--' + r).trim()]));
+(window.requestIdleCallback ?? setTimeout)(() => {
+  const bg = mountBackground(document.getElementById('bg'), lotusPond, { colors, seed: 5157, focusSmall: [0, 0.04], options: { visitor: bee, hover: true, visitors: innerWidth < 700 ? 2 : 4 } });
+  if (!bg.ok) return;
+  document.getElementById('pond').classList.add('live');
+  window.chhatta = (v) => bg.cue(v); window.chhattaNow(); // the flowers follow the season control
+  const b = document.getElementById('motion'), label = () => { b.textContent = bg.playing ? 'Pause motion' : 'Play motion'; };
+  const offer = () => { b.hidden = reduce.matches; };
+  b.addEventListener('click', () => { bg.playing ? bg.pause() : bg.play(); label(); });
+  reduce.addEventListener('change', offer); offer();
+});
+</script>
+</body>
+</html>

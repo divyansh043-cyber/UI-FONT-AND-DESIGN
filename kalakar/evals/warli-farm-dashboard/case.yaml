@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: warli-farm-dashboard
+expected_outcome: |
+  A dashboard.html in a warli style where the style is in the components (borders, chart marks, dividers) and the background stays still. Numbers are easy to read, the unpaid list is a real table, the chart has a readable scale, and the data is labelled as sample data.

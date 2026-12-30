@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagdandi Hospital: follow your line</title>
+<meta name="description" content="A concept hospital where every department has its own coloured line on the floor, from the gate to the right door.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230C5C4C' d='M0 0h32v32H0z'/><path fill='none' stroke='%23FFC81F' stroke-width='6' d='M8 32V15h16V0'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@500;700;800&family=Overpass:wght@400;700;800;900&display=swap">
+<style>
+/* Shared by every kit: structure, sizes, states, accessibility. No looks in here.
+   Load order: base.css, then one style file, then your seven colour roles.
+   On a dark palette also set `color-scheme: dark` on :root. On a light one, `color-scheme: light`. */
+
+:root {
+  --state: var(--ink);          /* hover and pressed mix towards this. check_palette.py says when to use surface */
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--state));
+  --primary-press: color-mix(in oklab, var(--primary) 76%, var(--state));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --error: light-dark(#9B1414, #FFB9AE);
+  --u: 8px;
+  --r: 0px;                     /* corner radius, set by the style */
+  --font-head: system-ui; --font-body: system-ui; --head-wt: 400;
+}
+.k-btn, .k-card, .k-field, .k-check, .k-table, .k-badge, .k-progress, .k-bars, .k-empty, .k-divider, .k-band, .k-range { box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+.k-btn *, .k-card *, .k-field * { box-sizing: border-box; }
+[class*="k-"][hidden] { display: none !important; } /* parts set their own display, which would otherwise beat hidden */
+
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation-play-state: paused !important; } /* set by motionToggle() in motion.js */
+
+/* Focus looks the same in every style, because it is a tool and not a decoration. */
+:is(.k-btn, .k-field input, .k-field select, .k-field textarea, .k-check input, .k-table a, .k-scroll, .k-range):focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+/* Button */
+.k-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--u);
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: var(--r);
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s, transform .12s, box-shadow .12s;
+}
+.k-btn:hover { background: var(--primary-hover); }
+.k-btn:active { background: var(--primary-press); }
+.k-btn--quiet { background: transparent; color: var(--ink); }
+.k-btn--quiet:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.k-btn--quiet:active { background: color-mix(in oklab, var(--ink) 17%, transparent); }
+.k-btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.k-btn[aria-busy="true"] { cursor: progress; }
+.k-spin { flex: none; width: 1em; height: 1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: k-spin .8s linear infinite; }
+@keyframes k-spin { to { transform: rotate(1turn); } }
+
+/* Card */
+.k-card { position: relative; padding: calc(var(--u) * 3); background: var(--surface); border-radius: var(--r); }
+.k-card > :first-child { margin-top: 0; } .k-card > :last-child { margin-bottom: 0; }
+.k-card h3 { margin: 0 0 var(--u); font: var(--head-wt) 1.4rem/1.25 var(--font-head); text-wrap: balance; }
+.k-card p { margin: 0 0 calc(var(--u) * 2); line-height: 1.55; }
+
+/* Field: <label class="k-field">Name <input> <small>hint</small></label> */
+.k-field { display: grid; gap: 7px; font-weight: 700; }
+.k-field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body);
+}
+.k-field textarea { min-height: 104px; resize: vertical; }
+.k-field ::placeholder { color: var(--muted); opacity: 1; }
+.k-field small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.k-field :disabled { opacity: .55; cursor: not-allowed; }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+.k-field .k-error { display: flex; gap: 7px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--error); }
+.k-error::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 2px solid; border-radius: 50%; font-size: .85em; line-height: 1; }
+
+/* Tick box, or a radio with the same markup. A radio is always round with a dot, so people can see that only one counts. */
+.k-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.k-check input { appearance: none; box-sizing: border-box; flex: none; position: relative; width: 28px; height: 28px; margin: 0; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.k-check input:checked { background: var(--primary); }
+.k-check input:checked::after { content: ''; position: absolute; inset: 3px; background: var(--on-primary); mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2.5 9.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3.2'/></svg>") center / contain no-repeat; }
+.k-check input[type="radio"] { border-radius: 50%; }
+.k-check input[type="radio"]:checked::after { inset: 27%; border-radius: 50%; mask: none; }
+
+/* Slider: <input type="range" class="k-range" style="--v:.4" aria-label="…">. Set --v (0 to 1) on every input event, and show the value in words. */
+.k-range { --knob: 32px; --rail: 10px; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.k-range::-webkit-slider-runnable-track { height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-moz-range-track { box-sizing: border-box; height: var(--rail); border: var(--rail-edge, 2px solid var(--ink)); border-radius: var(--r); box-shadow: var(--rail-shade, none); background: linear-gradient(90deg, var(--primary) calc(var(--v, .5) * 100%), var(--rail-fill, var(--surface)) 0); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((var(--rail) - var(--knob)) / 2 - var(--lift, 2px)); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: var(--knob-edge, 3px solid var(--ink)); border-radius: var(--knob-r, 50%); background: var(--knob-fill, var(--secondary)); box-shadow: var(--knob-shade, none); }
+
+/* Table */
+.k-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-table caption { text-align: left; padding-bottom: 12px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-table :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: baseline; }
+.k-table .num { text-align: right; }
+.k-table tbody tr { border-top: 1px solid var(--line); }
+.k-table tbody tr:hover { background-color: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-scroll { position: relative; overflow-x: auto; padding: 5px; }
+
+/* Badge: always carries a word. Colour only repeats what the word says. */
+.k-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: var(--r); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.k-badge::before { content: ''; flex: none; box-sizing: border-box; width: 10px; height: 10px; background: var(--tone, var(--secondary)); border: 1.5px solid var(--ink); }
+
+/* Progress: <div class="k-progress" role="progressbar" aria-valuenow="3" aria-valuemax="5" aria-label="Documents added" style="--v:.6"></div>
+   Say the number in words beside it. --unit is the size of one mark, so marks are never cut in half. */
+.k-progress { --unit: 1px; position: relative; height: 24px; }
+.k-progress::before, .k-progress::after { content: ''; position: absolute; inset: 0; }
+.k-progress::before { background: var(--line); }
+.k-progress::after { right: auto; width: round(calc(var(--v) * 100%), var(--unit)); background: var(--primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* Bar chart that is a real table, so the numbers are always there to read and to hear.
+   <table class="k-bars"><caption>…</caption><tr><th scope="row">Name</th><td><i style="--v:.72"></i>72</td></tr></table>
+   --v is the value divided by the largest value. One colour per chart: the labels say which bar is which. */
+.k-bars { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.k-bars caption { text-align: left; padding-bottom: 10px; font: var(--head-wt) 1.25rem/1.25 var(--font-head); }
+.k-bars th { width: 1%; padding: 5px 14px 5px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-bars td { padding: 5px 0; font-weight: 700; white-space: nowrap; }
+.k-bars i { --unit: 1px; display: inline-block; box-sizing: border-box; position: relative; vertical-align: middle; height: 22px; width: round(calc(var(--v) * (100% - 5.5ch)), var(--unit)); min-width: 2px; margin-right: 10px; background: var(--primary); }
+.k-bars tr:hover :is(th, td) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Empty state: what is missing, and the button that fixes it. */
+.k-empty { display: grid; justify-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); text-align: center; }
+.k-empty::before { content: ''; width: 132px; aspect-ratio: 1; background: var(--secondary); }
+.k-empty p { margin: 0; max-width: 36ch; line-height: 1.55; }
+
+/* Divider and still band. These carry the style on screens where moving art is not allowed. */
+.k-divider { height: 16px; margin: calc(var(--u) * 4) 0; border: 0; background: var(--ink); }
+.k-band { min-height: 72px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-btn, .k-btn::before, .k-btn::after, .k-progress::after { transition: none !important; }
+  .k-spin { animation: none; } /* the word on the button says what is happening */
+}
+@media (forced-colors: active) { /* masks and gradients are dropped here, so give shapes a plain edge */
+  .k-btn, .k-card, .k-badge { border: 2px solid ButtonText; }
+  .k-bars i, .k-progress::after { forced-color-adjust: none; background: Highlight; mask: none; }
+}
+
+:root {
+  color-scheme: light;
+  --bg: #FFC9A3; --surface: #FFFFFF; --ink: #14302B; --primary: #0C5C4C; --on-primary: #FFFFFF; --secondary: #8FCDB1; --accent: #C9211E; --state: var(--ink);
+  --ln: #FFC81F; --on-ln: #14302B; --sheet: #B79BE8;
+  --r: 6px; --font-head: 'Overpass', system-ui; --font-body: 'Overpass', 'Anek Devanagari', system-ui; --head-wt: 800; --edge: 8px; --bar: 72px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 20px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1.6 var(--font-body); }
+h1, h2, h3, p, ol, dl, dd { margin: 0; padding: 0; } ol { list-style: none; }
+h2 { font: 800 clamp(2rem, 1.3rem + 2.9vw, 3.6rem)/1.04 var(--font-head); letter-spacing: -.022em; text-wrap: balance; }
+h3 { font: 800 clamp(1.5rem, 1.25rem + 1vw, 2.1rem)/1.12 var(--font-head); letter-spacing: -.012em; text-wrap: balance; }
+p { text-wrap: pretty; max-width: 60ch; } a { color: inherit; text-underline-offset: .22em; } [lang="hi"] { font-family: 'Anek Devanagari', system-ui; line-height: 1.35; }
+:is(a, button, input, select, .way):focus-visible, .way:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; } .way input:focus-visible { outline: 0; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 30; background: var(--ink); color: #fff; padding: 12px 20px; } .skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Parts are cut from board: a face, a lower side and a right side, in three flat tones of one colour. */
+.k-btn { --c: var(--primary); border-radius: 0; font-weight: 800; padding: 13px 24px 9px; margin: 0 var(--edge) var(--edge) 0; }
+.k-btn::before, .k-btn::after { content: ''; position: absolute; transition: inherit; }
+.k-btn::before { left: 0; top: 100%; width: 100%; height: var(--edge); background: color-mix(in oklab, var(--c) 78%, #06201b); transform: skewX(45deg); transform-origin: 0 0; }
+.k-btn::after { left: 100%; top: 0; width: var(--edge); height: 100%; background: color-mix(in oklab, var(--c) 58%, #06201b); transform: skewY(45deg); transform-origin: 0 0; }
+.k-btn:active { transform: translate(5px, 5px); } .k-btn:active::before { height: 3px; } .k-btn:active::after { width: 3px; }
+.k-btn--quiet, .k-btn--quiet:hover { --c: #E3F2EA; background: var(--surface); } .k-btn--quiet:hover { background: #EAF6F0; }
+.k-btn--red { --c: var(--accent); background: var(--accent); color: #fff; } .k-btn--red:hover { background: #B31A18; } .k-btn--red:active { background: #991413; }
+.k-btn--small { min-height: 44px; padding: 10px 14px 6px; font-size: .98rem; --edge: 5px; }
+.k-field :is(input, select) { border-radius: 0; min-height: 54px; padding-top: 14px; background: #fff; } .k-field select { padding-right: 34px; }
+
+/* ---------- bar ---------- */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px 26px; min-height: var(--bar); padding: 8px clamp(16px, 3.4vw, 52px); background: var(--bg); }
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; font: 800 1.35rem/1 var(--font-head); letter-spacing: -.02em; text-decoration: none; min-height: 44px; } .brand svg { width: 40px; height: 34px; flex: none; } .brand span { padding-top: 5px; }
+.bar nav { display: flex; gap: 4px 24px; } .bar nav a { display: inline-flex; align-items: center; min-height: 44px; padding-top: 4px; font-weight: 700; }
+
+/* ---------- the building stays, the page walks past it ---------- */
+.tour { position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-top: calc(var(--bar) * -1); overflow: hidden; }
+.layer, .over { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: 0 0; } .layer { will-change: transform, opacity; } .over { width: 100%; height: 100%; }
+.room { pointer-events: auto; cursor: pointer; } .room .pad { transition: fill .3s; } .room:hover .pad { fill: color-mix(in oklab, var(--c) 34%, #fff); } .room.on .pad { fill: color-mix(in oklab, var(--c) 62%, #fff); }
+.ln { opacity: .3; transition: opacity .3s; } .ln.on { opacity: 1; } .ln.on .w { stroke-width: 11px; } .ln.on .k { stroke-width: 16px; }
+.sh1 { fill: var(--sheet); } .sh2 { fill: color-mix(in oklab, var(--sheet) 88%, #14302B); } .sh3 { fill: color-mix(in oklab, var(--sheet) 76%, #14302B); }
+svg text { font-family: 'Overpass', 'Anek Devanagari', system-ui; font-weight: 800; }
+
+.hero { position: relative; display: flex; flex-direction: column; margin-top: calc(var(--bar) - 100vh); margin-top: calc(var(--bar) - 100svh); min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)); pointer-events: none; }
+.hero > * { pointer-events: auto; } .view { flex: 1 1 280px; min-height: 280px; pointer-events: none; }
+.tape { background: var(--ln); color: var(--on-ln); border-block: 4px solid var(--ink); padding: .16em clamp(16px, 3.4vw, 52px) 0; transition: background-color .3s; }
+h1 { font: 900 clamp(2.5rem, .4rem + 8.6vw, 10rem)/1.02 var(--font-head); letter-spacing: -.045em; white-space: nowrap; }
+.ask { background: var(--bg); padding: 22px clamp(16px, 3.4vw, 52px) 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; }
+.ask fieldset { border: 0; margin: 0; padding: 0; min-width: 0; grid-column: 1 / -1; } .ask legend { padding: 0 0 12px; font-weight: 700; }
+.ways { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.way { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: stretch; min-height: 66px; background: var(--surface); cursor: pointer; }
+.way input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; } .way b { display: grid; place-items: center; padding-top: 6px; background: var(--c); color: var(--on); font: 900 1.5rem/1 var(--font-head); }
+.way span { align-self: center; padding: 8px 10px 4px 12px; font-weight: 800; line-height: 1.15; } .way span i { display: block; font-style: normal; font-weight: 500; font-size: .95rem; }
+.way:hover { background: color-mix(in oklab, var(--c) 22%, #fff); } .way:has(:checked:focus-visible) { outline-offset: 7px; } .way:has(:checked) { background: var(--c); color: var(--on); box-shadow: 0 0 0 4px var(--ink); }
+.where { font-weight: 700; min-height: 2.6em; align-self: center; }
+
+.step { scroll-margin-top: calc((var(--bar) + 20px) * -1); min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: var(--bar) clamp(16px, 5vw, 84px) 0; pointer-events: none; } .walk { position: relative; pointer-events: none; padding-bottom: 12vh; }
+.sign { pointer-events: auto; width: min(100%, 440px); background: var(--surface); box-shadow: 0 18px 40px -22px rgb(20 48 43 / .6); }
+.sign header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 24px 6px; background: var(--ln); color: var(--on-ln); font-weight: 800; transition: background-color .3s; }
+.sign > div { display: grid; gap: 12px; padding: 26px 24px 28px; } .sign .k-btn { justify-self: start; margin-top: 8px; }
+.note { border-left: 6px solid var(--accent); padding-left: 14px; font-weight: 700; }
+
+/* ---------- after the walk the line runs down the margin to the booking desk ---------- */
+.after { position: relative; z-index: 2; background: var(--surface); --pad: clamp(52px, 10vw, 150px); }
+.after > section { position: relative; padding: clamp(64px, 8vw, 120px) clamp(16px, 5vw, 84px) clamp(64px, 8vw, 120px) var(--pad); }
+.after > section::before { content: ''; position: absolute; left: calc(var(--pad) * .42); top: 0; bottom: 0; width: 18px; background: var(--ln); border-inline: 3px solid var(--ink); transition: background-color .3s; }
+.after > section > h2::before { content: ''; position: absolute; left: calc(var(--pad) * .42 - 11px); width: 40px; height: 40px; border: 9px solid var(--ink); border-radius: 50%; background: var(--surface); }
+.lead { margin: 18px 0 34px; font-size: 1.2rem; }
+
+.k-table { background: none; } .k-table th { font-weight: 800; } .k-table thead th { border-bottom: 4px solid var(--ink); } .k-table :is(th, td) { padding: 15px 14px 11px; vertical-align: middle; } .k-table tbody tr { border-top: 0; border-bottom: 1px solid color-mix(in oklab, var(--ink) 24%, #fff); }
+.k-table tbody tr.on { background: color-mix(in oklab, var(--ln) 30%, #fff); } .no { display: inline-grid; place-items: center; width: 38px; height: 38px; padding-top: 5px; margin-right: 12px; background: var(--c); color: var(--on); font: 900 1.25rem/1 var(--font-head); vertical-align: middle; }
+.opd :is(th, .open, .k-btn, td:nth-child(3), td:nth-child(4)) { white-space: nowrap; } .k-field small { color: var(--ink); }
+.open { font-weight: 800; } .open::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 9px; border: 3px solid var(--ink); border-radius: 50%; } .open.yes::before { background: var(--primary); border-color: var(--primary); }
+
+.after > section.ward { padding-bottom: 0; } .after > section::before, .after > section > h2::before { z-index: 1; }
+.floor { margin: 0 calc(clamp(16px, 5vw, 84px) * -1) 0 calc(var(--pad) * -1); padding: 8px clamp(16px, 5vw, 84px) 44px var(--pad); background: linear-gradient(var(--surface) 0 84px, var(--ink) 84px 90px, var(--secondary) 90px); }
+.beds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 20px; align-items: end; }
+.bed { display: grid; justify-items: center; gap: 2px; padding: 8px 4px 12px; border: 0; background: none; color: inherit; font: 800 1.05rem/1.2 var(--font-body); cursor: pointer; min-height: 120px; } .bed svg { width: 100%; max-width: 190px; height: auto; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.bed:hover svg { transform: translateY(-5px); } .bed[aria-pressed="true"] svg { transform: translateY(-16px) scale(1.1); } .bed[aria-pressed="true"] .day { background: var(--ink); color: #fff; } .day { padding: 8px 12px 4px; } .bed small { font-size: .92rem; font-weight: 700; min-height: 1.3em; }
+
+.strip { position: relative; height: 34px; min-width: 300px; background: color-mix(in oklab, var(--secondary) 34%, #fff); } .strip i { position: absolute; top: 0; bottom: 0; background: var(--primary); } .strip u { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-left: -2px; background: var(--accent); }
+.hours { display: flex; justify-content: space-between; font-weight: 700; font-size: .92rem; min-width: 300px; } .visit td:last-child { width: 52%; }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px clamp(32px, 6vw, 96px); align-items: start; margin-top: 34px; } #book { background: var(--secondary); } #book h2::before { background: var(--secondary); }
+#book::before { bottom: auto; height: calc(100% - 120px); border-bottom: 3px solid var(--ink); } /* the line stops at the desk */
+form { display: grid; gap: 24px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 18px; align-items: start; } form .k-btn { justify-self: start; }
+.times { border: 0; margin: 0; padding: 0; min-width: 0; } .times legend { padding: 0 0 8px; font-weight: 700; } .times > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.time { position: relative; display: grid; place-items: center; min-width: 88px; min-height: 48px; padding: 6px 12px 0; background: #fff; border: 2px solid var(--ink); font-weight: 800; cursor: pointer; } .time input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; width: 100%; height: 100%; } .time:has(:checked) { background: var(--ink); color: #fff; } .time:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.slip { background: #fff; padding: 0 0 30px; rotate: 1.6deg; mask: conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / 18px 9px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 18px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / 18px 9px repeat-x; padding-block: 34px 38px; }
+.slip > div { padding: 0 28px; } .slip .tp { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; background: var(--ln); color: var(--on-ln); padding: 14px 28px 6px; margin: 14px 0 20px; font: 900 2.1rem/1.1 var(--font-head); letter-spacing: -.02em; transition: background-color .3s; }
+.slip dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; } .slip dt { font-weight: 400; } .slip dd { font-weight: 800; } .said { font-weight: 700; min-height: 1.6em; }
+
+footer { position: relative; z-index: 2; background: var(--ink); color: #F3FBF7; padding: 56px clamp(16px, 5vw, 84px) 64px; display: grid; gap: 16px; } footer p { max-width: 74ch; } footer a { display: inline-block; padding: 4px 0; } footer a:focus-visible { outline-color: #fff; }
+
+@media (max-width: 1120px) {
+  .opd thead { position: absolute; clip-path: inset(50%); } .opd, .opd tbody { display: block; } .opd { border-top: 4px solid var(--ink); } .opd tr { display: grid; grid-template-columns: 250px minmax(0, 1fr) auto auto; gap: 0 12px; padding: 16px 8px; } .opd :is(th, td) { padding: 3px 4px; align-self: center; }
+  .opd tr > :nth-child(2) { grid-area: 1 / 2 / 2 / 4; } .opd tr > :nth-child(5) { grid-area: 2 / 1; padding-left: 54px; } .opd tr > :nth-child(3) { grid-area: 2 / 2; } .opd tr > :nth-child(4) { grid-area: 2 / 3; font-weight: 800; } .opd tr > :last-child { grid-area: 1 / 4 / 3 / 5; }
+  .bar nav a:not(.keep) { display: none; } .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } .way { min-height: 58px; } }
+@media (max-width: 820px) {
+  :root { --bar: 62px; } .bar { gap: 8px 12px; } .bar nav { display: none; } .brand { font-size: 1.1rem; gap: 8px; } .brand svg { width: 34px; height: 29px; } .bar .k-btn { padding-inline: 11px; font-size: .92rem; }
+  .view { flex-basis: 230px; min-height: 230px; } h1 { font-size: 9.8vw; } .ask { padding-block: 12px 16px; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; } .ask legend { padding-bottom: 8px; } .ways { gap: 6px; }
+  .way { grid-template-columns: 26px minmax(0, 1fr); min-height: 52px; } .way b { font-size: 1.1rem; } .way span { font-size: .9rem; padding: 6px 2px 2px 7px; } .way span i { font-size: .86rem; } .where { font-size: 1rem; line-height: 1.35; min-height: 4em; }
+  .step { align-items: flex-end; padding-bottom: 18px; } .sign { width: 100%; } .sign > div { padding: 18px 18px 20px; gap: 8px; } .sign header { padding-inline: 18px; } .sign p { font-size: 1.05rem; line-height: 1.5; }
+  .after { --pad: 54px; } .after > section > h2::before { width: 28px; height: 28px; border-width: 7px; left: 8px; } .after > section::before { width: 12px; border-width: 2px; left: 16px; }
+  .opd tr { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; } .opd th { display: flex; align-items: center; white-space: normal; } .opd .no { flex: none; margin-right: 10px; } .opd td:nth-child(3) { white-space: normal; } .opd tr > :nth-child(5) { grid-area: 1 / 2; padding-left: 4px; } .opd tr > :nth-child(2) { grid-area: 2 / 1 / 3 / 3; } .opd tr > :nth-child(3) { grid-area: 3 / 1; } .opd tr > :nth-child(4) { grid-area: 3 / 2; } .opd tr > :last-child { grid-area: 4 / 1 / 5 / 3; } .opd .k-btn { margin-top: 8px; }
+  .floor { padding-right: 0; } .beds { grid-template-columns: repeat(7, 120px); overflow-x: auto; margin-top: 0; padding: 28px 16px 8px 4px; scroll-snap-type: x proximity; } .bed { scroll-snap-align: center; }
+  .visit thead { position: absolute; clip-path: inset(50%); } .visit, .visit tbody { display: block; } .visit tr { display: grid; padding: 14px 0; } .visit :is(th, td) { padding: 3px 4px; } .visit td:last-child { width: auto; padding-top: 12px; } .strip, .hours { min-width: 0; }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 350px) { .brand svg { display: none; } .bar .k-btn { padding-inline: 8px; } }
+@media (max-width: 520px) { .two { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 821px) and (max-height: 760px) { h1 { font-size: clamp(2.5rem, 11vh, 6rem); } .view { flex-basis: 220px; min-height: 220px; } .ask { padding-block: 14px 18px; } .way { min-height: 54px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#book">Skip to booking</a>
+<header class="bar">
+  <a class="brand" href="#top"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M6 34V15h26V0" fill="none" stroke="#14302B" stroke-width="12"/><path d="M6 34V15h26V0" fill="none" stroke="var(--ln)" stroke-width="7"/></svg><span>Pagdandi Hospital</span></a>
+  <nav aria-label="Main"><a href="#today">Who is in today</a><a href="#sheets">Bedsheets</a><a href="#visit">Visiting hours</a><a class="keep" href="#book">Book a visit</a></nav>
+  <button class="k-btn k-btn--quiet k-btn--small" id="motion" type="button">Pause motion</button>
+  <a class="k-btn k-btn--red k-btn--small" href="tel:112">Emergency: 112</a>
+</header>
+<main id="top">
+  <div class="tour" id="tour">
+    <div class="stage" id="stage" aria-hidden="true"><svg class="over" id="over"></svg></div>
+    <section class="hero" id="hero">
+      <div class="view" id="view"></div>
+      <div class="tape"><h1>Follow the <span data-t="colour">yellow</span> line</h1></div>
+      <div class="ask">
+        <fieldset><legend>Each department has its own line on the floor. Where do you need to go?</legend><div class="ways" id="ways"></div></fieldset>
+        <p class="where" id="where" role="status"></p>
+        <a class="k-btn" href="#step1" id="go">Walk me there</a>
+      </div>
+    </section>
+    <h2 class="sr">The way to your department, in four stops</h2>
+    <ol class="walk" id="walk"></ol>
+  </div>
+
+  <div class="after">
+    <section id="today">
+      <h2 id="dayhead">Who is in today</h2>
+      <p class="lead">The price is for a first visit. You pay it at the counter, and you know it before you leave home. These days and prices are samples.</p>
+      <table class="k-table opd"><caption class="sr">Departments, the days they sit, and the price of a first visit</caption><thead><tr><th scope="col">Department</th><th scope="col">Doctors sit</th><th scope="col">Room</th><th scope="col">First visit</th><th scope="col">Today</th><th scope="col"><span class="sr">Show the way</span></th></tr></thead><tbody id="opd"></tbody></table>
+    </section>
+
+    <section id="sheets" class="ward">
+      <h2 id="sheethead">Today’s sheets are purple</h2>
+      <p class="lead" id="sheettext">Every bed gets a clean sheet every morning, and every day has its own colour. If yours is not purple today, it was not changed. Tell the nurse.</p>
+      <div class="floor"><div class="beds" id="beds" role="group" aria-label="The sheet colour for each day"></div></div>
+    </section>
+
+    <section id="visit">
+      <h2>When you can sit with someone</h2>
+      <p class="lead" id="visitnow"></p>
+      <table class="k-table visit"><caption class="sr">Visiting hours by ward</caption><thead><tr><th scope="col">Ward</th><th scope="col">Open</th><th scope="col"><span class="sr">On a day from 6 am to 10 pm</span><span class="hours" aria-hidden="true"><span>6 am</span><span>10 am</span><span>2 pm</span><span>6 pm</span><span>10 pm</span></span></th></tr></thead><tbody id="wards"></tbody></table>
+    </section>
+
+    <section id="book">
+      <h2>Get your slip before you come</h2>
+      <p class="lead">Show it at Counter 2 and pay there. It already has your line on it, so you can walk straight on.</p>
+      <div class="desk">
+        <form id="form" novalidate>
+          <label class="k-field">Department <select id="fdep"></select></label>
+          <div id="fopen" style="display:grid;gap:24px">
+            <label class="k-field">Day <select id="fday"></select><small id="fdays"></small></label>
+            <fieldset class="times"><legend>Time</legend><div id="ftimes"></div></fieldset>
+            <div class="two">
+              <label class="k-field">Patient’s name <input id="fname" autocomplete="name" aria-describedby="ename"><span class="k-error" id="ename" hidden></span></label>
+              <label class="k-field">Mobile number <input id="fphone" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="ephone"><span class="k-error" id="ephone" hidden></span></label>
+            </div>
+            <button class="k-btn" type="submit">Make my slip</button>
+          </div>
+          <p class="note" id="fnot" hidden>You never book an emergency. Come now along the red line, or call <a href="tel:112">112</a>.</p>
+          <p class="said" id="said" role="status"></p>
+        </form>
+        <aside class="slip" aria-label="Your slip"><div><h3>Pagdandi Hospital</h3></div><p class="tp"><span>Line <span data-t="n">2</span></span><span data-t="colour">yellow</span></p><div><dl><dt>For</dt><dd id="sname">Patient’s name</dd><dt>Go to</dt><dd><span data-t="name"></span>, <span data-t="room"></span></dd><dt>Where</dt><dd data-t="floor"></dd><dt>When</dt><dd id="swhen"></dd><dt>Bring</dt><dd data-t="bring"></dd></dl></div></aside>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <h3>This hospital does not exist</h3>
+  <p>Pagdandi is a design concept. The rooms, doctors’ days, prices and visiting hours are made up, and the form sends nothing. The name is Hindi for a footpath.</p>
+  <p>Two things here are real. <a href="https://112.gov.in/about">112 is India’s emergency number</a>. The sheet colours follow the list that <a href="https://medicaldialogues.in/amp/news/health/hospital-diagnostics/delhi-govt-hospitals-adopt-7-colour-bedsheet-system-to-reduce-infections-159134">Delhi’s government hospitals adopted in 2025</a>, so that patients can see when a sheet was not changed.</p>
+  <p>Nothing on this page is medical advice.</p>
+</footer>
+<script type="module">
+// Motion parts with no dependencies. Each one answers something a person did, or runs a quiet loop that can be paused.
+// Three rules are built in: loops stop when hidden, paused or reduced; springs jump straight to the end for people who
+// asked for reduced motion; and every gesture returns a handle, so a button or a key can do the same thing.
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => still.matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- loops and the pause button ---------- */
+
+let paused = false;
+const loops = new Set();
+const sync = () => loops.forEach((l) => l());
+
+/** Runs fn(seconds since last frame, total seconds) while el is on screen and motion is allowed. Returns a stop function. */
+function loop(el, fn) {
+  let raf = 0, last = 0, total = 0, seen = true;
+  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; total += dt; fn(dt, total); };
+  const check = () => {
+    const run = seen && !paused && !document.hidden && !still.matches;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
+  io.observe(el); loops.add(check); check();
+  return () => { seen = false; check(); io.disconnect(); loops.delete(check); };
+}
+document.addEventListener('visibilitychange', sync); still.addEventListener('change', sync);
+
+/** Turns a button into the page's pause button. Stops every loop, and CSS animations through [data-motion="paused"]. */
+function motionToggle(button, { pause = 'Pause motion', play = 'Play motion' } = {}) {
+  const show = () => { button.textContent = paused ? play : pause; button.hidden = still.matches; };
+  button.addEventListener('click', () => { paused = !paused; document.documentElement.dataset.motion = paused ? 'paused' : 'on'; show(); sync(); });
+  still.addEventListener('change', show); show();
+}
+
+/* ---------- the spring that everything else moves on ---------- */
+
+/** const s = spring((v) => ..., { stiffness, damping, value }); s.to(1); s.to(0, { velocity: 900 }); s.set(5)
+ *  Snappy: 520 / 26. Bouncy: 260 / 12. Soft: 90 / 18. */
+function spring(update, { stiffness = 300, damping = 22, value = 0, rest = 0.01, done } = {}) {
+  let x = value, v = 0, goal = value, raf = 0, last = 0;
+  const frame = (now) => {
+    let dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (; dt > 0; dt -= 0.004) { const h = Math.min(dt, 0.004); v += ((goal - x) * stiffness - v * damping) * h; x += v * h; }
+    if (Math.abs(v) < rest * 10 && Math.abs(goal - x) < rest) { x = goal; v = 0; raf = 0; update(x, v); done?.(x); return; }
+    update(x, v); raf = requestAnimationFrame(frame);
+  };
+  return {
+    get value() { return x; }, get velocity() { return v; }, get goal() { return goal; },
+    to(g, { velocity = v } = {}) { goal = g; v = velocity; if (still.matches) return this.set(g); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    set(g) { cancelAnimationFrame(raf); raf = 0; x = goal = g; v = 0; update(x, 0); done?.(x); },
+  };
+}
+
+/* ---------- gestures ---------- */
+
+/** Follows a pointer and measures its speed. move and end get { x, y, vx, vy, event }: pixels from where it started, pixels per second. */
+function drag(el, { start, move, end, axis } = {}) {
+  el.style.touchAction = axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none';
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || (e.target !== el && e.target.closest('button, a, input, select, textarea'))) return;
+    if (start?.(e) === false) return;
+    const x0 = e.clientX, y0 = e.clientY; let px = x0, py = y0, pt = e.timeStamp, vx = 0, vy = 0;
+    el.setPointerCapture(e.pointerId);
+    const info = (event) => ({ x: event.clientX - x0, y: event.clientY - y0, vx, vy, event });
+    const onMove = (m) => {
+      const dt = Math.max(1, m.timeStamp - pt) / 1000, k = 0.6;
+      vx = vx * (1 - k) + ((m.clientX - px) / dt) * k; vy = vy * (1 - k) + ((m.clientY - py) / dt) * k;
+      px = m.clientX; py = m.clientY; pt = m.timeStamp; move?.(info(m));
+    };
+    const onEnd = (u) => {
+      if (u.timeStamp - pt > 90) vx = vy = 0; // held still before letting go
+      for (const [n, f] of Object.entries(on)) el.removeEventListener(n, f);
+      end?.({ ...info(u), x: px - x0, y: py - y0, cancelled: u.type === 'pointercancel' });
+    };
+    const on = { pointermove: onMove, pointerup: onEnd, pointercancel: onEnd };
+    for (const [n, f] of Object.entries(on)) el.addEventListener(n, f);
+  });
+}
+
+/** A card that can be thrown left or right. onMove(share from -1 to 1), onThrow(-1 or 1).
+ *  Always offer two buttons as well, and call handle.throw(-1 or 1) from them. */
+function throwable(el, { reach = 110, tilt = 14, onMove, onThrow } = {}) {
+  let gone = false;
+  const paint = (x) => { el.style.transform = `translateX(${x}px) rotate(${clamp(x / reach, -2, 2) * tilt * 0.5}deg)`; onMove?.(clamp(x / reach, -1, 1)); };
+  const s = spring(paint, { stiffness: 420, damping: 24, rest: 0.2 });
+  const go = (dir, speed = 1500) => {
+    if (gone) return; gone = true; onMove?.(dir);
+    const from = s.value; s.set(from);
+    const fly = el.animate([{ transform: el.style.transform || 'none' }, { transform: `translateX(${dir * (innerWidth * 0.6 + 300)}px) rotate(${dir * tilt * 2.2}deg)` }],
+      { duration: still.matches ? 1 : clamp(520000 / Math.max(900, Math.abs(speed)), 220, 520), easing: 'cubic-bezier(.3, 0, .8, .6)', fill: 'forwards' });
+    fly.finished.then(() => onThrow?.(dir), () => {});
+  };
+  drag(el, { axis: 'x', start: () => !gone, move: ({ x }) => s.set(x), end: ({ x, vx, cancelled }) => {
+    const aim = x + vx * 0.16;
+    if (!cancelled && Math.abs(aim) > reach && Math.sign(aim) === Math.sign(x)) go(Math.sign(aim), vx); else s.to(0, { velocity: vx });
+  } });
+  return { throw: go };
+}
+
+/** A round knob. Turn it with a pointer, the arrow keys, Page Up and Down, Home and End. Gives el the slider role.
+ *  turn: [first, last] angle in degrees, 0 = straight up. onChange(value, angle). */
+function dial(el, { min = 0, max = 100, step = 1, value = min, label, format = String, turn = [-140, 140], onChange } = {}) {
+  let now = value;
+  const angle = (v) => turn[0] + ((v - min) / (max - min)) * (turn[1] - turn[0]);
+  const s = spring((a) => el.style.setProperty('--turn', `${a}deg`), { stiffness: 380, damping: 26, value: angle(now), rest: 0.05 });
+  const set = (v, tell = true) => {
+    now = clamp(Math.round((v - min) / step) * step + min, min, max);
+    el.setAttribute('aria-valuenow', now); el.setAttribute('aria-valuetext', format(now)); s.to(angle(now)); if (tell) onChange?.(now, angle(now));
+  };
+  Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemin': min, 'aria-valuemax': max, ...(label && { 'aria-label': label }) }).forEach(([k, v]) => el.setAttribute(k, v));
+  let held = 0, raw = 0;
+  const at = (e) => { const r = el.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI; };
+  drag(el, { start: (e) => { held = at(e); raw = now; }, move: ({ event }) => {
+    const a = at(event); let d = a - held; if (d > 180) d -= 360; if (d < -180) d += 360; held = a;
+    raw = clamp(raw + (d / (turn[1] - turn[0])) * (max - min), min, max); set(raw);
+  } });
+  el.addEventListener('keydown', (e) => {
+    const big = Math.max(step, (max - min) / 10), by = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: big, PageDown: -big }[e.key];
+    if (by) set(now + by); else if (e.key === 'Home') set(min); else if (e.key === 'End') set(max); else return;
+    e.preventDefault();
+  });
+  set(value, false);
+  return { set, get value() { return now; } };
+}
+
+/* ---------- things that happen once ---------- */
+
+/** Comes down hard, like a stamp. */
+const slam = (el, { turn = -8, from = 2.6 } = {}) => el.animate(
+  [{ transform: `rotate(${turn * 2}deg) scale(${from})`, opacity: 0 }, { transform: `rotate(${turn}deg) scale(.92)`, opacity: 1, offset: 0.55 }, { transform: `rotate(${turn}deg) scale(1.05)`, offset: 0.75 }, { transform: `rotate(${turn}deg) scale(1)`, opacity: 1 }],
+  { duration: still.matches ? 1 : 300, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' });
+
+/** A short knock. Keep it for moments that matter. */
+const shake = (el, size = 5) => still.matches || el.animate([0, -1, 0.8, -0.5, 0.3, 0].map((k) => ({ transform: `translate(${k * size}px, ${Math.abs(k) * size * 0.6}px)` })), { duration: 260 });
+
+/** Squashes while pressed and springs back. Volume is kept: wider means shorter. */
+function squash(el, { by = 0.12, stiffness = 320, damping = 11 } = {}) {
+  const s = spring((k) => { el.style.scale = `${1 + k * by} ${1 - k * by}`; }, { stiffness, damping, rest: 0.002 });
+  el.addEventListener('pointerdown', () => s.to(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => el.addEventListener(n, () => s.goal && s.to(0)));
+  el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && s.to(0, { velocity: 14 }));
+  return { hit: (v = 14) => s.to(0, { velocity: v }) };
+}
+
+/** Moves children to new places. Change the page inside change(), and everything glides from where it was. */
+function glide(parent, change, { duration = 380, easing = 'cubic-bezier(.3, 1.45, .5, 1)' } = {}) {
+  const was = new Map([...parent.querySelectorAll('[data-glide]')].map((e) => [e, e.getBoundingClientRect()]));
+  change();
+  if (still.matches) return;
+  parent.querySelectorAll('[data-glide]').forEach((e) => {
+    const a = was.get(e), b = e.getBoundingClientRect();
+    if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration, easing });
+  });
+}
+
+/** Rolls a number to its new value. The real value goes in at once for screen readers through aria-label. */
+function count(el, to, { format = (n) => Math.round(n).toLocaleString(), ms = 500 } = {}) {
+  const from = Number(el.dataset.n ?? to), t0 = performance.now(); el.dataset.n = to; cancelAnimationFrame(el._roll);
+  if (still.matches || from === to) { el.textContent = format(to); return; }
+  const frame = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = format(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) el._roll = requestAnimationFrame(frame); };
+  el._roll = requestAnimationFrame(frame);
+}
+
+/* ---------- surfaces ---------- */
+
+/** An endless strip. el holds one row of items. Scrolling the page pushes it faster. Returns { refresh } for when the items change. */
+function marquee(el, { speed = 50, push = 0.25 } = {}) {
+  const row = el.firstElementChild; let x = 0, width = 1, boost = 0, lastY = scrollY;
+  const refresh = () => {
+    [...el.children].slice(1).forEach((c) => c.remove());
+    width = Math.max(1, row.getBoundingClientRect().width);
+    for (let n = Math.ceil(el.clientWidth / width) + 1; n > 0; n--) { const c = row.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); el.append(c); }
+  };
+  addEventListener('scroll', () => { boost = clamp(boost + Math.abs(scrollY - lastY) * push, 0, 14); lastY = scrollY; }, { passive: true });
+  addEventListener('resize', refresh); document.fonts?.ready.then(refresh); refresh();
+  loop(el, (dt) => { boost *= 0.94; x = (x + speed * (1 + boost) * dt) % width; for (const c of el.children) c.style.transform = `translateX(${-x}px)`; });
+  return { refresh };
+}
+
+/** A layer that can be wiped away: fog, dust, scratch film. paint(ctx, w, h) draws the full layer.
+ *  grow: how much comes back each second, 0 to 1. Handle: wipe(x, y) in shares of the size, amount(0..1) sets its strength, reset(). */
+function wipe(canvas, { paint, radius = 46, grow = 0, onWipe } = {}) {
+  const ctx = canvas.getContext('2d'), layer = document.createElement('canvas'), mask = document.createElement('canvas'), m = mask.getContext('2d');
+  let w = 1, h = 1, strength = 1, dirty = true, back = grow;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 1.5); w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
+    for (const c of [canvas, layer, mask]) { c.width = w * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    paint(layer.getContext('2d'), w, h); dirty = true; draw();
+  };
+  const draw = () => {
+    if (!dirty) return; dirty = false; ctx.clearRect(0, 0, w, h); ctx.globalAlpha = strength; ctx.drawImage(layer, 0, 0, w, h);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, 0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
+  };
+  const rub = (x, y, r = radius) => { const g = m.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); dirty = true; };
+  let from = null;
+  const along = (x, y) => { if (from) { const n = Math.ceil(Math.hypot(x - from[0], y - from[1]) / (radius * 0.35)); for (let i = 1; i <= n; i++) rub(from[0] + ((x - from[0]) * i) / n, from[1] + ((y - from[1]) * i) / n); } else rub(x, y); from = [x, y]; draw(); onWipe?.(x / w, y / h); };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = canvas.getBoundingClientRect(); along(e.clientX - r.left, e.clientY - r.top); });
+  canvas.addEventListener('pointerleave', () => { from = null; });
+  canvas.addEventListener('touchmove', (e) => { const r = canvas.getBoundingClientRect(), t = e.touches[0]; along(t.clientX - r.left, t.clientY - r.top); }, { passive: true });
+  canvas.addEventListener('touchend', () => { from = null; });
+  let wait = 0;
+  loop(canvas, (dt) => { // the layer creeps back
+    if ((wait += dt) < 0.1) return; const k = back * wait; wait = 0; if (!k) return;
+    m.save(); m.globalCompositeOperation = 'destination-out'; m.globalAlpha = clamp(k, 0.004, 1); m.fillRect(0, 0, w, h); m.restore(); dirty = true; draw();
+  });
+  new ResizeObserver(size).observe(canvas);
+  return { wipe: (x, y, r) => { rub(x * w, y * h, r); draw(); }, amount(v) { strength = v; dirty = true; draw(); }, grow(v) { back = v; }, reset() { m.clearRect(0, 0, w, h); dirty = true; draw(); } };
+}
+
+/* ---------- a small isometric drawing kit: x runs down to the right, y down to the left, z up. One unit is about a metre ---------- */
+const U = 40, K = 0.866, VB = [-12.2, -4.4, 27.4, 20.6]; // VB: the part of the plane each floor is drawn on
+const iso = (x, y, z = 0) => [(x - y) * K, (x + y) * 0.5 - z];
+const n1 = (v) => +v.toFixed(1), P = (x, y, z = 0) => iso(x, y, z).map((v) => n1(v * U)).join();
+const mixHex = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+const shade = (c, k) => mixHex(c, '#14302B', k);
+const poly = (pts, fill, more = '') => `<polygon points="${pts.map((p) => P(...p)).join(' ')}" fill="${fill}" ${more}/>`;
+const top_ = (x, y, w, d, z, c, more) => poly([[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]], c, more);
+const front = (x, y, w, z, h, c, more) => poly([[x, y, z], [x + w, y, z], [x + w, y, z + h], [x, y, z + h]], c, more); // a face that looks down-left
+const side = (x, y, d, z, h, c, more) => poly([[x, y, z], [x, y + d, z], [x, y + d, z + h], [x, y, z + h]], c, more); // a face that looks down-right
+const box = (x, y, z, w, d, h, c) => top_(x, y, w, d, z + h, c) + front(x, y + d, w, z, h, shade(c, 0.1)) + side(x + w, y, d, z, h, shade(c, 0.24));
+const onFront = (x, y, z, size, text, fill = '#14302B', more = '') => `<text transform="matrix(${K} .5 0 1 ${P(x, y, z).replace(',', ' ')})" font-size="${size * U}" fill="${fill}" ${more}>${text}</text>`;
+const onSide = (x, y, z, size, text, fill = '#14302B', more = '') => `<text transform="matrix(${K} -.5 0 1 ${P(x, y, z).replace(',', ' ')})" font-size="${size * U}" fill="${fill}" ${more}>${text}</text>`;
+const dot = (x, y, z, r, c, ry = r) => { const [a, b] = iso(x, y, z); return `<ellipse cx="${n1(a * U)}" cy="${n1(b * U)}" rx="${n1(r * U)}" ry="${n1(ry * U)}" fill="${c}"/>`; };
+let seed = 3518; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+const WHITE = '#FFFFFF', PISTA = '#93CFB4', STEEL = '#B9C9C6', WOOD = '#C98B5B', FLOOR = '#F1F3EC', GREEN = '#0C5C4C';
+/* people: [shirt, skin, hair] */
+const person = (x, y, z, shirt, skin = '#9A6240', hair = '#2A1B14', s = 1, legs = '#3C4A57') => { const [a, b] = iso(x, y, z).map((v) => v * U), q = U * s; return `<g transform="translate(${n1(a)} ${n1(b)}) scale(${q / 40})"><ellipse rx="11" ry="5.5" fill="#14302B" opacity=".2"/><path d="M-7-22H7V-2Q0 3-7-2Z" fill="${legs}"/><path d="M-10-42Q-10-50 0-50T10-42V-19Q0-13-10-19Z" fill="${shirt}"/><path d="M3-49.6Q10-49 10-42V-19Q7-17 3-16.4Z" fill="#14302B" opacity=".16"/><circle cy="-58" r="8.6" fill="${skin}"/><path d="M-8.8-57A8.8 8.8 0 1 1 8.8-57Q5-62-1-61.500T-8.800-57Z" fill="${hair}"/></g>`; };
+/* someone on a chair: lap and shins towards the corridor. With flat = true, sitting up in bed */
+const sitting = (x, y, z, shirt, skin = '#9A6240', hair = '#2A1B14', flat = false) => { const [a, b] = iso(x, y, z).map((v) => v * U), leg = '#3C4A57'; return `<g transform="translate(${n1(a)} ${n1(b)}) scale(.9)">${flat ? '' : `<path d="M-5-4L-15 2V17H-9V6L1 1ZM3 0L-7 6V21H-1V10L9 5Z" fill="${leg}"/>`}<path d="M-9-24Q-9-31 0-31T9-24V-1Q0 5-9-1Z" fill="${shirt}"/><path d="M2-30.7Q9-30 9-24V-1Q6 1 2 1.6Z" fill="#14302B" opacity=".16"/><circle cy="-39" r="8.4" fill="${skin}"/><path d="M-8.6-38A8.6 8.6 0 1 1 8.6-38Q5-43-1-42.5T-8.6-38Z" fill="${hair}"/></g>`; };
+const bed = (x, y, z = 0, who = '', w = 1.1, d = 2.1) => box(x + 0.08, y + 0.08, z, 0.12, 0.12, 0.4, STEEL) + box(x + w - 0.2, y + d - 0.2, z, 0.12, 0.12, 0.4, STEEL) + box(x + 0.08, y + d - 0.2, z, 0.12, 0.12, 0.4, STEEL)
+  + box(x, y, z + 0.34, w, 0.08, 0.7, STEEL) + `<g>${top_(x, y + 0.08, w, d - 0.08, z + 0.62, '', 'class="sh1"')}${front(x, y + d, w, z + 0.32, 0.3, '', 'class="sh2"')}${side(x + w, y + 0.08, d - 0.08, z + 0.32, 0.3, '', 'class="sh3"')}</g>` + box(x + 0.18, y + 0.18, z + 0.62, w - 0.36, 0.42, 0.12, WHITE) + who;
+const chairs = (x, y, n, c = '#E08E45') => Array.from({ length: n }, (_, i) => box(x + i * 0.72, y, 0, 0.1, 0.5, 0.36, STEEL) + box(x + i * 0.72, y, 0.36, 0.6, 0.56, 0.1, c)).join('');
+const plant = (x, y, z = 0) => box(x, y, z, 0.5, 0.5, 0.45, '#D9784F') + [[0.1, 0.3, 0.95, 0.26], [0.42, 0.2, 1.05, 0.25], [0.25, 0.25, 1.35, 0.27]].map(([a, b, c, r]) => dot(x + a, y + b, z + c, r, '#3F9A6B')).join('') + dot(x + 0.2, y + 0.22, z + 1.42, 0.14, '#62B98A');
+const tree = (x, y, z, s = 1) => dot(x, y, z, 0.7 * s, 'rgb(20 48 43 / .16)', 0.35 * s) + box(x - 0.14, y - 0.14, z, 0.28, 0.28, 1.3 * s, '#9A6440') + [[-0.5, 0.1, 1.7, 0.75], [0.5, -0.1, 1.8, 0.72], [0.05, 0.1, 2.35, 0.85]].map(([a, b, c, r]) => dot(x + a * s, y + b * s, z + c * s, r * s, '#3C8F66')).join('') + dot(x - 0.18 * s, y + 0.02, z + 2.6 * s, 0.5 * s, '#58AE82');
+
+/* ---------- the six lines. Change names, rooms, prices and steps here ---------- */
+const LINES = [
+  { n: 1, id: 'emergency', name: 'Emergency', hi: 'आपातकाल', colour: 'red', hex: '#D2231F', on: '#FFFFFF', f: 0, x: 12, room: 'Door 1', floor: 'ground floor', time: 'Under a minute', sits: 'Every day, all hours', days: [0, 1, 2, 3, 4, 5, 6], times: [], fee: 'Paid later', bring: 'Nothing. Just come.',
+    steps: [['Straight in from the gate', 'Drive up or walk in along the red line. It runs straight to the door, and nothing is allowed to park on it.'], ['Through the wide door', 'Door 1 has no step, no handle and no lock. A nurse stands just inside it, day and night.'], ['On to a bed', 'Treatment comes first. Nobody asks for money, an ID or a form at this point.'], ['The papers come later', 'When the patient is settled, one of you goes to Counter 1. The other one stays by the bed.']], note: 'Cannot get here by yourself? Call 112 and ask for an ambulance.' },
+  { n: 2, id: 'children', name: 'Children', hi: 'बच्चे', colour: 'yellow', hex: '#FFC81F', on: '#14302B', f: 2, x: 3.6, y: 5.9, room: 'Room 201', floor: 'second floor', time: 'About 3 minutes', sits: 'Monday to Saturday, 9 am to 1 pm', days: [1, 2, 3, 4, 5, 6], times: ['9 am', '10 am', '11 am', '12 noon'], fee: '₹300', bring: 'The vaccination card',
+    steps: [['Come in under the arch', 'Wheelchairs and prams stand on the left. They are free, and you do not have to ask.'], ['Stop at Counter 2', 'Say “Children” and show any one ID. You pay ₹300 here and get a yellow slip.'], ['Take the lift to floor 2', 'The yellow line carries on where the doors open. Follow it to the right.'], ['Room 201, the first door', 'Bring the vaccination card. There is a mat with toys, and it is fine to be loud.']] },
+  { n: 3, id: 'maternity', name: 'Maternity', hi: 'प्रसूति', colour: 'pink', hex: '#FF86B6', on: '#14302B', f: 2, x: 5.8, y: 6.3, room: 'Room 202', floor: 'second floor', time: 'About 3 minutes', sits: 'Monday to Saturday, 9 am to 4 pm', days: [1, 2, 3, 4, 5, 6], times: ['9 am', '10:30 am', '12 noon', '2 pm', '3 pm'], fee: '₹300', bring: 'Earlier scans and reports',
+    steps: [['Come in under the arch', 'Take a wheelchair if standing is tiring. They are on the left, and they are free.'], ['Stop at Counter 2', 'Say “Maternity” and show any one ID. You pay ₹300 here and get a pink slip. Take a chair while you wait.'], ['Take the lift to floor 2', 'The pink line carries on where the doors open. Follow it to the right.'], ['Room 202, the second door', 'Bring earlier scans and reports. One person can come in with you and stay.']], note: 'Labour pains or bleeding? Take the red line instead.' },
+  { n: 4, id: 'bones', name: 'Bones and X\u2060-\u2060ray', hi: 'हड्डी, एक्स-रे', colour: 'blue', hex: '#69A8FF', on: '#14302B', f: 1, x: 5.8, y: 6.2, room: 'Room 102', floor: 'first floor', time: 'About 2 minutes', sits: 'Monday, Wednesday, Friday, 10 am to 2 pm', days: [1, 3, 5], times: ['10 am', '11 am', '12 noon', '1 pm'], fee: '₹400', bring: 'Old X-rays',
+    steps: [['Come in under the arch', 'If walking hurts, take a wheelchair from the left. They are free.'], ['Stop at Counter 2', 'Say “Bones” and show any one ID. You pay ₹400 here and get a blue slip. An X-ray is billed later, only if you need one.'], ['Take the lift to floor 1', 'The blue line carries on where the doors open. Follow it to the right.'], ['Room 102, the second door', 'Bring old X-rays. If you are pregnant, or might be, say so before an X-ray.']] },
+  { n: 5, id: 'eyes', name: 'Eyes', hi: 'आँखें', colour: 'green', hex: '#43C07C', on: '#14302B', f: 1, x: 3.6, y: 5.8, room: 'Room 101', floor: 'first floor', time: 'About 2 minutes', sits: 'Tuesday, Thursday, Saturday, 9 am to 1 pm', days: [2, 4, 6], times: ['9 am', '10 am', '11 am', '12 noon'], fee: '₹300', bring: 'Your glasses',
+    steps: [['Come in under the arch', 'Cannot see the line well? Ask the guard at the gate, and someone will walk with you.'], ['Stop at Counter 2', 'Say “Eyes” and show any one ID. You pay ₹300 here and get a green slip.'], ['Take the lift to floor 1', 'The green line carries on where the doors open. Follow it to the right.'], ['Room 101, the first door', 'Bring your glasses. Eye drops can blur your sight for some hours, so do not drive yourself home.']] },
+  { n: 6, id: 'heart', name: 'Heart', hi: 'हृदय', colour: 'violet', hex: '#B49BFF', on: '#14302B', f: 1, x: 10.5, y: 6.6, room: 'Room 103', floor: 'first floor', time: 'About 3 minutes', sits: 'Monday to Friday, 10 am to 1 pm', days: [1, 2, 3, 4, 5], times: ['10 am', '11 am', '12 noon'], fee: '₹500', bring: 'A list of your medicines',
+    steps: [['Come in under the arch', 'Take it slowly. There are chairs along the whole way.'], ['Stop at Counter 2', 'Say “Heart” and show any one ID. You pay ₹500 here and get a violet slip.'], ['Take the lift to floor 1', 'The violet line carries on where the doors open. Follow it to the end.'], ['Room 103, the last door', 'Bring a list of your medicines, or the strips themselves.']], note: 'Chest pain right now? Take the red line instead.' },
+];
+LINES.slice(1).forEach((l, j) => { const x = 8 + j * 0.32, y = 7 - j * 0.32; l.way = [{ f: 0, x, y: 12.4, z: -0.35, s: 1 }, { f: 0, x, y: 9.6, z: -0.35 }, { f: 0, x, y: 8.4, z: 0 }, { f: 0, x, y, z: 0 }, { f: 0, x: 6.6, y, z: 0, s: 1 }, { f: 0, x: 1, y, z: 0 }, { f: l.f, x: 1, y: l.y, z: 0 }, { f: l.f, x: 2.5, y: l.y, z: 0, s: 1 }, { f: l.f, x: l.x, y: l.y, z: 0 }, { f: l.f, x: l.x, y: 2.7, z: 0, s: 1 }]; });
+LINES[0].way = [{ f: 0, x: 12, y: 12.4, z: -0.35, s: 1 }, { f: 0, x: 12, y: 9.6, z: -0.35 }, { f: 0, x: 12, y: 8.4, z: 0 }, { f: 0, x: 12, y: 5.4, z: 0, s: 1 }, { f: 0, x: 12, y: 2.7, z: 0, s: 1 }];
+for (const l of LINES) { let at = 0; l.way.forEach((p, i) => { const q = l.way[i - 1]; if (q) at += p.f === q.f ? Math.hypot(p.x - q.x, p.y - q.y) : 4 + 2 * Math.abs(p.f - q.f); p.at = at; }); l.way.forEach((p) => (p.at /= at)); l.stops = l.way.filter((p) => p.s).map((p) => p.at); while (l.stops.length < 4) l.stops.push(1); }
+/** Where someone is after share t of the walk: the two points they are between, and how far along. */
+const along = (l, t) => { const i = Math.max(1, l.way.findIndex((p) => p.at >= t - 1e-9)), a = l.way[i - 1], b = l.way[i], k = clamp((t - a.at) / (b.at - a.at || 1), 0, 1); return { a, b, k, f: a.f + (b.f - a.f) * k }; };
+
+/* ---------- three floors ---------- */
+const FLOORS = [['GROUND FLOOR', 'भूतल'], ['FIRST FLOOR', 'पहली मंज़िल'], ['SECOND FLOOR', 'दूसरी मंज़िल']];
+const wallSign = (x, l, z = 2.45) => { const w = Math.max(2, 0.98 + l.name.split(' ')[0].length * 0.225); return front(x, 0.03, w, z - 0.86, 1.06, l.hex) + onFront(x + 0.14, 0.03, z - 0.6, 0.72, l.n, l.on, 'font-weight="900"') + onFront(x + 0.78, 0.03, z - 0.22, 0.38, l.name.split(' ')[0], l.on) + onFront(x + 0.78, 0.03, z - 0.64, 0.36, l.hi.split(',')[0], l.on); };
+const window_ = (x, w = 1.5) => front(x, 0.02, w, 1.2, 1.1, '#D8F0F5') + front(x + 0.1, 0.03, w * 0.36, 1.3, 0.9, '#F3FCFD') + front(x - 0.08, 0.04, w + 0.16, 1.1, 0.1, WHITE);
+
+function shell(f) { // slab, terrazzo, walls in two paints, low partitions
+  let s = '';
+  if (f === 0) { s += box(-0.5, -0.5, -0.95, 15.4, 13, 0.6, '#79BE93') + top_(7.55, 8.4, 2.2, 4.1, -0.345, '#E4E7DF') + top_(11.35, 8.4, 2.4, 4.1, -0.345, '#E4E7DF') + box(0, 0, -0.35, 14, 8.4, 0.35, FLOOR); }
+  else s += box(0, 0, -0.8, 14, 8.4, 0.8, FLOOR) + onFront(0.5, 8.41, -0.6, 0.5, `${FLOORS[f][0]} <tspan dx="10">${FLOORS[f][1]}</tspan>`, GREEN);
+  for (const [i, c] of ['#E39A76', '#8CBFA6', '#C9CFC6', '#14302B', '#E9C46A'].entries()) for (let k = 0; k < 34; k++) { const x = 0.15 + rnd() * 13.6, y = 0.15 + rnd() * 8, r = 0.05 + rnd() * 0.07; s += top_(x, y, r, r * 1.3, 0, c, i === 3 ? 'opacity=".35"' : 'opacity=".6"'); }
+  return s;
+}
+function walls() {
+  let s = side(0, 0, 8.4, 0, 1.25, shade(PISTA, 0.14)) + side(0, 0, 8.4, 1.25, 0.07, GREEN) + side(0, 0, 8.4, 1.32, 1.48, shade(WHITE, 0.09)) + front(0, 0, 14, 0, 1.25, PISTA) + front(0, 0, 14, 1.25, 0.07, GREEN) + front(0, 0, 14, 1.32, 1.48, WHITE);
+  s += top_(-0.16, -0.16, 14.16, 0.16, 2.8, '#FBFDFB') + top_(-0.16, 0, 0.16, 8.4, 2.8, '#FBFDFB') + front(-0.16, 8.4, 0.16, 0, 2.8, shade(WHITE, 0.06));
+  for (const y of [1.4, 3.6]) s += poly([[0.02, y, 1.35], [0.02, y + 1.3, 1.35], [0.02, y + 1.3, 2.4], [0.02, y, 2.4]], '#CBE7EC') + poly([[0.03, y + 0.1, 1.45], [0.03, y + 0.5, 1.45], [0.03, y + 0.5, 2.3], [0.03, y + 0.1, 2.3]], '#E6F6F8');
+  return s;
+}
+const low = (x, y, w, d, c = WHITE) => box(x, y, 0, w, d, 1, c) + (w > d ? front(x, y + d + 0.001, w, 0, 0.5, PISTA) : side(x + w + 0.001, y, d, 0, 0.5, shade(PISTA, 0.24)));
+const roomPad = (x, w, l) => (l ? `<g class="room" data-l="${l.id}" style="--c:${l.hex}">${top_(x, 0, w, 4.6, 0.002, 'transparent', 'class="pad"')}<title>${l.name}</title></g>` : '');
+const lineOn = (l, f) => { const pts = l.way.filter((p) => p.f === f); if (pts.length < 2) return ''; const d = 'M' + pts.map((p) => P(p.x, p.y, p.z)).join('L'), e = pts.at(-1), end = f === l.f; return `<g class="ln" data-l="${l.id}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path class="k" d="${d}" stroke="#14302B" stroke-width="9"/><path class="w" d="${d}" stroke="${l.hex}" stroke-width="6"/>${end ? dot(e.x, e.y, 0, 0.36, '#14302B', 0.2) + dot(e.x, e.y, 0, 0.25, l.hex, 0.14) : ''}</g>`; };
+const lift = () => { const g = 'opacity=".34"'; return { back: side(0.06, 5.2, 2.6, 0, 2.8, '#7FAFA4', 'opacity=".5"'), front: front(0, 7.6, 2, 0, 2.8, '#CFEAF0', g) + side(2, 5.2, 0.35, 0, 2.8, '#A9CDD3', 'opacity=".7"') + side(2, 7.25, 0.35, 0, 2.8, '#A9CDD3', 'opacity=".7"') + side(2, 5.2, 2.4, 2.35, 0.45, GREEN) + onSide(2.01, 7.05, 2.47, 0.3, 'LIFT <tspan dx="4">लिफ़्ट</tspan>', '#FFFFFF') + top_(0, 5.2, 2, 2.4, 2.8, '#DDEFEF', 'opacity=".6"') }; };
+
+const DOC = ['#FFFFFF', '#9A6240'], NUR = ['#7FC4DB', '#8A5637'];
+const things = { // [depth, drawing]. Larger depth is nearer to us
+  0: () => [
+    [1.6, box(0.3, 0.1, 0, 4, 0.55, 2, '#E6EEE9') + [0.35, 0.95, 1.55].map((z) => Array.from({ length: 13 }, (_, i) => front(0.42 + i * 0.29, 0.66, 0.22, z, 0.3, ['#E39A76', '#5FA8D8', '#FFFFFF', '#E9C46A', '#8CCBB0'][(i * 3 + Math.round(z * 4)) % 5])).join('')).join('')],
+    [3.4, person(1.6, 1.7, 0, ...DOC)], [5.4, box(0.4, 3.1, 0, 3.2, 0.65, 0.95, WHITE) + front(0.4, 3.76, 3.2, 0, 0.45, PISTA) + onFront(0.65, 3.77, 0.58, 0.28, 'दवाई  PHARMACY', GREEN)],
+    [4.75, low(4.64, 0, 0.12, 4.5)],
+    [6, box(5.2, 0.1, 0, 3.6, 0.5, 1.9, '#D9B08C') + [0.2, 0.75, 1.3].map((z) => Array.from({ length: 16 }, (_, i) => front(5.28 + i * 0.215, 0.61, 0.17, z, 0.42, ['#C9775A', '#F2E3C6', '#8FB7A3', '#E9C46A'][(i * 5 + Math.round(z * 3)) % 4])).join('')).join('')],
+    [8.6, person(5.8, 2.9, 0, '#E9A23B')], [9.9, person(7.1, 2.9, 0, '#5FA8D8', '#8A5637')], [11, person(8.3, 2.9, 0, '#D96C8A', '#9A6240')],
+    [12.2, box(5, 3.7, 0, 4.1, 0.7, 1.02, WHITE) + front(5, 4.41, 4.1, 0, 0.5, PISTA) + [1, 2, 3].map((k, i) => onFront(5.5 + i * 1.3, 4.42, 0.62, 0.36, k, GREEN, 'font-weight="900"')).join('')],
+    [9.4, low(9.24, 0, 0.12, 4.5)], [10.5, bed(9.8, 0.5, 0, sitting(10.35, 1.15, 0.66, '#F2C9A0', '#8A5637', '#EFEFEF', true))], [13.5, bed(12.75, 0.4)], [12.4, box(11.2, 0.3, 0, 0.5, 0.5, 1, STEEL) + box(11.2, 0.3, 1, 0.5, 0.2, 0.5, '#2E4A45') + front(11.27, 0.51, 0.36, 1.1, 0.3, '#7CF0B5')],
+    [14.8, person(13.2, 3.4, 0, ...NUR)], [13.8, low(9.36, 4.5, 1.5, 0.1)], [17.4, low(13.2, 4.5, 0.8, 0.1)],
+    [11.4, chairs(3, 7.4, 5)], [11.5, sitting(3.3, 7.7, 0.46, '#D96C8A', '#8A5637')], [13.5, sitting(5.46, 7.7, 0.46, '#6C8FD6', '#9A6240', '#E8E8E8')],
+  ],
+  1: () => [
+    [2.4, front(0.5, 0.03, 0.95, 0.95, 1.5, '#FFFFFF', 'stroke="#14302B" stroke-width="1.5"') + onFront(0.79, 0.04, 2, 0.42, 'E') + onFront(0.7, 0.04, 1.66, 0.26, 'F P') + onFront(0.68, 0.04, 1.4, 0.18, 'T O Z') + onFront(0.68, 0.04, 1.2, 0.12, 'L P E D')],
+    [3.5, box(1.5, 1.2, 0, 0.8, 0.8, 0.5, '#2E6F63') + box(1.5, 1.2, 0.5, 0.8, 0.16, 0.8, '#2E6F63')], [3.9, sitting(1.95, 1.7, 0.5, '#E08E45')], [4.6, person(1.1, 3.1, 0, ...DOC)],
+    [4.75, low(4.64, 0, 0.12, 4.5)], [4.9, low(0.1, 4.5, 2.7, 0.1)], [8.6, low(4.4, 4.5, 0.6, 0.1)],
+    [8, front(8, 0.04, 1.1, 1.15, 0.9, '#1E3A4A') + [8.08, 8.6].map((x) => front(x, 0.05, 0.42, 1.2, 0.8, '#BFE6F5') + front(x + 0.15, 0.06, 0.11, 1.3, 0.6, WHITE) + front(x + 0.09, 0.06, 0.23, 1.3, 0.09, WHITE) + front(x + 0.09, 0.06, 0.23, 1.81, 0.09, WHITE)).join('')],
+    [9.6, box(7.1, 1.1, 0, 1.9, 0.95, 0.75, '#C9D8DB') + box(7.15, 1.15, 0.75, 1.8, 0.85, 0.08, '#5E86C9')], [10, box(8.1, 0.5, 0, 0.25, 0.25, 2.3, STEEL) + box(7.85, 0.5, 2.05, 0.7, 1, 0.35, '#E9F0F0')], [11.4, person(7.4, 3.4, 0, ...DOC)],
+    [9.4, low(9.24, 0, 0.12, 4.5)], [11.3, low(6.6, 4.5, 2.6, 0.1)],
+    [11.2, `<path d="M${P(9.5, 0.04, 1.9)}L${P(9.9, 0.04, 1.9)} ${P(10.1, 0.04, 2.4)} ${P(10.35, 0.04, 1.45)} ${P(10.55, 0.04, 2.1)} ${P(10.7, 0.04, 1.9)} ${P(11, 0.04, 1.9)}" fill="none" stroke="#7A5BD6" stroke-width="4" stroke-linejoin="round"/>`],
+    [12.8, bed(12.4, 0.4, 0)], [12.7, box(11.7, 0.4, 0, 0.45, 0.45, 1.05, STEEL) + front(11.75, 0.86, 0.35, 0.7, 0.28, '#7CF0B5')], [14.5, person(11.8, 2.6, 0, ...DOC)], [15.2, low(11.3, 4.5, 2.7, 0.1)], [13.9, low(9.36, 4.5, 0.5, 0.1)],
+    [13.9, chairs(6.4, 7.5, 4, '#5FA8A0')], [14.3, sitting(7.42, 7.8, 0.46, '#E9C46A', '#8A5637')], [21, plant(13.1, 7.5)],
+  ],
+  2: () => [
+    [1.5, front(0.35, 0.03, 0.5, 0.2, 2.2, '#FFC81F') + [0.5, 0.9, 1.3, 1.7, 2.1].map((z) => front(0.35, 0.04, 0.22, z, 0.05, '#14302B')).join('')], [2.6, bed(1.3, 0.35, 0, '', 0.9, 1.5)],
+    [5, top_(0.5, 2.5, 2.3, 1.7, 0.01, '#F7B9C9') + top_(0.75, 2.7, 1.8, 1.3, 0.015, '#FBE3B5') + box(0.9, 3, 0, 0.32, 0.32, 0.32, '#5FA8D8') + box(1.3, 3.2, 0, 0.32, 0.32, 0.32, '#E0605A') + box(1, 3.08, 0.32, 0.32, 0.32, 0.32, '#FFC81F') + dot(2.3, 3.6, 0.16, 0.2, '#3F9A6B')], [5.3, person(1.95, 2.9, 0, '#E0605A', '#9A6240', '#2A1B14', 0.62)], [5.2, person(3, 1.6, 0, ...DOC)],
+    [4.75, low(4.64, 0, 0.12, 4.5)], [4.95, low(0.1, 4.5, 2.7, 0.1)], [8.6, low(4.4, 4.5, 0.6, 0.1)],
+    [8.8, bed(7.9, 0.4, 0)], [8.2, box(6.8, 0.5, 0.35, 0.62, 0.95, 0.3, '#FFD9E6') + box(6.88, 0.58, 0.6, 0.46, 0.75, 0.1, WHITE) + dot(7.1, 0.8, 0.78, 0.11, '#9A6240') + box(6.85, 0.55, 0, 0.08, 0.08, 0.35, STEEL) + box(7.3, 1.35, 0, 0.08, 0.08, 0.35, STEEL)], [10.6, person(7.3, 3, 0, ...NUR)],
+    [9.4, low(9.24, 0, 0.12, 4.5)], [11.3, low(6.6, 4.5, 2.6, 0.1)],
+    [10, bed(9.7, 0.4, 0)], [11.6, bed(11.2, 0.4, 0, sitting(11.75, 1.05, 0.66, '#F2C9A0', '#8A5637', '#EFEFEF', true))], [13.2, bed(12.7, 0.4, 0)], [14.4, person(11, 3.4, 0, ...NUR)], [13.8, low(9.36, 4.5, 1.1, 0.1)], [17, low(11.8, 4.5, 2.2, 0.1)],
+    [13.9, chairs(6.4, 7.5, 4, '#E39A76')], [14.2, sitting(6.7, 7.8, 0.46, '#8FCDB1')], [21, plant(13.1, 7.5)],
+  ],
+};
+const wheelchair = (x, y, z = -0.35) => box(x, y, z + 0.32, 0.62, 0.62, 0.12, '#2B6C8F') + box(x, y, z + 0.44, 0.62, 0.1, 0.62, '#2B6C8F') + box(x + 0.1, y + 0.62, z + 0.06, 0.42, 0.22, 0.06, STEEL) + [0.28, 0.2].map((r, i) => dot(x + 0.66, y + 0.28, z + 0.3, r, i ? '#E8EFEA' : '#14302B', r * 1.15)).join('') + dot(x + 0.66, y + 0.28, z + 0.3, 0.05, '#14302B') + dot(x + 0.66, y + 0.72, z + 0.1, 0.09, '#14302B');
+const yard = () => [ // in front of the ground floor
+  [9, tree(1.6, 10.2, -0.35, 1.05)], [12.6, tree(3.6, 11.3, -0.35, 0.85)], 
+  [14.5, wheelchair(2.4, 8.9)], [15.6, wheelchair(3.7, 8.9)], // on the left as you come in
+  [21, poly([[7.55, 9.6, -0.34], [9.75, 9.6, -0.34], [9.75, 8.4, 0], [7.55, 8.4, 0]], '#F8FAF5') + poly([[11.35, 9.6, -0.34], [13.75, 9.6, -0.34], [13.75, 8.4, 0], [11.35, 8.4, 0]], '#F8FAF5')],
+];
+const gate = () => box(7.1, 12, -0.35, 0.36, 0.36, 2.9, '#E9F4EE') + box(9.85, 12, -0.35, 0.36, 0.36, 2.9, '#E9F4EE') + box(6.95, 11.95, 2.4, 3.4, 0.46, 0.75, GREEN) + onFront(7.2, 12.42, 2.62, 0.42, 'पगडंडी <tspan dx="3">PAGDANDI</tspan>', '#FFFFFF', 'textLength="126" lengthAdjust="spacingAndGlyphs"');
+const ambulance = () => dot(14.4, 10.6, -0.35, 0.1, 'none') + box(13.95, 8.9, -0.1, 0.85, 1.75, 1.15, WHITE) + box(13.95, 10.65, -0.1, 0.85, 0.65, 0.75, WHITE) + side(14.801, 8.9, 2.4, 0.15, 0.2, '#D2231F') + front(13.95, 11.301, 0.85, 0.15, 0.2, '#D2231F') + side(14.802, 10.7, 0.5, 0.38, 0.26, '#BFE3EA') + front(14.02, 10.652, 0.7, 0.72, 0.28, '#BFE3EA') + box(14.2, 10.2, 1.05, 0.35, 0.25, 0.14, '#D2231F') + onSide(14.81, 10.5, 0.55, 0.26, 'AMBULANCE', '#D2231F', 'textLength="52" lengthAdjust="spacingAndGlyphs"') + [9.35, 10.85].map((y) => dot(14.82, y, -0.12, 0.2, '#14302B', 0.24) + dot(14.82, y, -0.12, 0.09, STEEL, 0.11)).join('');
+const floorSvg = (f) => { const sort = (a) => a.sort((p, q) => p[0] - q[0]).map((p) => p[1]).join(''), L = lift(), here = LINES.filter((l) => l.f === f);
+  const pads = roomPad(f ? 0 : 99, 4.64, f === 1 ? LINES[4] : f === 2 ? LINES[1] : null) + roomPad(4.76, 4.48, f === 1 ? LINES[3] : f === 2 ? LINES[2] : null) + roomPad(9.36, 4.64, f === 1 ? LINES[5] : f === 0 ? LINES[0] : null);
+  const signs = (f === 0 ? window_(5.6, 2.4) + wallSign(10.2, LINES[0]) : f === 1 ? wallSign(1.7, LINES[4]) + wallSign(5.1, LINES[3]) + wallSign(11.4, LINES[5]) : wallSign(1.1, LINES[1]) + wallSign(5.3, LINES[2]) + window_(9.8) + window_(12));
+  const Y = f === 0 ? sort(yard()) : '', floor = f === 0 ? onFront(0.4, 8.41, -0.31, 0.32, '', GREEN) : '';
+  return `<svg class="layer" data-f="${f}" viewBox="${VB.map((v) => v * U).join(' ')}">${shell(f)}${pads}${Y}${LINES.map((l) => lineOn(l, f)).join('')}${walls()}${signs}${L.back}${sort(things[f]())}${L.front}${floor}${f === 0 ? gate() + ambulance() : ''}</svg>`; };
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], now = new Date(), today = now.getDay();
+const SHEETS = [['peach', '#FFB98F'], ['white', '#FFFFFF'], ['pink', '#FF9FBE'], ['green', '#6CC795'], ['purple', '#B08BE6'], ['blue', '#6FB0F2'], ['light grey', '#C6CCCE']]; // Delhi's list, Sunday first
+const stage = $('#stage'), over = $('#over'), hero = $('#hero'), tour = $('#tour'), view = $('#view'), walkEl = $('#walk');
+let line = LINES[1], cam = { t: 0, e: 1 }, idle = 0, raf = 0, last = 0, box_ = null;
+
+/* ---------- build ---------- */
+over.insertAdjacentHTML('beforebegin', [0, 1, 2].map(floorSvg).join(''));
+const layers = $$('.layer', stage), size = LINES.map((l) => `--c:${l.hex};--on:${l.on}`);
+$('#ways').innerHTML = LINES.map((l, i) => `<label class="way" style="${size[i]}"><input type="radio" name="way" value="${l.id}"${l === line ? ' checked' : ''}><b aria-hidden="true">${l.n}</b><span>${l.name}<i lang="hi">${l.hi}</i></span></label>`).join('');
+walkEl.innerHTML = [0, 1, 2, 3].map((i) => `<li class="step" id="step${i + 1}"><article class="sign"><header><span>Stop ${i + 1} of 4</span><span data-t="name"></span></header><div><h3></h3><p></p>${i === 0 || i === 3 ? '<p class="note" hidden></p>' : ''}${i === 3 ? '<a class="k-btn" href="#book">Book this visit</a>' : ''}</div></article></li>`).join('');
+$('#opd').innerHTML = LINES.map((l, i) => `<tr data-l="${l.id}"><th scope="row"><span class="no" style="${size[i]}">${l.n}</span>${l.name}</th><td>${l.sits}</td><td>${l.room}, ${l.floor}</td><td>${l.fee}</td><td><span class="open ${l.days.includes(today) ? 'yes' : ''}">${l.days.includes(today) ? (l.id === 'emergency' ? 'Open now' : 'In today') : 'Not today'}</span></td><td><button class="k-btn k-btn--quiet k-btn--small" type="button" data-show="${l.id}">Show the way<span class="sr"> to ${l.name}</span></button></td></tr>`).join('');
+$('#fdep').innerHTML = LINES.map((l) => `<option value="${l.id}">${l.name}</option>`).join('');
+$('#dayhead').textContent = `Who is in on ${DAYS[today]}`;
+
+/* bedsheets */
+const bedSvg = (c) => `<svg viewBox="-86 -50 136 146" style="--sheet:${c}" aria-hidden="true">${dot(0.55, 1.05, 0, 1.3, 'rgb(20 48 43 / .14)', 0.65)}${bed(0, 0)}</svg>`;
+$('#beds').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => `<button class="bed" type="button" data-d="${d}" aria-pressed="${d === today}">${bedSvg(SHEETS[d][1])}<span class="day">${DAYS[d]}</span><small>${d === today ? 'Today' : ''}</small></button>`).join('');
+const setSheet = (d) => { const c = SHEETS[d][0], isNow = d === today; $$('.bed').forEach((b) => b.setAttribute('aria-pressed', b.dataset.d == d)); root.style.setProperty('--sheet', SHEETS[d][1]); $('#sheethead').textContent = isNow ? `Today’s sheets are ${c}` : `${DAYS[d]}’s sheets are ${c}`; $('#sheettext').textContent = `Every bed gets a clean sheet every morning, and every day has its own colour. If yours is not ${c} ${isNow ? 'today' : `on a ${DAYS[d]}`}, it was not changed. Tell the nurse.`; };
+$('#beds').addEventListener('click', (e) => { const b = e.target.closest('.bed'); if (b) setSheet(+b.dataset.d); }); setSheet(today);
+
+/* visiting */
+$('#visitnow').textContent = `Dark bars are the open hours. ${now.getHours() >= 6 && now.getHours() < 22 ? 'The red mark is the time now.' : 'It is night now, so only a parent can stay.'} These hours are samples.`;
+const WARDS = [['Children', 'One parent, day and night. Others, 4 pm to 6 pm', [[6, 22, 1], [16, 18]]], ['Maternity', '8 am to 9 am, 4 pm to 7 pm', [[8, 9], [16, 19]]], ['General ward', '11 am to 12:30 pm, 5 pm to 7 pm', [[11, 12.5], [17, 19]]], ['Intensive care', '12 pm to 12:30 pm, 6 pm to 6:30 pm. One person at a time', [[12, 12.5], [18, 18.5]]]], hour = now.getHours() + now.getMinutes() / 60, pc = (h) => `${(((h - 6) / 16) * 100).toFixed(2)}%`;
+$('#wards').innerHTML = WARDS.map(([n, w, b]) => `<tr><th scope="row">${n}</th><td>${w}</td><td><div class="strip" aria-hidden="true">${b.map(([a, z, pale]) => `<i style="left:${pc(a)};width:${(((z - a) / 16) * 100).toFixed(2)}%${pale ? ';opacity:.38' : ''}"></i>`).join('')}${hour >= 6 && hour <= 22 ? `<u style="left:${pc(hour)}"></u>` : ''}</div></td></tr>`).join('');
+
+/* ---------- the camera: e is 1 for the whole hospital and 0 for walking through it, t is how far along the line we are ---------- */
+for (const [s, r] of [['.k-table', 'table'], ['.k-table thead, .k-table tbody', 'rowgroup'], ['.k-table tr', 'row'], ['.k-table thead th', 'columnheader'], ['.k-table tbody th', 'rowheader'], ['.k-table td', 'cell']]) $$(s).forEach((e) => e.setAttribute('role', r)); // phones lay the rows out as blocks, which would otherwise stop them being a table
+const mix = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k);
+function measure() {
+  const W = stage.clientWidth, H = stage.clientHeight, phone = W <= 820, bar = $('.bar').offsetHeight, v = view.offsetHeight;
+  const spread = phone || W / v < 2 ? [0, 7.6] : [13.2, 1.1]; // floors pulled apart upwards on a phone, sideways on a wide screen
+  const x0 = -11.6, x1 = 13.2 + spread[0] * 2, y0 = -3.1 - Math.max(0, spread[1] * 2 - 0), y1 = 15;
+  const S0 = Math.min((W - (phone ? 16 : 70)) / (x1 - x0), (v - 6) / (y1 - y0)), left = phone ? 0 : Math.min(W * 0.05, 84) + 440;
+  const S1 = phone ? Math.min(W / 18, (H * 0.56) / 14) : Math.min((W - left - 10) / 24.4, (H - bar) / 17), Sm = Math.max(S0, S1);
+  box_ = { W, H, phone, spread, S0, S1, Sm, c0: [(x0 + x1) / 2, (y0 + y1) / 2], at0: [W / 2, bar + v / 2], at1: phone ? [W / 2, bar + (H * 0.7 - bar) / 2] : [left + (W - left) / 2, bar + (H - bar) / 2], tops: $$('.step').map((s) => s.offsetTop + walkEl.offsetTop + s.offsetHeight / 2), heroH: hero.offsetHeight };
+  layers.forEach((l) => { l.style.width = `${VB[2] * Sm}px`; l.style.height = `${VB[3] * Sm}px`; });
+  over.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+function goal() {
+  const y = -tour.getBoundingClientRect().top + (parseFloat(getComputedStyle(root).getPropertyValue('--bar')) || 0), { H, tops, heroH } = box_, mid = y + H / 2;
+  const e = 1 - ease(clamp((y - 30) / (heroH * 0.62), 0, 1)); let q = 0;
+  for (let i = 0; i < 3; i++) q += clamp((mid - tops[i]) / (tops[i + 1] - tops[i]), 0, 1) ** 1; // which card is in the middle, as a number from 0 to 3
+  const i = Math.min(2, Math.floor(q)), hold = ease(clamp((q - i - 0.12) / 0.76, 0, 1)); // stand still for a moment at each stop
+  return { e, t: mix(line.stops[i], line.stops[i + 1], hold), y };
+}
+const spot = (p, off, S, c, at) => { const [x, y] = iso(p.x, p.y, p.z); return [(x + off[0] - c[0]) * S + at[0], (y + off[1] - c[1]) * S + at[1]]; };
+function draw() {
+  const { S0, S1, Sm, spread, c0, at0, at1, H, phone } = box_, { e, t } = cam, here = along(line, t), cf = here.f;
+  const offs = [0, 1, 2].map((f) => { const k = clamp(f - cf, 0, 1); return [mix(0, f * spread[0], e), mix(-f * 3.6 - k * 8, -f * spread[1], e), mix(1 - k, 1, e)]; });
+  const S = mix(S1, S0, e), raw = (p) => { const [x, y] = iso(p.x, p.y, p.z), o = offs[p.f]; return [x + o[0], y + o[1]]; }, A = raw(here.a), B = raw(here.b), me = [mix(A[0], B[0], here.k), mix(A[1], B[1], here.k)];
+  const floorAt = [phone ? 1.4 : 0.55, phone ? 4.9 + cf * 1 : 6.6 + cf * 0.5], lo = offs[Math.floor(cf)], hi = offs[Math.ceil(cf)], fy = mix(lo[1], hi[1], cf - Math.floor(cf)), pull = phone ? 0.45 : 0.06;
+  const c1 = [mix(floorAt[0] + 0, me[0], pull), mix(floorAt[1] + fy, me[1], phone ? 0.25 : 0.1)], c = [mix(c1[0], c0[0], e), mix(c1[1], c0[1], e)], at = [mix(at1[0], at0[0], e), mix(at1[1], at0[1], e)];
+  layers.forEach((l, f) => { const [ox, oy, o] = offs[f]; l.style.transform = `translate(${((VB[0] + ox - c[0]) * S + at[0]).toFixed(1)}px, ${((VB[1] + oy - c[1]) * S + at[1]).toFixed(1)}px) scale(${(S / Sm).toFixed(4)})`; l.style.opacity = o.toFixed(3); l.style.visibility = o < 0.01 ? 'hidden' : ''; });
+  const px = (p) => [(p[0] - c[0]) * S + at[0], (p[1] - c[1]) * S + at[1]].map((v) => v.toFixed(1)), w = S * 0.28, g = px(raw(line.way[0])), m = px(me), up = line.way.findIndex((p, i) => i && p.f !== line.way[i - 1].f);
+  let s = `<path d="M${g}V${H + 40}" stroke="#14302B" stroke-width="${(w * 1.45).toFixed(1)}"/><path d="M${g}V${H + 40}" stroke="${line.hex}" stroke-width="${w.toFixed(1)}"/>`; // the line leaves the gate and runs into the page
+  if (up > 0) { const a = px(raw(line.way[up - 1])), b = px(raw(line.way[up])), o = Math.max(e, here.a.f !== here.b.f ? 1 : 0); s += `<path d="M${a}L${b}" stroke="#14302B" stroke-width="${(w * 1.2).toFixed(1)}" stroke-dasharray="${(w * 0.2).toFixed(1)} ${(w * 2).toFixed(1)}" stroke-linecap="round" opacity="${o.toFixed(2)}"/>`; }
+  const q = (S / 40) * 1.25; s += `<g transform="translate(${m}) scale(${q.toFixed(3)})">${here.a.f !== here.b.f ? '<path d="M-20-72h40v78h-40z" fill="#E6F6F8" stroke="#14302B" stroke-width="3"/>' : ''}${walker}</g>`;
+  over.innerHTML = s;
+}
+let walker = '';
+function step(ts) {
+  raf = 0; const g = goal(), dt = Math.min(0.05, (ts - last) / 1000 || 0.016), k = reduced() ? 1 : 1 - Math.exp(-dt * 9); last = ts;
+  cam.e = Math.abs(g.e - cam.e) < 0.001 ? g.e : mix(cam.e, g.e, k);
+  const aim = cam.e > 0.97 && !reduced() ? clamp(idle, 0, 1) : g.t; cam.t = cam.e > 0.97 || Math.abs(aim - cam.t) < 0.0006 ? aim : mix(cam.t, aim, k);
+  draw(); if (cam.e !== g.e || Math.abs(aim - cam.t) > 0.0006) wake();
+}
+function wake() { if (!raf) { if (performance.now() - last > 100) last = performance.now(); raf = requestAnimationFrame(step); } }
+addEventListener('scroll', wake, { passive: true }); new ResizeObserver(() => { measure(); wake(); }).observe(tour); document.fonts.ready.then(() => { measure(); wake(); });
+loop(stage, (dt) => { if (cam.e < 0.97) { idle = clamp(cam.t, 0, 1); return; } idle += dt / (line.way.length > 6 ? 11 : 6); if (idle > 1.16) idle = -0.06; wake(); }); // until you scroll, someone walks the line
+
+/* ---------- one choice drives everything ---------- */
+const word = (s) => s[0].toUpperCase() + s.slice(1), days = () => Array.from({ length: 10 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() + i + 1); return d; }).filter((d) => line.days.includes(d.getDay())).slice(0, 5);
+function pick(id, quiet) {
+  line = LINES.find((l) => l.id === id); root.style.setProperty('--ln', line.hex); root.style.setProperty('--on-ln', line.on); walker = person(0, 0, 0, line.hex, '#9A6240', '#2A1B14', 1, '#14302B');
+  $$('[data-t]').forEach((e) => (e.textContent = e.dataset.t === 'floor' ? word(line.floor) : line[e.dataset.t])); $$('[name="way"]').forEach((r) => (r.checked = r.value === id)); $$('.ln, .room', stage).forEach((g) => g.classList.toggle('on', g.dataset.l === id)); $$('.ln.on', stage).forEach((g) => g.parentNode.insertBefore(g, $$('.ln', g.parentNode).at(-1).nextSibling));
+  $$('#opd tr').forEach((r) => r.classList.toggle('on', r.dataset.l === id)); $('#where').textContent = `${line.name}: ${line.room}, ${line.floor}. ${line.time} from the gate, with no stairs.`;
+  $$('.sign').forEach((s, i) => { $('h3', s).textContent = line.steps[i][0]; $('p', s).textContent = line.steps[i][1]; const n = $('.note', s); if (n) { n.hidden = !line.note || i === 3 && id !== 'emergency'; n.textContent = line.note ?? ''; } });
+  $('.sign a').hidden = id === 'emergency'; $('#fdep').value = id; $('#fopen').hidden = id === 'emergency'; $('#fopen').style.display = id === 'emergency' ? 'none' : 'grid'; $('#fnot').hidden = id !== 'emergency'; $('#said').textContent = '';
+  $('#fday').innerHTML = days().map((d, i) => `<option value="${i}">${d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</option>`).join(''); $('#fdays').textContent = `Doctors sit ${line.sits}.`;
+  $('#ftimes').innerHTML = line.times.map((t, i) => `<label class="time"><input type="radio" name="time" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`).join(''); slip(); idle = 0; if (!quiet) { measure(); wake(); }
+}
+const slip = () => { $('#sname').textContent = $('#fname').value.trim() || 'Patient’s name'; $('#swhen').textContent = line.id === 'emergency' ? 'Now' : `${$('#fday').selectedOptions[0]?.textContent ?? ''}, ${$('[name="time"]:checked')?.value ?? ''}`; };
+$('#ways').addEventListener('change', (e) => pick(e.target.value)); stage.addEventListener('click', (e) => { const r = e.target.closest('.room'); if (r) pick(r.dataset.l); });
+$('#opd').addEventListener('click', (e) => { const b = e.target.closest('[data-show]'); if (!b) return; pick(b.dataset.show); $('#step1').scrollIntoView(); const s = $('#step1 .sign'); s.tabIndex = -1; s.focus({ preventScroll: true }); });
+$('#fdep').addEventListener('change', (e) => pick(e.target.value)); $('#form').addEventListener('input', (e) => { if (e.target.id !== 'fdep') { slip(); $('#said').textContent = ''; } });
+const check = (id, ok, msg) => { const i = $('#f' + id), s = $('#e' + id); i.setAttribute('aria-invalid', !ok); s.hidden = ok; s.textContent = ok ? '' : msg; return ok ? null : i; };
+$('#form').addEventListener('submit', (e) => { e.preventDefault(); if (line.id === 'emergency') return; const bad = [check('name', $('#fname').value.trim().length > 1, 'Write the patient’s name.'), check('phone', /^[6-9]\d{9}$/.test($('#fphone').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '')), 'Write a 10-digit mobile number.')].filter(Boolean); if (bad[0]) { $('#said').textContent = ''; return bad[0].focus(); } $('#said').textContent = `Your slip is ready: line ${line.n}, ${line.colour}. This is a concept, so nothing was booked.`; $('.slip').animate?.(reduced() ? [] : [{ translate: '0 -26px' }, { translate: '0 0' }], { duration: 480, easing: 'cubic-bezier(.3, 1.6, .5, 1)' }); });
+{ const b = $('#beds'), t = $('[aria-pressed="true"]', b); b.scrollLeft = t.offsetLeft - (b.clientWidth - t.offsetWidth) / 2; }
+pick('children', true); motionToggle($('#motion')); measure(); cam.e = goal().e; wake();
+</script>
+</body>
+</html>

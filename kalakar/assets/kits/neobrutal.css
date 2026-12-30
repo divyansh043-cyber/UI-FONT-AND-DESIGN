@@ -1,0 +1,38 @@
+/* NEOBRUTALISM: thick ink, flat fills, hard shadows with no blur. Only things you can press get a shadow, and pressing
+   uses it up. Everything snaps: no slow fades anywhere. */
+:root {
+  --r: 0px; --font-head: 'Dela Gothic One', system-ui; --font-body: 'Work Sans', system-ui;
+  --edge: light-dark(var(--ink), #000); --b: 3px solid var(--edge); --hard: 5px;
+  --zig: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='16'><path d='M0 4l12 8 12-8' fill='none' stroke='black' stroke-width='4'/></svg>");
+  --cross: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+}
+.k-btn { border: var(--b); box-shadow: var(--hard) var(--hard) 0 var(--edge); margin: 0 var(--hard) var(--hard) 0; font-weight: 700; transition: transform .07s steps(2), box-shadow .07s steps(2); }
+.k-btn:hover { transform: translate(2px, 2px); box-shadow: calc(var(--hard) - 2px) calc(var(--hard) - 2px) 0 var(--edge); }
+.k-btn:active { transform: translate(var(--hard), var(--hard)); box-shadow: 0 0 0 var(--edge); }
+.k-btn--quiet { background: var(--surface); } .k-btn--quiet:hover { background: var(--secondary); } .k-btn--quiet:active { background: var(--secondary); }
+.k-btn:disabled { box-shadow: none; border-style: dashed; background: none; color: var(--ink); transform: none; } /* an empty outline: the press is gone, the words stay readable */
+
+/* A block with one corner folded over, like a label that is coming off. No shadow: it does nothing when pressed. */
+.k-card { --fold: 34px; border: var(--b); clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%); }
+.k-card::before { content: ''; position: absolute; top: -3px; right: -3px; width: var(--fold); height: var(--fold); background: linear-gradient(45deg, var(--secondary) calc(50% - 2px), var(--edge) 0 calc(50% + 2px), transparent 0); border: solid var(--edge); border-width: 0 0 3px 3px; }
+.k-card:nth-of-type(even)::before { background: linear-gradient(45deg, var(--accent) calc(50% - 2px), var(--edge) 0 calc(50% + 2px), transparent 0); }
+.k-card > :first-child { padding-right: 24px; }
+
+.k-field :is(input, select, textarea) { border: var(--b); } .k-field :is(input, select, textarea):focus { background: var(--bg); color: var(--ink); }
+.k-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); box-shadow: -7px 0 0 var(--error); transform: rotate(-.6deg); } /* knocked crooked */
+.k-check input { border-width: 3px; width: 30px; height: 30px; }
+.k-check input[type="checkbox"]:checked::after { inset: 4px; mask: none; clip-path: var(--cross); } /* a cross on a ballot, not a tick */
+.k-badge { border-width: 2.5px; background: var(--tone, var(--secondary)); color: var(--edge); text-transform: none; } .k-badge::before { width: 8px; height: 14px; background: var(--edge); border: 0; }
+
+.k-table { border: var(--b); background: var(--surface); } .k-table thead th { background: var(--ink); color: var(--bg); } .k-table tbody tr { border-top: var(--b); } .k-table tbody tr:hover { background: var(--secondary); color: var(--edge); }
+
+/* The slider is a sliding bolt: a tall block on a ruled bar. */
+.k-range { --rail: 16px; --rail-edge: var(--b); --lift: 3px; --knob-r: 0; --knob-edge: var(--b); --knob-shade: 4px 4px 0 var(--edge); --knob: 34px; } .k-range:active { --knob-shade: 0 0 0 var(--edge); }
+
+/* Amounts are a row of separate blocks. */
+.k-progress { --unit: 26px; height: 30px; } .k-progress::before { background: repeating-linear-gradient(90deg, transparent 0 3px, transparent 3px 20px, transparent 20px 26px), repeating-linear-gradient(90deg, var(--edge) 0 3px, transparent 3px 19px, var(--edge) 19px 22px, transparent 22px 26px), linear-gradient(var(--edge) 0 0) 0 0 / 100% 3px no-repeat, linear-gradient(var(--edge) 0 0) 0 100% / 100% 3px no-repeat; mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 26px); }
+.k-progress::after { background: linear-gradient(var(--edge) 0 0) 0 0 / 100% 3px no-repeat, linear-gradient(var(--edge) 0 0) 0 100% / 100% 3px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 3px, var(--primary) 3px 19px, var(--edge) 19px 22px, transparent 22px 26px); mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 26px); transition-timing-function: steps(4); }
+.k-bars i { height: 28px; border: var(--b); border-right-width: 10px; min-width: 14px; }
+.k-empty::before { width: 120px; background: linear-gradient(var(--edge) 0 0) 50% 72% / 46px 7px no-repeat, linear-gradient(var(--edge) 0 0) 30% 36% / 14px 20px no-repeat, linear-gradient(var(--edge) 0 0) 70% 36% / 14px 20px no-repeat, var(--secondary); border: var(--b); transform: rotate(-4deg); }
+.k-divider { height: 16px; background: var(--ink); mask: var(--zig) 0 0 / 24px 16px round; }
+.k-band { border-block: var(--b); background: repeating-linear-gradient(115deg, var(--secondary) 0 46px, var(--edge) 46px 49px, var(--primary) 49px 95px, var(--edge) 95px 98px, var(--accent) 98px 144px, var(--edge) 144px 147px); }

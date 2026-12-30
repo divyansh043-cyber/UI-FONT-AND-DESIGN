@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: neobrutal-motion-page
+expected_outcome: |
+  A single index.html in a neobrutalist style where the main thing on the first screen can be dragged or thrown and the movement does what the product does (splits a bill). Buttons and keys do the same thing, there is a pause button if anything moves by itself, and reduced motion lands on the result at once.

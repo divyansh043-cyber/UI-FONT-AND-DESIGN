@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: kolam-scheme-form
+expected_outcome: |
+  A single index.html in a kolam style where the line through the dots is the form's progress, so it closes when the last question is answered. The form works with a keyboard, fits a phone, and does not invent real scheme names or amounts as fact.
